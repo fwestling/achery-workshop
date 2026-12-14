@@ -82,7 +82,7 @@ export const GlyphPicker = ({
         {value ? (
           <Glyph name={value} size={20} color={tokens.fg} />
         ) : (
-          <Text style={{ color: tokens.fgMute, fontSize: 12, ...font('body') }}>{placeholder}</Text>
+          <Text style={{ color: tokens.fg3, fontSize: 12, ...font('body') }}>{placeholder}</Text>
         )}
       </TouchableOpacity>
 
@@ -93,7 +93,7 @@ export const GlyphPicker = ({
           accessibilityLabel="Clear glyph"
           hitSlop={8}
         >
-          <Glyph name="close" size={14} color={tokens.fgMute} />
+          <Glyph name="close" size={14} color={tokens.fg3} />
         </TouchableOpacity>
       )}
 
@@ -121,7 +121,7 @@ export const GlyphPicker = ({
                     value={query}
                     onChangeText={setQuery}
                     placeholder="Search glyphs…"
-                    placeholderTextColor={tokens.fgMute}
+                    placeholderTextColor={tokens.fg3}
                     autoCorrect={false}
                     autoCapitalize="none"
                     style={{

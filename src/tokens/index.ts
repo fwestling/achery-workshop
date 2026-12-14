@@ -1,11 +1,11 @@
 export { palette } from './palette'
 export type { PaletteKey } from './palette'
 
-export { accentColors, accentColorNames } from './accents'
-export type { AccentColor } from './accents'
+export { accentColors, accentColorNames, accentMetal, metalColors, metalNames } from './accents'
+export type { AccentColor, Metal } from './accents'
 
 export { spacing, spacingScale, px } from './spacing'
-export { fontFamilies, fontSizes, fontWeights, lineHeights, letterSpacings, googleFontsUrl } from './typography'
+export { fontFamilies, fontSizes, typeStyles, fontWeights, lineHeights, letterSpacings, googleFontsUrl } from './typography'
 export { radius } from './radius'
 export { shadows } from './shadows'
 export { duration, easing, zIndex } from './motion'

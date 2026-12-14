@@ -189,14 +189,15 @@ const TabButton = ({ item, active, onPress, tokens, font }: TabButtonProps) => (
     <Glyph
       name={item.glyph}
       size={20}
-      color={active ? tokens.accent : tokens.fgMute}
+      color={active ? tokens.accent : tokens.fg3}
     />
     <Text
       style={{
-        fontSize: 10,
+        // Labels in fg (fg3 at rest): the accent carries the active state as the top rule and the icon,
+        // never as small text, where most accents fall short of 4.5:1
+        fontSize: 12,
         ...font('body', active ? 'semibold' : 'regular'),
-        color: active ? tokens.accent : tokens.fgMute,
-        letterSpacing: 0.3,
+        color: active ? tokens.fg : tokens.fg3,
       }}
     >
       {item.label}
@@ -227,13 +228,12 @@ const MoreButton = ({ active, onPress, tokens, font }: MoreButtonProps) => (
       borderTopColor: active ? tokens.accent : 'transparent',
     }}
   >
-    <Glyph name="more" size={20} color={active ? tokens.accent : tokens.fgMute} />
+    <Glyph name="more" size={20} color={active ? tokens.accent : tokens.fg3} />
     <Text
       style={{
-        fontSize: 10,
-        ...font('body', 'regular'),
-        color: active ? tokens.accent : tokens.fgMute,
-        letterSpacing: 0.3,
+        fontSize: 12,
+        ...font('body', active ? 'semibold' : 'regular'),
+        color: active ? tokens.fg : tokens.fg3,
       }}
     >
       More

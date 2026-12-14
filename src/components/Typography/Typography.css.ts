@@ -54,8 +54,7 @@ export const h5 = style({
   fontFamily: vars.font.body,
   fontWeight: 600,
   fontSize: '14px',
-  letterSpacing: letterSpacings.wide, // the design system's h5 (0.04em)
-  textTransform: 'uppercase',
+  letterSpacing: letterSpacings.wide, // the design system's h5 (0.04em); sentence case, never uppercase
   color: vars.color.fg,
   margin: 0,
 })
@@ -95,7 +94,7 @@ export const mono = style({
 
 export const monoSmall = style({
   fontFamily: vars.font.mono,
-  fontSize: '11px',
+  fontSize: '12px',
   lineHeight: 1.45,
   color: vars.color.fg2,
   fontVariantNumeric: 'tabular-nums',

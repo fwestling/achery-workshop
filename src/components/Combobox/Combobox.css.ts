@@ -38,7 +38,7 @@ export const chip = style({
   background: vars.color.surface2,
   border: `1px solid ${vars.color.border}`,
   borderRadius: vars.radius.hairline,
-  fontSize: 11,
+  fontSize: 12,
   fontFamily: vars.font.mono,
   letterSpacing: '0.04em',
   lineHeight: 1.4,
@@ -120,7 +120,7 @@ export const option = style({
 
 export const optionCheck = style({
   color: vars.color.accent,
-  fontSize: 11,
+  fontSize: 12,
   fontFamily: vars.font.mono,
 })
 

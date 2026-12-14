@@ -25,12 +25,27 @@ export const vars = createThemeContract({
     info: null,
     selectionBg: null,
     selectionFg: null,
-    // Material system — only populated inside .material objects; never used on the working page
+    // Text on each accent family's fill (on-<accent>); accentFg is always one of these
+    onTerracotta: null,
+    onRust: null,
+    onOchre: null,
+    onAmber: null,
+    onBlush: null,
+    onMoss: null,
+    onFern: null,
+    onVerdigris: null,
+    onSlate: null,
+    onWoad: null,
+    onPlum: null,
+    onMauve: null,
+    // Decoration-only hairline colour (rules, ornament, occasion-card trim), switched by data-metal
+    metal: null,
+    // Deprecated material system — only populated inside .material objects; never used on the working page
     material: null,
     materialFg: null,
     materialBtnFg: null,
-    metal: null,
-    metalDeep: null,
+    materialMetal: null,
+    materialMetalDeep: null,
   },
   // Chart marks (tokens/chart.ts): categorical series in fixed order, and the ordinal ramp
   chart: {

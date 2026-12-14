@@ -1,6 +1,7 @@
 import { View, TouchableOpacity, Text, ScrollView, useWindowDimensions, type ViewStyle } from 'react-native'
 import { spacing } from 'achery-ui/tokens'
 import { useTheme } from '../theme/ThemeContext'
+import { Glyph } from './Glyph'
 import { BottomSheet } from './BottomSheet'
 
 /** Default width (logical pt) at or above which the docked layout is used. */
@@ -11,7 +12,7 @@ export interface AdaptivePanelProps {
   open: boolean
   /** Called when the user dismisses (scrim tap, or the header close button). */
   onClose: () => void
-  /** Panel title — a small-caps eyebrow in the header row. */
+  /** Panel title: a slab heading in the header row; the close button is labelled "Close <title>". */
   title?: string
   /**
    * Show an explicit close button in the header.
@@ -134,11 +135,10 @@ export const AdaptivePanel = ({
         {title ? (
           <Text
             style={{
-              fontSize: 10,
-              ...font('body', 'semibold'),
-              letterSpacing: 1.6,
-              textTransform: 'uppercase',
-              color: tokens.fg3,
+              // The side-panel header: a slab title, sentence case
+              fontSize: 16,
+              ...font('display', 'bold'),
+              color: tokens.fg,
             }}
           >
             {title}
@@ -150,19 +150,9 @@ export const AdaptivePanel = ({
           onPress={onClose}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={title ? `Close ${title}` : 'Close'}
         >
-          <Text
-            style={{
-              fontSize: 11,
-              ...font('body', 'semibold'),
-              letterSpacing: 0.5,
-              color: tokens.fg3,
-              textTransform: 'uppercase',
-            }}
-          >
-            ✕
-          </Text>
+          <Glyph name="close" size={16} color={tokens.fg} />
         </TouchableOpacity>
       </View>
 

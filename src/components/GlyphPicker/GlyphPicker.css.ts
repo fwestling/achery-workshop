@@ -86,9 +86,9 @@ export const scrollArea = style({
 })
 
 export const categoryHeading = style({
-  fontSize: 10,
+  fontSize: 12,
   fontFamily: vars.font.mono,
-  letterSpacing: '0.1em',
+  letterSpacing: '0.06em',
   textTransform: 'uppercase',
   color: vars.color.fgMute,
   padding: `${vars.space.sp3} 0 ${vars.space.sp2}`,

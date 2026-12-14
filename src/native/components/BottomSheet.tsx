@@ -7,6 +7,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { spacing } from 'achery-ui/tokens'
 import { useTheme } from '../theme/ThemeContext'
+import { Glyph } from './Glyph'
 
 export interface BottomSheetProps {
   /** Whether the sheet is visible. */
@@ -162,7 +163,7 @@ export const BottomSheet = ({
       <Pressable
         style={{ flex: 1 }}
         onPress={onClose}
-        accessibilityLabel="Close"
+        accessibilityLabel={title ? `Close ${title}` : 'Close'}
       />
 
       {/* Sheet panel */}
@@ -201,11 +202,10 @@ export const BottomSheet = ({
             {title ? (
               <Text
                 style={{
-                  fontSize: 10,
-                  ...font('body', 'semibold'),
-                  letterSpacing: 1.6,
-                  textTransform: 'uppercase',
-                  color: tokens.fg3,
+                  // The side-panel header: a slab title, sentence case
+                  fontSize: 16,
+                  ...font('display', 'bold'),
+                  color: tokens.fg,
                 }}
               >
                 {title}
@@ -218,19 +218,9 @@ export const BottomSheet = ({
                 onPress={onClose}
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 accessibilityRole="button"
-                accessibilityLabel="Close"
+                accessibilityLabel={title ? `Close ${title}` : 'Close'}
               >
-                <Text
-                  style={{
-                    fontSize: 11,
-                    ...font('body', 'semibold'),
-                    letterSpacing: 0.5,
-                    color: tokens.fg3,
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  ✕
-                </Text>
+                <Glyph name="close" size={16} color={tokens.fg} />
               </TouchableOpacity>
             )}
           </View>

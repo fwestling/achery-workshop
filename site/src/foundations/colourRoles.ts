@@ -1,4 +1,4 @@
-import { darkTokens, lightTokens } from 'achery-ui/tokens'
+import { accentColors, darkTokens, lightTokens, type AccentColor } from 'achery-ui/tokens'
 import { contrast, rateNonText, rateText, type Rating } from './contrast'
 
 export type Theme = 'light' | 'dark'
@@ -12,8 +12,14 @@ export const themeTokens: Record<Theme, Tokens> = { light: lightTokens, dark: da
  * - `ground` — text sits on it: `fg` against it
  * - `edge`   — a line or mark: 3:1 against `bg` (non-text)
  * - `on`     — text on a partner fill (`accentFg` on `accent`)
+ * - `onAccent` — text on an accent family's fill (`onMoss` on moss in light, on moss-light in dark)
  */
-type Role = { kind: 'text' } | { kind: 'ground' } | { kind: 'edge' } | { kind: 'on'; fill: string }
+type Role =
+  | { kind: 'text' }
+  | { kind: 'ground' }
+  | { kind: 'edge' }
+  | { kind: 'on'; fill: string }
+  | { kind: 'onAccent'; family: AccentColor }
 
 export interface ColourGroup {
   title: string
@@ -45,6 +51,21 @@ export const SEMANTIC_GROUPS: ColourGroup[] = [
       { key: 'accent2', role: edge },
       { key: 'accent3', role: edge },
     ],
+  },
+  {
+    // Text on each accent family's fill: accentFg is always one of these
+    title: 'On accent',
+    tokens: (
+      ['terracotta', 'rust', 'ochre', 'amber', 'blush', 'moss', 'fern', 'verdigris', 'slate', 'woad', 'plum', 'mauve'] as const
+    ).map((family) => ({
+      key: `on${family[0]!.toUpperCase()}${family.slice(1)}`,
+      role: { kind: 'onAccent', family } as const,
+    })),
+  },
+  {
+    // Decoration only: hairlines, rules, ornament. Never text, fills or control borders.
+    title: 'Metal',
+    tokens: [{ key: 'metal', role: edge }],
   },
   {
     title: 'Status',
@@ -88,6 +109,12 @@ export const checks = (key: string, role: Role, theme: Theme): ContrastCheck[] =
     case 'on': {
       const ratio = contrast(value, t[role.fill]!)
       return [{ against: `on ${role.fill}`, ratio, rating: rateText(ratio) }]
+    }
+    case 'onAccent': {
+      const a = accentColors[role.family]
+      const fill = theme === 'light' ? a.main : a.light
+      const ratio = contrast(value, fill)
+      return [{ against: `on ${role.family}${theme === 'dark' ? '-light' : ''}`, ratio, rating: rateText(ratio) }]
     }
   }
 }

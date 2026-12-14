@@ -81,10 +81,10 @@ export const ScreenNav = ({
       >
         <Text
           style={{
-            color: tokens.fg3,
-            fontSize: 12,
+            color: tokens.fg2,
+            fontSize: 14,
             ...font('body', 'semibold'),
-            letterSpacing: 0.3,
+            letterSpacing: 0.14,
           }}
         >
           {backLabel}
@@ -100,11 +100,9 @@ export const ScreenNav = ({
           flex: 1,
           textAlign: 'center',
           marginHorizontal: spacing.sp3,
-          color: tokens.fgMute,
-          fontSize: 11,
-          ...font('body', 'semibold'),
-          letterSpacing: 1.5,
-          textTransform: 'uppercase',
+          color: tokens.fg,
+          fontSize: 16,
+          ...font('display', 'bold'),
         }}
       >
         {title}

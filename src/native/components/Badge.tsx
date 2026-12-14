@@ -15,7 +15,7 @@ export interface BadgeProps {
   style?: ViewStyle
 }
 
-const badgeFontSize: Record<BadgeSize, number> = { sm: 10, md: 11, lg: 12 }
+const badgeFontSize: Record<BadgeSize, number> = { sm: 12, md: 12, lg: 13 }
 
 export function Badge({ tone = 'neutral', variant = 'outline', dot = false, size = 'md', children, style }: BadgeProps) {
   const { tokens, dark, font } = useTheme()

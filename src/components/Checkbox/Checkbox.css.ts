@@ -1,6 +1,7 @@
 import { style, styleVariants, keyframes } from '@vanilla-extract/css'
 import { vars } from '../../theme/vars.css'
 import { dialVar } from '../../theme/dial'
+import { hitArea } from '../../theme/hitArea'
 
 const tickFill = dialVar('tickFill', vars.color.accent)
 
@@ -22,7 +23,8 @@ export const wrapper = style({
   },
 })
 
-export const root = style({
+// 16px box; its hit area reaches 24px (44px on coarse pointers)
+export const root = style([hitArea(16, 16), {
   width: 16,
   height: 16,
   border: `1.5px solid ${vars.color.border}`,
@@ -53,7 +55,7 @@ export const root = style({
       cursor: 'not-allowed',
     },
   },
-})
+}])
 
 export const indicator = style({
   color: dialVar('tickMark', vars.color.accentFg),

@@ -9,6 +9,46 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+The December 2026 legibility pass from the design system: tokens, type rules and base components. New
+document-view components (Toolbar, SidePanel, EntityPill and Sidebar updates) and the material migration follow.
+
+### Added
+- Tokens: the twelve `on<Accent>` tokens (`onTerracotta` … `onMauve`), text on each accent family's fill, on `lightTokens`/`darkTokens`, the web theme (`vars.color.on*`, `--achery-color-on*`) and native `tokens`
+- Tokens: `metal`, a decoration-only hairline colour (rules, ornament, the occasion card's trim), with `Metal`, `metalColors`, `metalNames` and `accentMetal` (each accent's pairing)
+- Tokens: `typeStyles.control` (13px / 600 / 0.01em, sentence case) and `typeStyles.eyebrow` (12px / 600 / 0.06em, uppercase)
+- AcheryProvider, NativeThemeProvider: `metal` prop, written to `data-metal`; defaults to the accent's pairing. `useTheme().metal`
+- Button (web, native): `outline` variant, transparent with an edge (the accent under the chrome and surface dials on web)
+- Button (web): a glyph with no label renders a square icon button at the size's height
+- Card (web, native): `variant="occasion"` with `title` and `footer`: an accent band with `accentFg` text over a metal hairline. It replaces MaterialCard
+- Card (web): `stampLg` listed in the docs and story controls
+
+### Changed
+- Tokens: `fg3` darkened in light (`#6e6a5e` → `#5c584d`) and lifted in dark (`#8a8576` → `#9a9483`), so it reads at 4.5:1 on every ground
+- Tokens: `amber` darkened to `oklch(54% 0.09 62)` (`#946233`) so it carries paper text at 4.9:1
+- Tokens: `accentFg` is always the accent's `on<Accent>`. Terracotta now takes ink-deep text in light (was paper, 3.4:1); ochre and copper ink-deep (was ink); amber paper in light (was ink)
+- Tokens: `fontSizes.xs` 11px → 12px; `letterSpacings.widest` 0.18em → 0.06em
+- No rendered text below 12px anywhere (web and native): badges, table headers and mono cells, form labels and hints, eyebrows, the sidebar, AppBar, tooltips, chart labels, Combobox, GlyphPicker, EntityPill, native Text `xs`, Input, Badge, BarChart, panel headers, tab bar
+- Uppercase is only for eyebrows, table headers, status pills and form labels, at 0.06em. Button, Tabs, SegmentedControl and Menu labels are sentence case at 13px / 600 / 0.01em (14px on coarse pointers); Heading level 5 is no longer uppercase
+- Button (web): `secondary` (the default) is filled, `surface2` with a `border2` edge (it was the accent-bordered outline: use `outline` for that look). Heights sm 28 / md 36 / lg 44px. Hover changes colour, never position. `ghost` is transparent at rest, filled and edged on hover and focus; use it for icon buttons. Glyphs 14px (sm) / 16px
+- Button (web, native): `danger` sets `onRust` text (paper in light, ink-deep on rust-light in dark)
+- Button (native): 14px labels, 44px minimum height, `secondary` filled like web, `ghost` borderless
+- Tabs (web): 36px minimum height, tabs separated by `borderMute`, the active tab on `surface`; the strip scrolls sideways on coarse pointers
+- SegmentedControl (web, native): 32px minimum height (`lg` 40px; 44px on touch), unselected labels `fg2`
+- Menu (web): items 32px tall with the control label, 220px minimum width, `borderMute` separators, `onRust` on a highlighted danger item
+- Checkbox, Toggle (web): hit areas reach 24px (44px on coarse pointers) without changing the visual size
+- AdaptivePanel, BottomSheet (native): the header is a 16px slab title and a close glyph labelled "Close <title>" (was a small-caps eyebrow and "✕")
+- Disclosure, ScreenNav (native): sentence-case labels; ScreenNav's title is a 16px slab heading in `fg`
+- BottomTabBar (native): labels 12px in `fg3` (active `fg`); the accent stays on the top rule and icon
+- Input, GlyphPicker (native): hints and placeholders in `fg3` (`fgMute` is decoration only)
+- Theme (web): the material system's metal vars are `materialMetal`/`materialMetalDeep`; `vars.color.metal` is the new decoration metal
+
+### Deprecated
+- `defaultMaterial`, `material`/`setMaterial`, MaterialCard (web, native) and the leather, wood and copper-patina tokens: use `Card variant="occasion"` and `metal`. They're removed in the release after Detent migrates
+- The `copper` accent: copper is now a metal. It still works, with ink-deep text
+
+### Fixed
+- AcheryProvider: an unknown accent in localStorage is ignored instead of applied
+
 ---
 
 ## [0.30.1] - 2026-11-04

@@ -5,7 +5,8 @@ export const fontFamilies = {
 } as const
 
 export const fontSizes = {
-  xs: '11px',
+  // The floor: no rendered text below 12px
+  xs: '12px',
   sm: '12px',
   md: '14px',
   lg: '16px',
@@ -25,6 +26,16 @@ export const fontWeights = {
   black: 900,
 } as const
 
+/**
+ * Named type styles that components share. `control` is every button, tab, segmented-control and menu
+ * label: sentence case, never uppercase (14px on coarse pointers). `eyebrow` is the only uppercase style,
+ * for eyebrows, table headers and status pills.
+ */
+export const typeStyles = {
+  control: { fontSize: '13px', fontSizeCoarse: '14px', fontWeight: 600, letterSpacing: '0.01em', lineHeight: 1.2 },
+  eyebrow: { fontSize: '12px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' },
+} as const
+
 export const lineHeights = {
   tight: 1.08,
   snug: 1.2,
@@ -38,7 +49,8 @@ export const letterSpacings = {
   base: '0',
   wide: '0.04em',
   wider: '0.08em',
-  widest: '0.18em',
+  // Uppercase labels (eyebrows, table headers, status pills) only
+  widest: '0.06em',
 } as const
 
 export const googleFontsUrl =

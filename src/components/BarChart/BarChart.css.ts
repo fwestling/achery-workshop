@@ -37,7 +37,7 @@ export const swatch = style({ width: 10, height: 10, borderRadius: 2, flexShrink
 // Room above for the top tick's label
 export const vPlot = style({ display: 'grid', gridTemplateColumns: `${AXIS}px 1fr`, gridTemplateRows: 'auto auto', minWidth: 0, paddingTop: 8 })
 
-export const vAxis = style({ position: 'relative', fontSize: '11px', color: vars.color.fg3, fontVariantNumeric: 'tabular-nums' })
+export const vAxis = style({ position: 'relative', fontSize: '12px', color: vars.color.fg3, fontVariantNumeric: 'tabular-nums' })
 
 export const vTick = style({ position: 'absolute', right: vars.space.sp2, transform: 'translateY(50%)', lineHeight: 1 })
 
@@ -53,7 +53,7 @@ export const vBands = style({ position: 'absolute', inset: 0, display: 'flex' })
 /** A column's slot along the axis */
 export const vBand = style({ flex: '1 1 0', minWidth: 0, height: '100%', display: 'flex' })
 
-export const vLabels = style({ gridColumn: 2, display: 'flex', fontSize: '11px', color: vars.color.fg3, paddingTop: vars.space.sp2, minWidth: 0 })
+export const vLabels = style({ gridColumn: 2, display: 'flex', fontSize: '12px', color: vars.color.fg3, paddingTop: vars.space.sp2, minWidth: 0 })
 
 /** A column's label slot; a shown label is centred on its column and may run over its (unlabelled) neighbours */
 export const vLabel = style({ flex: '1 1 0', minWidth: 0, position: 'relative', height: '1.2em' })
@@ -117,7 +117,7 @@ export const end = styleVariants({
 globalStyle(`${band}:hover ${segment}, ${band}:focus-visible ${segment}`, { filter: 'brightness(1.12)' })
 
 /** A bar's total, at its tip, in text ink */
-export const value = style({ fontSize: '11px', color: vars.color.fg2, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', lineHeight: 1 })
+export const value = style({ fontSize: '12px', color: vars.color.fg2, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', lineHeight: 1 })
 
 /** A column's total, just above its tip (placed by the component) */
 export const vValue = style({ position: 'absolute', left: '50%', transform: 'translateX(-50%)' })

@@ -1,8 +1,13 @@
 import { palette } from './palette'
-import type { AccentColor } from '../types/theme'
+import type { AccentColor, Metal } from '../types/theme'
 
-export type { AccentColor }
+export type { AccentColor, Metal }
 
+/**
+ * Each accent's fills and the text that sits on them. `fg` is the accent's `on-<accent>` token in light mode
+ * (text on `main`); `fgDark` is the same token in dark mode (text on `light`). Every pair is 4.5:1 or more.
+ * Terracotta, ochre and copper take ink-deep in both themes; the rest take paper in light and ink-deep in dark.
+ */
 export const accentColors: Record<AccentColor, {
   readonly main: string
   readonly light: string
@@ -14,7 +19,7 @@ export const accentColors: Record<AccentColor, {
     main: palette.terracotta,
     light: palette.terracottaLight,
     deep: palette.terracottaDeep,
-    fg: palette.paper,
+    fg: palette.inkDeep,
     fgDark: palette.inkDeep,
   },
   moss: {
@@ -35,8 +40,8 @@ export const accentColors: Record<AccentColor, {
     main: palette.ochre,
     light: palette.ochreLight,
     deep: palette.ochreDeep,
-    fg: palette.ink,
-    fgDark: palette.ink,
+    fg: palette.inkDeep,
+    fgDark: palette.inkDeep,
   },
   rust: {
     main: palette.rust,
@@ -45,12 +50,13 @@ export const accentColors: Record<AccentColor, {
     fg: palette.paper,
     fgDark: palette.inkDeep,
   },
+  // Deprecated as an accent: copper is now a metal. Kept so apps and stored preferences that pick it still work.
   copper: {
     main: palette.copper,
     light: palette.copperLight,
     deep: palette.copperDeep,
-    fg: palette.ink,
-    fgDark: palette.ink,
+    fg: palette.inkDeep,
+    fgDark: palette.inkDeep,
   },
   slate: {
     main: palette.slate,
@@ -84,8 +90,8 @@ export const accentColors: Record<AccentColor, {
     main: palette.amber,
     light: palette.amberLight,
     deep: palette.amberDeep,
-    fg: palette.ink,
-    fgDark: palette.ink,
+    fg: palette.paper,
+    fgDark: palette.inkDeep,
   },
   fern: {
     main: palette.fern,
@@ -112,3 +118,36 @@ export const accentColors: Record<AccentColor, {
 } as const
 
 export const accentColorNames = Object.keys(accentColors) as AccentColor[]
+
+/**
+ * The metal each accent pairs with, for decoration (hairlines, rules, ornament). Warm accents take silver,
+ * cool and deep ones gold, verdigris and fern copper. The theme providers use this unless an app sets `metal`.
+ */
+export const accentMetal: Record<AccentColor, Metal> = {
+  terracotta: 'silver',
+  ochre: 'silver',
+  amber: 'silver',
+  blush: 'silver',
+  copper: 'silver',
+  slate: 'gold',
+  woad: 'gold',
+  plum: 'gold',
+  mauve: 'gold',
+  moss: 'gold',
+  olive: 'gold',
+  rust: 'gold',
+  verdigris: 'copper',
+  fern: 'copper',
+}
+
+/**
+ * Each metal's colour per theme: the `-deep` step on paper, the base step on dark grounds. Decoration only:
+ * never text, fills, control borders or focus rings.
+ */
+export const metalColors: Record<Metal, { readonly light: string; readonly dark: string }> = {
+  gold: { light: palette.goldDeep, dark: palette.gold },
+  silver: { light: palette.silverDeep, dark: palette.silver },
+  copper: { light: palette.copperDeep, dark: palette.copper },
+}
+
+export const metalNames = Object.keys(metalColors) as Metal[]

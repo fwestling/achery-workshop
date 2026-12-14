@@ -11,18 +11,22 @@ export interface ButtonStyleOptions {
   /**
    * Visual style of the button.
    * - `primary` — high-emphasis, filled in foreground ink with stamp shadow
-   * - `secondary` — medium-emphasis, surface fill (default)
-   * - `accent` — accent-colour fill; use for the single primary CTA per view
-   * - `ghost` — minimal, border only; use for toolbar/icon actions
-   * - `danger` — destructive actions; uses danger semantic colour
+   * - `secondary` — the default: filled, `surface2` with a `border2` edge
+   * - `outline` — transparent with an edge (`border2`, or the accent under the chrome and surface dials)
+   * - `accent` — accent-colour fill with `accentFg` text; use for the single primary CTA per view
+   * - `ghost` — icon and toolbar buttons only (give it an `aria-label`): transparent at rest, filled and
+   *   edged on hover and focus
+   * - `danger` — destructive actions: `danger` fill with `onRust` text
    * @default 'secondary'
    */
   variant?: ButtonVariants['variant']
   /**
    * Size of the button.
-   * - `sm` — 11px text, compact padding; use in toolbars, table rows
-   * - `md` — 12px text, standard padding (default)
-   * - `lg` — 13px text, generous padding; use for primary CTAs
+   * - `sm` — 28px tall; use in toolbars, table rows
+   * - `md` — 36px tall (default)
+   * - `lg` — 44px tall with a 14px label; use for primary CTAs
+   *
+   * Labels are 13px, sentence case. Every size is 44px tall on coarse pointers.
    * @default 'md'
    */
   size?: ButtonVariants['size']
@@ -39,6 +43,9 @@ export interface ButtonStyleOptions {
  */
 export const buttonClassName = ({ variant = 'secondary', size = 'md' }: ButtonStyleOptions = {}): string =>
   styles.button({ variant, size })
+
+const iconOnlyClassName = ({ variant = 'secondary', size = 'md' }: ButtonStyleOptions): string =>
+  styles.button({ variant, size, iconOnly: true })
 
 interface ButtonContentProps extends ButtonStyleOptions {
   /** Name of a {@link Glyph} to render alongside the label. */
@@ -80,7 +87,7 @@ export interface ButtonLinkProps extends ButtonContentProps, AnchorHTMLAttribute
 }
 
 /**
- * The primary interactive element. Supports five variants, three sizes, optional
+ * The primary interactive element. Supports six variants, three sizes, optional
  * glyphs, and keyboard shortcut hints. Pass `href` to render a link that looks like a button.
  *
  * @example
@@ -103,8 +110,11 @@ export function Button({
   className,
   ...elementProps
 }: ButtonProps | ButtonLinkProps) {
-  const glyphSize = size === 'sm' ? 12 : 14
-  const classes = [buttonClassName({ variant, size }), className].filter(Boolean).join(' ')
+  const glyphSize = size === 'sm' ? 14 : 16
+  const iconOnly = !!glyph && (children === undefined || children === null || children === false) && !loading && !kbd
+  const classes = [iconOnly ? iconOnlyClassName({ variant, size }) : buttonClassName({ variant, size }), className]
+    .filter(Boolean)
+    .join(' ')
 
   const content = loading ? (
     <>

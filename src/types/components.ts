@@ -4,12 +4,13 @@ export type ComponentSize = 'sm' | 'md' | 'lg'
 /**
  * Visual variant for the {@link Button} component.
  * - `primary` — high-emphasis, ink fill with stamp shadow
- * - `secondary` — medium-emphasis, surface fill
+ * - `secondary` — the default: filled, surface2 with a border2 edge
+ * - `outline` — transparent with an edge
  * - `accent` — accent-colour fill; one per view
- * - `ghost` — minimal border-only; for toolbar/icon buttons
+ * - `ghost` — icon and toolbar buttons only; edged on hover and focus
  * - `danger` — destructive actions
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'ghost' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'accent' | 'ghost' | 'danger'
 
 /**
  * Semantic colour tone for the {@link Badge} component.

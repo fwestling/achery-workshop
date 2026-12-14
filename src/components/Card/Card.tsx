@@ -7,11 +7,15 @@ import * as styles from './Card.css'
 type CardVariants = NonNullable<RecipeVariants<typeof styles.card>>
 
 /** Props for the {@link Card} component. */
-export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /**
    * Visual style.
    * - `flat` — surface background, hairline border (default)
    * - `stamp` — adds the characteristic hard-offset stamp shadow
+   * - `stampLg` — the larger stamp, for the one card that matters most in a view
+   * - `occasion` — for a bounded, infrequent moment (a confirmation, a receipt, one featured card): an
+   *   accent band holding `title` (or `header`), a metal hairline under it, the body, and an optional
+   *   `footer` over a metal rule. Replaces the retired MaterialCard.
    * @default 'flat'
    */
   variant?: CardVariants['variant']
@@ -29,6 +33,10 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    * Use for {@link Eyebrow} labels, titles, or action rows.
    */
   header?: ReactNode
+  /** `occasion` only: the band's title, set in the slab face. Takes the place of `header` there. */
+  title?: ReactNode
+  /** `occasion` only: a footer row (actions, a total) over a metal rule. */
+  footer?: ReactNode
   /**
    * Name of a {@link Glyph} to render as a decorative {@link Marginalia}
    * element in the card's bottom-right corner.
@@ -61,12 +69,29 @@ export function Card({
   variant = 'flat',
   padding = 'md',
   header,
+  title,
+  footer,
   marginalia,
   marginaliaSize = 80,
   children,
   className,
   ...props
 }: CardProps) {
+  if (variant === 'occasion') {
+    return (
+      <div className={[styles.card({ variant, padding: 'none' }), className].filter(Boolean).join(' ')} {...props}>
+        {(title || header) && (
+          <div className={styles.occasionBand}>
+            {title ? <h3 className={styles.occasionTitle}>{title}</h3> : header}
+          </div>
+        )}
+        <div className={[styles.occasionBody, styles.occasionBodyPadding[padding]].join(' ')}>{children}</div>
+        {footer && <div className={styles.occasionFoot}>{footer}</div>}
+        {marginalia && <Marginalia glyph={marginalia} size={marginaliaSize} />}
+      </div>
+    )
+  }
+
   return (
     <div
       className={[styles.card({ variant, padding }), className].filter(Boolean).join(' ')}

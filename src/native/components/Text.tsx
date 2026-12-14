@@ -14,7 +14,7 @@ export interface TextProps extends RNTextProps {
 }
 
 const fontSizeMap: Record<TextSize, number> = {
-  xs: 11, sm: 12, md: 14, lg: 16, xl: 20, '2xl': 26, '3xl': 34,
+  xs: 12, sm: 12, md: 14, lg: 16, xl: 20, '2xl': 26, '3xl': 34,
 }
 
 const variantDefaults: Record<
@@ -25,7 +25,7 @@ const variantDefaults: Record<
   heading: { size: 'xl', role: 'display', weight: 'bold' },
   body: { size: 'md', role: 'body', weight: 'regular' },
   mono: { size: 'sm', role: 'mono', weight: 'regular' },
-  eyebrow: { size: 'xs', role: 'body', weight: 'semibold', letterSpacing: 0.08 * 11, textTransform: 'uppercase' },
+  eyebrow: { size: 'xs', role: 'body', weight: 'semibold', letterSpacing: 0.06 * 12, textTransform: 'uppercase' },
   caption: { size: 'xs', role: 'body', weight: 'regular' },
 }
 

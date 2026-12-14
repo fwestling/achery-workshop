@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { View } from 'react-native'
 import { Card } from './Card'
 import { Text } from './Text'
+import { Button } from './Button'
 
 const meta = {
   title: 'Native/Card',
@@ -10,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A bordered surface: `flat` or `stamp` (the hard offset shadow), four padding steps, and an optional `header`. Accepts every `View` prop.',
+          'A bordered surface: `flat`, `stamp` (the hard offset shadow) or `occasion` (an accent band over a metal hairline, replacing MaterialCard), four padding steps, and an optional `header`. Accepts every `View` prop.',
       },
     },
   },
@@ -51,6 +52,21 @@ export const Padding: Story = {
           <Text variant="mono">padding="{padding}"</Text>
         </Card>
       ))}
+    </View>
+  ),
+}
+
+/** A confirmation or receipt: an accent band with accentFg text, a metal hairline, a surface body. */
+export const Occasion: Story = {
+  render: () => (
+    <View style={{ maxWidth: 360 }}>
+      <Card
+        variant="occasion"
+        title="Batch sealed"
+        footer={<Button variant="accent">Print labels</Button>}
+      >
+        <Text>Twelve jars of oak-gall ink, sealed 14 Dec 2026.</Text>
+      </Card>
     </View>
   ),
 }

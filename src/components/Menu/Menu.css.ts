@@ -1,8 +1,9 @@
 import { style } from '@vanilla-extract/css'
 import { vars } from '../../theme/vars.css'
+import { controlLabel } from '../../theme/typeStyles'
 
 export const content = style({
-  minWidth: 180,
+  minWidth: 220,
   background: vars.color.surface,
   border: `1.5px solid ${vars.color.border}`,
   borderRadius: vars.radius.sm,
@@ -16,9 +17,10 @@ export const item = style({
   display: 'flex',
   alignItems: 'center',
   gap: vars.space.sp3,
-  padding: `${vars.space.sp2} ${vars.space.sp4}`,
-  fontSize: '13px',
-  fontFamily: vars.font.body,
+  // The control type style: 13px / 600 / 0.01em, sentence case (14px on coarse pointers)
+  ...controlLabel,
+  minHeight: '32px',
+  padding: `0 ${vars.space.sp5}`,
   color: vars.color.fg,
   cursor: 'pointer',
   outline: 'none',
@@ -40,14 +42,14 @@ export const itemDanger = style({
   selectors: {
     '&[data-highlighted]': {
       background: vars.color.danger,
-      color: vars.color.accentFg,
+      color: vars.color.onRust,
     },
   },
 })
 
 export const separator = style({
   height: '1px',
-  background: vars.color.border,
+  background: vars.color.borderMute,
   margin: `${vars.space.sp2} 0`,
 })
 

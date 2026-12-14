@@ -1,12 +1,14 @@
 import { style, styleVariants, keyframes } from '@vanilla-extract/css'
 import { vars } from '../../theme/vars.css'
+import { hitArea } from '../../theme/hitArea'
 
 const spin = keyframes({
   from: { transform: 'rotate(0deg)' },
   to: { transform: 'rotate(360deg)' },
 })
 
-export const track = style({
+// 40 × 22px track; its hit area reaches 24px (44px on coarse pointers)
+export const track = style([hitArea(40, 22), {
   display: 'inline-flex',
   alignItems: 'center',
   width: '40px',
@@ -32,7 +34,7 @@ export const track = style({
       cursor: 'not-allowed',
     },
   },
-})
+}])
 
 export const thumb = style({
   width: '16px',

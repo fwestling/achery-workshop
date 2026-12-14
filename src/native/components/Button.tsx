@@ -4,7 +4,7 @@ import { spacing } from 'achery-ui/tokens'
 import { useTheme } from '../theme/ThemeContext'
 import type { SemanticTokens } from 'achery-ui/tokens'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'ghost' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'accent' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 export interface ButtonProps {
@@ -26,7 +26,9 @@ export interface ButtonProps {
   testID?: string
 }
 
-const fontSize: Record<ButtonSize, number> = { sm: 11, md: 12, lg: 13 }
+// Native is always a coarse pointer: 14px sentence-case labels and a 44px minimum height at every size
+const fontSize: Record<ButtonSize, number> = { sm: 14, md: 14, lg: 14 }
+const MIN_HEIGHT = 44
 const paddingV: Record<ButtonSize, number> = { sm: spacing.sp2, md: spacing.sp3, lg: spacing.sp4 }
 const paddingH: Record<ButtonSize, number> = { sm: spacing.sp4, md: spacing.sp5, lg: spacing.sp6 }
 
@@ -37,11 +39,14 @@ function makeColors(variant: ButtonVariant, tokens: SemanticTokens) {
     case 'accent':
       return { bg: tokens.accent, label: tokens.accentFg, border: tokens.accent }
     case 'danger':
-      return { bg: tokens.danger, label: tokens.bg, border: tokens.danger }
+      return { bg: tokens.danger, label: tokens.onRust, border: tokens.danger }
+    case 'outline':
+      return { bg: 'transparent', label: tokens.fg, border: tokens.border2 }
+    // Icon and toolbar buttons only (give it an accessibilityLabel)
     case 'ghost':
-      return { bg: 'transparent', label: tokens.fg, border: tokens.border }
+      return { bg: 'transparent', label: tokens.fg, border: 'transparent' }
     default:
-      return { bg: tokens.surface, label: tokens.fg, border: tokens.border }
+      return { bg: tokens.surface2, label: tokens.fg, border: tokens.border2 }
   }
 }
 
@@ -75,8 +80,11 @@ export function Button({ variant = 'secondary', size = 'md', children, onPress, 
       style={[
         {
           backgroundColor: colors.bg,
-          borderWidth: 1.5,
+          borderWidth: 1,
           borderColor: disabled ? tokens.borderMute : colors.border,
+          minHeight: MIN_HEIGHT,
+          minWidth: MIN_HEIGHT,
+          justifyContent: 'center',
           paddingVertical: paddingV[size],
           paddingHorizontal: paddingH[size],
           alignSelf: 'flex-start',

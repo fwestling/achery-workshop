@@ -220,8 +220,8 @@
       },
       {
         "name": "amber",
-        "value": "oklch(56% 0.09 62)",
-        "usage": "Warm amber-gold, per-project accent (Chandlery); carries ink text."
+        "value": "oklch(54% 0.09 62)",
+        "usage": "Warm amber-gold, per-project accent (Chandlery). Carries `paper` text (4.9:1)."
       },
       {
         "name": "amber-deep",
@@ -264,89 +264,185 @@
         "usage": "Light blush: dark-theme accent; carries ink text."
       },
       {
+        "name": "on-terracotta",
+        "value": {
+          "light": "{ink-deep}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `terracotta` fill (light, 4.8:1) and on `terracotta-light` (dark, 7.2:1). Set `accent-fg` to this when a project's accent is terracotta."
+      },
+      {
+        "name": "on-rust",
+        "value": {
+          "light": "{paper}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `rust` fill (light, 7.5:1) and on `rust-light` (dark, 6.1:1). Set `accent-fg` to this when a project's accent is rust."
+      },
+      {
+        "name": "on-ochre",
+        "value": {
+          "light": "{ink-deep}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `ochre` fill (light, 6.4:1) and on `ochre-light` (dark, 9.6:1). Set `accent-fg` to this when a project's accent is ochre."
+      },
+      {
+        "name": "on-moss",
+        "value": {
+          "light": "{paper}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `moss` fill (light, 7.1:1) and on `moss-light` (dark, 4.6:1). Set `accent-fg` to this when a project's accent is moss."
+      },
+      {
+        "name": "on-plum",
+        "value": {
+          "light": "{paper}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `plum` fill (light, 7.5:1) and on `plum-light` (dark, 4.6:1). Set `accent-fg` to this when a project's accent is plum."
+      },
+      {
+        "name": "on-blush",
+        "value": {
+          "light": "{paper}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `blush` fill (light, 5.0:1) and on `blush-light` (dark, 6.0:1). Set `accent-fg` to this when a project's accent is blush."
+      },
+      {
+        "name": "on-amber",
+        "value": {
+          "light": "{paper}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `amber` fill (light, 4.9:1) and on `amber-light` (dark, 6.3:1). Set `accent-fg` to this when a project's accent is amber."
+      },
+      {
+        "name": "on-fern",
+        "value": {
+          "light": "{paper}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `fern` fill (light, 6.5:1) and on `fern-light` (dark, 4.9:1). Set `accent-fg` to this when a project's accent is fern."
+      },
+      {
+        "name": "on-verdigris",
+        "value": {
+          "light": "{paper}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `verdigris` fill (light, 6.4:1) and on `verdigris-light` (dark, 4.9:1). Set `accent-fg` to this when a project's accent is verdigris."
+      },
+      {
+        "name": "on-slate",
+        "value": {
+          "light": "{paper}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `slate` fill (light, 7.2:1) and on `slate-light` (dark, 4.8:1). Set `accent-fg` to this when a project's accent is slate."
+      },
+      {
+        "name": "on-woad",
+        "value": {
+          "light": "{paper}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `woad` fill (light, 7.1:1) and on `woad-light` (dark, 4.7:1). Set `accent-fg` to this when a project's accent is woad."
+      },
+      {
+        "name": "on-mauve",
+        "value": {
+          "light": "{paper}",
+          "dark": "{ink-deep}"
+        },
+        "usage": "Text and icons on a `mauve` fill (light, 7.3:1) and on `mauve-light` (dark, 4.5:1). Set `accent-fg` to this when a project's accent is mauve."
+      },
+      {
         "name": "leather",
         "value": "#6b3a26",
-        "usage": "Deep cordovan. Material signature `leather` (with gold metal); only inside contained objects (modals, a featured card, receipts)."
+        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Deep cordovan. Material signature `leather` (with gold metal); only inside contained objects (modals, a featured card, receipts)."
       },
       {
         "name": "leather-deep",
         "value": "#4a2418",
-        "usage": "Deep leather, the darkest bookbinding brown (the value the source's materials card showed): material shadows and spines."
+        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Deep leather, the darkest bookbinding brown (the value the source's materials card showed): material shadows and spines."
       },
       {
         "name": "leather-mid",
         "value": "#8a4e34",
-        "usage": "Mid leather for material gradients and panels."
+        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Mid leather for material gradients and panels."
       },
       {
         "name": "leather-light",
         "value": "#a86a48",
-        "usage": "Light leather highlight."
+        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Light leather highlight."
       },
       {
         "name": "copper",
         "value": "#b8742a",
-        "usage": "Warm orange-bronze. Material signature `copper` (with patina metal); inline code tint in the docs kit."
+        "usage": "Copper metal for hairlines and marks on dark grounds (4.9:1 on `ink-deep`); dark-theme value of the copper metal. Never text or fills."
       },
       {
         "name": "copper-deep",
         "value": "#8a531a",
-        "usage": "Deep copper for inset frames and rivets."
+        "usage": "Copper metal on light grounds (5.9:1 on `paper`); light-theme value of the copper metal."
       },
       {
         "name": "copper-light",
         "value": "#d68f48",
-        "usage": "Light copper highlight."
+        "usage": "Bright copper for very small marks on dark grounds."
       },
       {
         "name": "copper-patina",
         "value": "#5a7a6a",
-        "usage": "Aged copper green: the copper signature's metal."
+        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Aged copper green: the copper signature's metal."
       },
       {
         "name": "silver",
         "value": "#a8a098",
-        "usage": "Warm pewter (not cool). Ghost and tertiary material buttons."
+        "usage": "Pewter metal for hairlines and marks on dark grounds (7.2:1 on `ink-deep`); dark-theme value of the silver metal. Never text or fills."
       },
       {
         "name": "silver-deep",
         "value": "#6e6a62",
-        "usage": "Gunmetal: the wood signature's deep metal."
+        "usage": "Silver metal on light grounds (5.1:1 on `paper`), for rules and marks; light-theme value of the silver metal."
       },
       {
         "name": "silver-light",
         "value": "#c8c0b6",
-        "usage": "Polished silver: the wood signature's metal."
+        "usage": "Polished silver for very small marks on dark grounds."
       },
       {
         "name": "wood",
         "value": "#7a5a3a",
-        "usage": "Walnut. Material signature `wood` (with silver metal)."
+        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Walnut. Material signature `wood` (with silver metal)."
       },
       {
         "name": "wood-light",
         "value": "#a88660",
-        "usage": "Oak / pine."
+        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Oak / pine."
       },
       {
         "name": "wood-deep",
         "value": "#4a3422",
-        "usage": "Ebony / dark walnut."
+        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Ebony / dark walnut."
       },
       {
         "name": "gold",
         "value": "#dbb73f",
-        "usage": "Bright gilt, the leather signature's metal: a hint, never a shout. Kept well clear of `ochre` (brighter and yellower). Ink text on it 8.7:1."
+        "usage": "Gilt metal for hairlines, rules and marks on dark grounds (9.6:1 on `ink-deep`); the dark-theme value of the gold metal. Never text, fills or control borders."
       },
       {
         "name": "gold-deep",
         "value": "#9c7b22",
-        "usage": "Deep gold: material eyebrows and values on light material bodies (3.8:1 on `surface`: bold labels and figures only)."
+        "usage": "Gold metal on light grounds, for marks and ornament only (3.8:1 on `paper`): never text. Light-theme value of the gold metal."
       },
       {
         "name": "gold-light",
         "value": "#f1d680",
-        "usage": "Pale gilt: metal text on dark material bodies (6.5:1 on `leather`)."
+        "usage": "Pale gilt for very small marks on dark grounds."
       },
       {
         "name": "bg",
@@ -407,10 +503,10 @@
       {
         "name": "fg-3",
         "value": {
-          "light": "#6e6a5e",
-          "dark": "#8a8576"
+          "light": "#5c584d",
+          "dark": "#9a9483"
         },
-        "usage": "Tertiary text (captions, mono metadata) on `bg` and `surface`: 5:1 there. Misses 4.5:1 on light `bg-2` (4.5) and `bg-sunken` (4.0), and on dark `surface` (4.2) and `surface-2` (3.9): kept as the source has it."
+        "usage": "Tertiary text: captions, mono metadata, placeholders, field and sidebar labels. 4.5:1 or more on every ground in both themes (light 5.3:1 on `bg-sunken`, dark 4.7:1 on `surface-2`)."
       },
       {
         "name": "fg-mute",
@@ -418,7 +514,7 @@
           "light": "#8a8576",
           "dark": "#6e6a5e"
         },
-        "usage": "Muted text for 24px+ or decoration only: about 3.5:1 on `bg`/`surface` in both themes, under 4.5:1 for body text. Kept as the source has it."
+        "usage": "Decoration only: rules, disabled glyphs, ornament, and text at 24px+. Never working text: about 3.5:1 on `bg`/`surface`."
       },
       {
         "name": "border",
@@ -463,10 +559,10 @@
       {
         "name": "accent-fg",
         "value": {
-          "light": "{paper}",
-          "dark": "{ink-deep}"
+          "light": "{on-terracotta}",
+          "dark": "{on-terracotta}"
         },
-        "usage": "Text on an `accent` fill. 3.6:1 on terracotta in light (meets 3:1 for bold labels 19px+ only; the source's buttons use 12px bold); 7.2:1 in dark."
+        "usage": "Text and icons on an `accent` fill. Default `on-terracotta`: `ink-deep` in both themes (4.8:1 light, 7.2:1 dark). A project that changes `accent` sets this to the matching `on-<accent>`."
       },
       {
         "name": "accent-2",
@@ -483,6 +579,14 @@
           "dark": "{plum-light}"
         },
         "usage": "Tertiary accent slot."
+      },
+      {
+        "name": "metal",
+        "value": {
+          "light": "{silver-deep}",
+          "dark": "{silver}"
+        },
+        "usage": "The project's one metal, for decorative hairlines, rules, ornament and the occasion card's trim: never text, fills, control borders or anything that carries meaning. Default silver (pairs with terracotta). Set per project with `data-metal` = gold | silver | copper."
       },
       {
         "name": "success",
@@ -592,15 +696,24 @@
             "fontWeight": 600,
             "letterSpacing": "0.04em",
             "sample": "SECTION EYEBROW",
-            "usage": "Uppercase grotesk heading; set text-transform: uppercase."
+            "usage": "Uppercase grotesk section heading."
+          },
+          {
+            "name": "control",
+            "fontSize": "13px",
+            "lineHeight": 1.2,
+            "fontWeight": 600,
+            "letterSpacing": "0.01em",
+            "sample": "Save draft",
+            "usage": "Button, tab, segmented-control and menu labels: sentence case, 13px (14px on coarse pointers)."
           },
           {
             "name": "eyebrow",
-            "fontSize": "11px",
+            "fontSize": "12px",
             "fontWeight": 600,
-            "letterSpacing": "0.18em",
+            "letterSpacing": "0.06em",
             "sample": "FIELD GUIDE",
-            "usage": "Small-caps label: eyebrows, table headers, status pills. Uppercase, in `fg-2`."
+            "usage": "Uppercase label: eyebrows, table headers, status pills only. In `fg-2`. Never on buttons, tabs or menus."
           },
           {
             "name": "p-lead",
@@ -801,8 +914,8 @@
     "tokens": [
       {
         "name": "fs-xs",
-        "value": "11px",
-        "usage": "Labels and eyebrows."
+        "value": "12px",
+        "usage": "Smallest text size allowed: labels, eyebrows, captions. Nothing renders below 12px."
       },
       {
         "name": "fs-sm",
@@ -899,8 +1012,8 @@
       },
       {
         "name": "ls-widest",
-        "value": "0.18em",
-        "usage": "Small caps labels and eyebrows."
+        "value": "0.06em",
+        "usage": "Uppercase labels and eyebrows. Wider than 0.08em breaks words apart."
       }
     ]
   },

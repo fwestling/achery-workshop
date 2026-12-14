@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css'
 import { vars } from '../../theme/vars.css'
+import { controlLabel } from '../../theme/typeStyles'
 
 export const root = style({
   display: 'inline-flex',
@@ -7,21 +8,21 @@ export const root = style({
 })
 
 export const segment = style({
+  // The control type style: 13px / 600 / 0.01em, sentence case (14px on coarse pointers)
+  ...controlLabel,
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
   gap: vars.space.sp2,
-  fontFamily: vars.font.body,
-  fontWeight: 600,
-  letterSpacing: '0.10em',
-  textTransform: 'uppercase',
-  fontSize: '11px',
-  padding: `${vars.space.sp2} ${vars.space.sp4}`,
+  // 32px minimum; the global coarse-pointer layer lifts it to 44px
+  minHeight: '32px',
+  padding: `0 ${vars.space.sp5}`,
   background: vars.color.surface,
-  color: vars.color.fg3,
+  color: vars.color.fg2,
   border: 'none',
   borderRight: `1px solid ${vars.color.border}`,
   cursor: 'pointer',
+  whiteSpace: 'nowrap',
   transition: `background ${vars.duration.fast} ${vars.ease.out}, color ${vars.duration.fast} ${vars.ease.out}`,
   outline: 'none',
   selectors: {
@@ -30,6 +31,7 @@ export const segment = style({
     },
     '&:hover:not(:disabled)': {
       color: vars.color.fg,
+      background: vars.color.bg2,
     },
     '&:focus-visible': {
       outline: `2px solid ${vars.color.accent}`,
@@ -42,22 +44,24 @@ export const segment = style({
   },
 })
 
+// The selected segment fills with fg and takes bg text (well over 3:1 in both themes)
 export const segmentActive = style({
   background: vars.color.fg,
   color: vars.color.bg,
   selectors: {
     '&:hover:not(:disabled)': {
       color: vars.color.bg,
+      background: vars.color.fg,
     },
   },
 })
 
 export const segmentSm = style({
-  fontSize: '10px',
-  padding: `${vars.space.sp1} ${vars.space.sp3}`,
+  padding: `0 ${vars.space.sp4}`,
 })
 
 export const segmentLg = style({
-  fontSize: '13px',
-  padding: `${vars.space.sp3} ${vars.space.sp5}`,
+  minHeight: '40px',
+  padding: `0 ${vars.space.sp6}`,
+  fontSize: '14px',
 })

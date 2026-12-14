@@ -15,13 +15,14 @@ import { AcheryProvider, useTheme } from 'achery-ui'
   {/* app */}
 </AcheryProvider>
 
-const { theme, toggleTheme, accent, setAccent } = useTheme()
+const { theme, toggleTheme, accent, setAccent, metal } = useTheme()
 ```
 
 `defaultTheme`: `'light' | 'dark' | 'system'`  
-`defaultAccent`: `'terracotta' | 'moss' | 'plum' | 'ochre' | 'rust' | 'copper' | 'slate' | 'woad' | 'verdigris' | 'mauve' | 'amber' | 'fern' | 'blush' | 'olive'` (`olive` is a legacy alias of `moss`)  
+`defaultAccent`: `'terracotta' | 'moss' | 'plum' | 'ochre' | 'rust' | 'copper' | 'slate' | 'woad' | 'verdigris' | 'mauve' | 'amber' | 'fern' | 'blush' | 'olive'` (`olive` is a legacy alias of `moss`; `copper` is deprecated as an accent, since copper is now a metal). Each accent sets `accentFg` to its `on<Accent>` token, 4.5:1 or more in both themes  
 `defaultDial`: `'underline' | 'chrome' | 'surface'` — how loudly the accent runs (default `'chrome'`)  
-`defaultMaterial`: `'none' | 'leather' | 'wood' | 'copper'` — hero material signature for contained objects  
+`metal`: `'gold' | 'silver' | 'copper'` — the project's decoration-only hairline colour (`vars.color.metal`, `--achery-color-metal`), written to `data-metal`. Omit it to take the accent's pairing (`accentMetal`: terracotta, ochre, amber, blush, copper → silver; slate, woad, plum, mauve, moss, rust → gold; verdigris, fern → copper). Rules, ornament and the occasion card's trim only: never text, fills, control borders or focus rings  
+`defaultMaterial`: **deprecated** — `'none' | 'leather' | 'wood' | 'copper'`. Use `<Card variant="occasion">` and `metal`  
 `defaultSurfaceOrigin`: `'web-first' | 'native-first' | 'parity' | 'native-only'` — adaptation ladder direction (default `'web-first'`)
 
 ---
@@ -76,8 +77,8 @@ Primary interactive element.
 
 ```tsx
 <Button
-  variant="primary"   // 'primary' | 'secondary' (default) | 'accent' | 'ghost' | 'danger'
-  size="md"           // 'sm' | 'md' (default) | 'lg'
+  variant="primary"   // 'primary' | 'secondary' (default) | 'outline' | 'accent' | 'ghost' | 'danger'
+  size="md"           // 'sm' 28px | 'md' 36px (default) | 'lg' 44px; every size is 44px on coarse pointers
   glyph="book"        // GlyphName — optional icon
   glyphPosition="start" // 'start' (default) | 'end'
   kbd="⌘S"           // string — keyboard shortcut hint (display only)
@@ -86,7 +87,13 @@ Primary interactive element.
   Save
 </Button>
 
-// secondary is the outline button: its border takes the accent under the chrome and surface dials
+// Labels are sentence case, 13px / 600 / 0.01em (14px on lg and on coarse pointers); never uppercase.
+// secondary (the default) is filled: surface2 with a border2 edge.
+// outline is transparent; its border takes the accent under the chrome and surface dials, border2 under underline.
+// ghost is for icon and toolbar buttons only: transparent at rest, filled and edged on hover and focus.
+// A glyph with no label renders a square icon button: give it an aria-label.
+<Button variant="ghost" glyph="cross" aria-label="Close" />
+// danger sets onRust text on the danger fill
 // href renders an <a> styled as a button — use for navigation
 <Button variant="accent" size="lg" href="/signup">Start a list</Button>
 
@@ -101,7 +108,7 @@ Container surface for grouping content.
 
 ```tsx
 <Card
-  variant="stamp"    // 'flat' (default) | 'stamp' (hard shadow)
+  variant="stamp"    // 'flat' (default) | 'stamp' (hard shadow) | 'stampLg' | 'occasion'
   padding="md"       // 'none' | 'sm' | 'md' (default) | 'lg'
   header={<Node />}  // ReactNode — rendered above content with border
   marginalia="fern"  // GlyphName — decorative corner glyph
@@ -109,7 +116,16 @@ Container surface for grouping content.
 >
   content
 </Card>
+
+// The occasion card: for a bounded, infrequent moment (a confirmation, a receipt, one featured card).
+// An accent band with accentFg text over a metal hairline, a surface body, an optional footer over a metal rule.
+// It replaces MaterialCard.
+<Card variant="occasion" title="Batch sealed" footer={<Button variant="accent">Print labels</Button>}>
+  <Body>Twelve jars sealed.</Body>
+</Card>
 ```
+
+`title` (occasion only): the band's slab title; takes the place of `header` there. `footer` (occasion only): a row over a metal rule.
 
 ---
 
@@ -413,8 +429,13 @@ import { Display, Heading, Body, Mono } from 'achery-ui'
 
 ```tsx
 import { palette, spacing, fontFamilies, fontSizes, shadows, radius,
-         duration, easing, accentColors, lightTokens, darkTokens, chartColors, badgeTones } from 'achery-ui/tokens'
+         duration, easing, accentColors, accentMetal, metalColors, typeStyles,
+         lightTokens, darkTokens, chartColors, badgeTones } from 'achery-ui/tokens'
 ```
+
+Legibility rules (December 2026): no rendered text below 12px (`fontSizes.xs` is 12px). `typeStyles.control` (13px / 600 / 0.01em, sentence case, 14px on coarse pointers) is every button, tab, segmented-control and menu label. `typeStyles.eyebrow` (12px / 600 / 0.06em, uppercase) is the only uppercase style: eyebrows, table headers, status pills, form labels. `fgMute` is for decoration and 24px+ text only; `fg3` is the smallest text colour (4.5:1 or more on every ground).
+
+`lightTokens` / `darkTokens` also carry the twelve `on<Accent>` tokens (`onTerracotta`, `onRust`, … `onMauve`: text on that family's fill) and `metal`. `accentColors[name].fg` / `.fgDark` are the same values. `metalColors[metal].light` / `.dark` give each metal's colour per theme.
 
 Zero DOM, zero React — safe for React Native or any non-browser context.
 
@@ -888,9 +909,11 @@ import { SegmentedControl } from 'achery-ui'
 | `options` | `SegmentOption[]` | — | `{ value: string; label: ReactNode }[]` |
 | `value` | `string` | — | required |
 | `onChange` | `(value: string) => void` | — | required |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32px minimum (`lg` 40px); 44px on coarse pointers |
 | `disabled` | `boolean` | `false` | |
 | `className` | `string` | — | |
+
+Labels are sentence case (the control type style). The selected segment fills with `fg` and takes `bg` text.
 
 Also available as a native component via `achery-ui/native`.
 
@@ -948,6 +971,8 @@ import { GlyphPicker } from 'achery-ui'
 ---
 
 ## MaterialCard
+
+> **Deprecated** (December 2026): use `<Card variant="occasion">` and the provider's `metal`. MaterialCard, `defaultMaterial` and the leather, wood and copper-patina tokens are deleted in the release after Detent migrates.
 
 A contained surface wearing the project's material signature, for objects that *arrive*: dialogs, a featured card, a receipt. The working page stays paper and ink. The signature comes from `<AcheryProvider defaultMaterial="leather | wood | copper">`; `intensity` sets how loudly this object wears it.
 
@@ -1109,11 +1134,11 @@ These also make components findable in tests by role and name (`getByRole('butto
 |---|---|
 | `NativeThemeProvider` / `useTheme` | Theme + accent + dial + material context. Three-way colour mode (`light`/`dark`/`system`) + opt-in persistence — see below. |
 | `Text` | Display/heading/body/mono/eyebrow/caption variants |
-| `Button` | primary/secondary/accent/ghost/danger variants. Announced as a button (with disabled state); `accessibilityLabel` is required when the content is only a glyph — see below. |
-| `Card` | flat/stamp variants, optional header |
+| `Button` | primary/secondary/outline/accent/ghost/danger variants; 14px sentence-case labels, 44px tall. Announced as a button (with disabled state); `accessibilityLabel` is required when the content is only a glyph — see below. |
+| `Card` | flat/stamp/occasion variants, optional header; occasion takes `title` and `footer` |
 | `Badge` | tone-based (neutral/saved/drafting/stopped/archived), solid/outline. Same colours as the web Badge (`badgeTones`): the label is `fg2`, the tone on the border and dot |
 | `Field` / `Input` | Label + hint + error wrapper + text input. The control inside a `Field` (`Input`, `Textarea`, `TagInput`) is named after its label for VoiceOver, with the error or hint as its hint; an explicit `accessibilityLabel` wins. Custom controls read the same with `useFieldControl(ownProps)`. |
-| `MaterialCard` / `MaterialEyebrow` | Leather/wood/copper material cards |
+| `MaterialCard` / `MaterialEyebrow` | **Deprecated**: use `Card variant="occasion"`. Leather/wood/copper material cards |
 | `Glyph` | All 397 glyphs via react-native-svg-transformer. Requires setup above. |
 | `GlyphPicker` | Modal sheet with search + 8-column grid |
 | `Skeleton` | Animated opacity-pulse placeholder (lines or block) |
@@ -1174,7 +1199,8 @@ to hold a splash screen and avoid a light→dark flash.
 | `defaultDark` | `boolean` | `false` — **deprecated**, use `defaultMode` |
 | `defaultAccent` | `AccentColor` | `'terracotta'` |
 | `defaultDial` | `AccentDial` | `'chrome'` |
-| `defaultMaterial` | `MaterialSignature` | `'none'` |
+| `metal` | `'gold' \| 'silver' \| 'copper'` | the accent's pairing (`accentMetal`); `tokens.metal` is its colour |
+| `defaultMaterial` | `MaterialSignature` | `'none'` — **deprecated**, use `Card variant="occasion"` and `metal` |
 | `defaultSurfaceOrigin` | `SurfaceOrigin` | `'native-only'` |
 | `storage` | `ThemeStorage` | — (no persistence) |
 | `fonts` | `NativeFonts` | — (platform font) |

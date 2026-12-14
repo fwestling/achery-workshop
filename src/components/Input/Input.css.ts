@@ -14,22 +14,22 @@ export const fieldRoot = style({
 
 export const label = style({
   fontFamily: vars.font.body,
-  fontSize: '10px',
+  fontSize: '12px',
   fontWeight: 600,
-  letterSpacing: '0.18em',
+  letterSpacing: '0.06em',
   textTransform: 'uppercase',
   color: vars.color.fg2,
 })
 
 export const hint = style({
   fontFamily: vars.font.mono,
-  fontSize: '10px',
+  fontSize: '12px',
   color: vars.color.fg3,
 })
 
 export const errorText = style({
   fontFamily: vars.font.mono,
-  fontSize: '10px',
+  fontSize: '12px',
   color: vars.color.danger,
 })
 

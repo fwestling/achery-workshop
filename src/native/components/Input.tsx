@@ -45,16 +45,16 @@ export function Field({ label, hint, error, children, style }: FieldProps) {
     <FieldContext.Provider value={{ label, note: error ?? hint }}>
     <View style={[{ gap: spacing.sp2 }, style]}>
       {label && (
-        <Text style={{ color: tokens.fg, fontSize: 11, ...font('body', 'semibold'), letterSpacing: 0.5, textTransform: 'uppercase' }}>
+        <Text style={{ color: tokens.fg, fontSize: 12, ...font('body', 'semibold'), letterSpacing: 0.72, textTransform: 'uppercase' }}>
           {label}
         </Text>
       )}
       {children}
       {error && (
-        <Text style={{ color: tokens.danger, fontSize: 11, ...font('body') }}>{error}</Text>
+        <Text style={{ color: tokens.danger, fontSize: 12, ...font('body') }}>{error}</Text>
       )}
       {!error && hint && (
-        <Text style={{ color: tokens.fgMute, fontSize: 11, ...font('body') }}>{hint}</Text>
+        <Text style={{ color: tokens.fg3, fontSize: 12, ...font('body') }}>{hint}</Text>
       )}
     </View>
     </FieldContext.Provider>
@@ -83,7 +83,7 @@ export function Input({ error, style, ...props }: InputProps) {
         },
         style,
       ]}
-      placeholderTextColor={tokens.fgMute}
+      placeholderTextColor={tokens.fg3}
       {...props}
       {...field}
     />
@@ -128,7 +128,7 @@ export function Textarea({ error, rows = 4, style, ...props }: TextareaProps) {
         },
         style,
       ]}
-      placeholderTextColor={tokens.fgMute}
+      placeholderTextColor={tokens.fg3}
       {...props}
       {...field}
     />

@@ -1,5 +1,24 @@
 import { palette } from './palette'
 
+import { accentColors } from './accents'
+
+// Text on each accent family's fill (`on-<accent>`): light mode reads the base fill, dark the `-light` step.
+const onAccents = (mode: 'fg' | 'fgDark') => ({
+  onTerracotta: accentColors.terracotta[mode],
+  onRust: accentColors.rust[mode],
+  onOchre: accentColors.ochre[mode],
+  onAmber: accentColors.amber[mode],
+  onBlush: accentColors.blush[mode],
+  onMoss: accentColors.moss[mode],
+  onFern: accentColors.fern[mode],
+  onVerdigris: accentColors.verdigris[mode],
+  onSlate: accentColors.slate[mode],
+  onWoad: accentColors.woad[mode],
+  onPlum: accentColors.plum[mode],
+  onMauve: accentColors.mauve[mode],
+})
+
+/** @deprecated Material system (retired Dec 2026): use the occasion card and `metal`. Removed once no app reads it. */
 const materialDefaults = {
   // Material system — leather signature defaults; overridden by setMaterial in native context
   materialLeather: palette.leather,
@@ -25,7 +44,8 @@ export const lightTokens = {
 
   fg: palette.ink,
   fg2: '#4a463c',
-  fg3: '#6e6a5e',
+  fg3: '#5c584d',
+  // Decoration and 24px+ text only: below 4.5:1 on the paper grounds
   fgMute: '#8a8576',
 
   border: palette.ink,
@@ -34,7 +54,8 @@ export const lightTokens = {
   rule: palette.inkDeep,
 
   accent: palette.terracotta,
-  accentFg: palette.paper,
+  // Always the accent's on-<accent> token; a project that sets accent sets this with it
+  accentFg: accentColors.terracotta.fg,
   accent2: palette.moss,
   accent3: palette.plum,
 
@@ -45,6 +66,10 @@ export const lightTokens = {
 
   selectionBg: palette.ochre,
   selectionFg: palette.ink,
+
+  ...onAccents('fg'),
+  // Decoration only (hairlines, rules, ornament): the default silver; data-metal / accentMetal switch it
+  metal: palette.silverDeep,
 
   ...materialDefaults,
 } as const
@@ -58,7 +83,8 @@ export const darkTokens = {
 
   fg: palette.cream,
   fg2: '#b8ad94',
-  fg3: '#8a8576',
+  fg3: '#9a9483',
+  // Decoration and 24px+ text only
   fgMute: '#6e6a5e',
 
   border: palette.cream,
@@ -67,7 +93,7 @@ export const darkTokens = {
   rule: palette.cream,
 
   accent: palette.terracottaLight,
-  accentFg: palette.inkDeep,
+  accentFg: accentColors.terracotta.fgDark,
   accent2: palette.mossLight,
   accent3: palette.plumLight,
 
@@ -79,6 +105,9 @@ export const darkTokens = {
 
   selectionBg: palette.mossLight,
   selectionFg: palette.inkDeep,
+
+  ...onAccents('fgDark'),
+  metal: palette.silver,
 
   ...materialDefaults,
   // In dark mode, gilt is bumped to gold-light so it stays legible on dark paper

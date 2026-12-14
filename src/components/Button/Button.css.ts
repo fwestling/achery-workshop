@@ -3,6 +3,7 @@ import { style, keyframes } from '@vanilla-extract/css'
 import { vars } from '../../theme/vars.css'
 import { buttonMarker } from './buttonMarker.css'
 import { dialVar } from '../../theme/dial'
+import { controlLabel } from '../../theme/typeStyles'
 
 const spin = keyframes({
   from: { transform: 'rotate(0deg)' },
@@ -20,10 +21,8 @@ export const button = recipe({
     alignItems: 'center',
     justifyContent: 'center',
     gap: vars.space.sp4,
-    fontFamily: vars.font.body,
-    fontWeight: 600,
-    letterSpacing: '0.10em',
-    textTransform: 'uppercase',
+    // The control type style: 13px / 600 / 0.01em, sentence case (14px on lg and on coarse pointers)
+    ...controlLabel,
     border: `1px solid ${vars.color.border}`,
     borderRadius: vars.radius.none,
     cursor: 'pointer',
@@ -49,11 +48,11 @@ export const button = recipe({
       primary: {
         background: vars.color.fg,
         color: vars.color.bg,
+        borderColor: vars.color.fg,
         boxShadow: vars.shadow.stamp,
         selectors: {
           '&:hover:not(:disabled)': {
-            transform: 'translate(-1px, -1px)',
-            boxShadow: `3px 3px 0 0 ${vars.color.fg}`,
+            background: `color-mix(in srgb, ${vars.color.fg} 86%, ${vars.color.bg})`,
           },
           '&:active:not(:disabled)': {
             transform: 'translate(2px, 2px)',
@@ -61,18 +60,34 @@ export const button = recipe({
           },
         },
       },
+      // The default: filled. surface2 with an fg label and a border2 edge (5:1 against the page).
       secondary: {
-        background: vars.color.surface,
+        background: vars.color.surface2,
         color: vars.color.fg,
-        // The outline button: an accent border under the chrome and surface dials, ink under underline
+        borderColor: vars.color.border2,
+        selectors: {
+          '&:hover:not(:disabled)': {
+            borderColor: vars.color.fg,
+          },
+          '&:active:not(:disabled)': {
+            boxShadow: vars.shadow.press,
+            transform: 'translate(1px, 1px)',
+          },
+        },
+      },
+      // Transparent with an edge: border2, or the accent under the chrome and surface dials. Never borderMute.
+      outline: {
+        background: 'transparent',
+        color: vars.color.fg,
         borderColor: dialVar('outlineBorder', vars.color.accent),
         selectors: {
           '&:hover:not(:disabled)': {
             background: vars.color.bg2,
-            borderWidth: '2px',
+            boxShadow: `inset 0 0 0 1px ${dialVar('outlineBorder', vars.color.accent)}`,
           },
           '&:active:not(:disabled)': {
             boxShadow: vars.shadow.press,
+            transform: 'translate(1px, 1px)',
           },
         },
       },
@@ -83,8 +98,7 @@ export const button = recipe({
         boxShadow: vars.shadow.stamp,
         selectors: {
           '&:hover:not(:disabled)': {
-            transform: 'translate(-1px, -1px)',
-            boxShadow: `3px 3px 0 0 ${vars.color.accent}`,
+            background: `color-mix(in srgb, ${vars.color.accent} 86%, ${vars.color.bg})`,
           },
           '&:active:not(:disabled)': {
             transform: 'translate(2px, 2px)',
@@ -92,29 +106,31 @@ export const button = recipe({
           },
         },
       },
+      // Icon and toolbar buttons only (give them an aria-label): transparent at rest, a surface2 fill and a
+      // border2 edge on hover and focus so the target is visible.
       ghost: {
         background: 'transparent',
-        color: vars.color.fg2,
-        borderColor: vars.color.borderMute,
+        color: vars.color.fg,
+        borderColor: 'transparent',
         selectors: {
-          '&:hover:not(:disabled)': {
-            color: vars.color.fg,
-            borderColor: vars.color.border,
+          '&:hover:not(:disabled), &:focus-visible': {
+            background: vars.color.surface2,
+            borderColor: vars.color.border2,
           },
           '&:active:not(:disabled)': {
             boxShadow: vars.shadow.press,
           },
         },
       },
+      // onRust: paper on rust in light, ink-deep on rust-light in dark
       danger: {
         background: vars.color.danger,
-        color: vars.color.bg,
+        color: vars.color.onRust,
         borderColor: vars.color.danger,
         boxShadow: vars.shadow.stamp,
         selectors: {
           '&:hover:not(:disabled)': {
-            transform: 'translate(-1px, -1px)',
-            boxShadow: `3px 3px 0 0 ${vars.color.danger}`,
+            background: `color-mix(in srgb, ${vars.color.danger} 86%, ${vars.color.bg})`,
           },
           '&:active:not(:disabled)': {
             transform: 'translate(2px, 2px)',
@@ -123,34 +139,48 @@ export const button = recipe({
         },
       },
     },
+    // Heights sm 28 / md 36 / lg 44; every size is 44px on coarse pointers (global.css.ts sets the floor)
     size: {
       sm: {
-        fontSize: '11px',
-        padding: '5px 10px',
+        minHeight: '28px',
+        padding: '0 10px',
         gap: vars.space.sp3,
       },
       md: {
-        fontSize: '12px',
-        padding: '7px 12px',
+        minHeight: '36px',
+        padding: '0 14px',
       },
       lg: {
-        fontSize: '13px',
-        padding: '10px 18px',
+        minHeight: '44px',
+        padding: '0 20px',
+        fontSize: '14px',
       },
     },
+    iconOnly: {
+      true: { padding: 0, flexShrink: 0 },
+      false: {},
+    },
   },
+  // An icon-only button (a glyph, no label) is square at its height
+  compoundVariants: [
+    { variants: { iconOnly: true, size: 'sm' }, style: { width: '28px' } },
+    { variants: { iconOnly: true, size: 'md' }, style: { width: '36px' } },
+    { variants: { iconOnly: true, size: 'lg' }, style: { width: '44px' } },
+  ],
   defaultVariants: {
     variant: 'secondary',
     size: 'md',
+    iconOnly: false,
   },
 })
 
 export const kbdHint = style({
   fontFamily: vars.font.mono,
-  fontSize: '9px',
-  letterSpacing: '0.05em',
+  fontSize: '12px',
+  fontWeight: 400,
+  letterSpacing: 0,
   textTransform: 'none',
-  opacity: 0.7,
+  opacity: 0.8,
   marginLeft: vars.space.sp2,
   border: `1px solid currentColor`,
   padding: '1px 4px',

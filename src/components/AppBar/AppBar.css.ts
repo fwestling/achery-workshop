@@ -40,9 +40,9 @@ export const brandDivider = style({
 
 export const brandSub = style({
   fontFamily: vars.font.body,
-  fontSize: '11px',
+  fontSize: '12px',
   fontWeight: 600,
-  letterSpacing: '0.18em',
+  letterSpacing: '0.06em',
   textTransform: 'uppercase',
   color: vars.color.fg3,
   '@media': {
@@ -91,7 +91,7 @@ export const searchInput = style({
 
 export const searchKbd = style({
   fontFamily: vars.font.mono,
-  fontSize: '10px',
+  fontSize: '12px',
   color: vars.color.fg3,
   border: `1px solid ${vars.color.borderMute}`,
   padding: '1px 5px',
@@ -153,7 +153,7 @@ export const avatar = style({
   justifyContent: 'center',
   fontFamily: vars.font.display,
   fontWeight: 900,
-  fontSize: '11px',
+  fontSize: '12px',
   flexShrink: 0,
   userSelect: 'none',
 })

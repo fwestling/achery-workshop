@@ -25,9 +25,17 @@ export type AccentColor =
   | 'slate' | 'woad' | 'verdigris' | 'mauve' | 'amber' | 'fern' | 'blush'
   | 'olive'
 
+/**
+ * The project's metal: a decoration-only hairline colour (rules, ornament, the occasion card's trim), set on
+ * the root as `data-metal`. Never text, fills, control borders or focus rings.
+ */
+export type Metal = 'gold' | 'silver' | 'copper'
+
 export type AccentDial = 'underline' | 'chrome' | 'surface'
 
 /**
+ * @deprecated Materials are retired (Dec 2026): use the occasion card and `Metal`.
+ *
  * The hero material a project uses for its contained, occasional objects
  * (modals, dialogs, featured cards, receipts).
  *
@@ -86,10 +94,15 @@ export interface ThemeContextValue {
   dial: AccentDial
   /** Set the accent dial. */
   setDial: (dial: AccentDial) => void
-  /** The hero material signature for this project. */
+  /** @deprecated Materials are retired: use the occasion card and {@link metal}. */
   material: MaterialSignature
-  /** Set the material signature. */
+  /** @deprecated Materials are retired: use the occasion card and {@link metal}. */
   setMaterial: (material: MaterialSignature) => void
+  /**
+   * The project's metal (decoration only), written to `data-metal` on the root. The `metal` prop when given,
+   * otherwise the accent's pairing (`accentMetal`).
+   */
+  metal: Metal
   /**
    * The design direction of this app — determines which adaptation ladder
    * governs component behaviour on different surfaces.

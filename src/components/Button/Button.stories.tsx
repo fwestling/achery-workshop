@@ -7,14 +7,14 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'The primary interactive element. Five variants cover every emphasis level — use `accent` for the one CTA per view, `primary` for high-emphasis actions, `secondary` as the default, `ghost` for toolbar/icon buttons, and `danger` for destructive actions. Add a `glyph` for visual reinforcement and `kbd` to surface keyboard shortcuts.',
+        component: 'The primary interactive element. Six variants cover every emphasis level — use `accent` for the one CTA per view, `primary` for high-emphasis actions, `secondary` (filled) as the default, `outline` for a lighter edge, `ghost` for icon and toolbar buttons only, and `danger` for destructive actions. Labels are sentence case; heights are 28 / 36 / 44px. Add a `glyph` for visual reinforcement and `kbd` to surface keyboard shortcuts.',
       },
     },
   },
   argTypes: {
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'accent', 'ghost', 'danger'],
+      options: ['primary', 'secondary', 'outline', 'accent', 'ghost', 'danger'],
     },
     size: { control: 'select', options: ['sm', 'md', 'lg'] },
     glyph: { control: 'select', options: [undefined, 'plus', 'arrow-right', 'compass', 'leaf', 'flask', 'key', 'moon', 'sun', 'spinner'] },
@@ -50,7 +50,7 @@ export const AsLink: Story = {
     <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
       <Button variant="accent" size="lg" href="#start">Start a list</Button>
       <Button href="#guide" glyph="book">Read the guide</Button>
-      <Button variant="ghost" href="https://example.com" target="_blank" rel="noreferrer" glyph="external-link" glyphPosition="end">
+      <Button variant="outline" href="https://example.com" target="_blank" rel="noreferrer" glyph="external-link" glyphPosition="end">
         External
       </Button>
     </div>
@@ -62,9 +62,10 @@ export const AllVariants: Story = {
     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
       <Button variant="primary">Primary</Button>
       <Button variant="secondary">Secondary</Button>
+      <Button variant="outline">Outline</Button>
       <Button variant="accent">Accent</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="danger">Danger</Button>
+      <Button variant="ghost" glyph="more" aria-label="More actions" />
+      <Button variant="danger">Delete</Button>
     </div>
   ),
 }
@@ -74,6 +75,7 @@ export const Sizes: Story = {
     <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
       <Button size="sm" variant="primary">Small</Button>
       <Button size="md" variant="primary">Medium</Button>
+      <Button size="lg" variant="primary">Large</Button>
     </div>
   ),
 }
@@ -84,7 +86,7 @@ export const WithGlyph: Story = {
       <Button variant="primary" glyph="plus">New entry</Button>
       <Button variant="secondary" glyph="compass">Explore</Button>
       <Button variant="accent" glyph="arrow-right" glyphPosition="end">Continue</Button>
-      <Button variant="ghost" glyph="moon" />
+      <Button variant="ghost" glyph="moon" aria-label="Dark mode" />
     </div>
   ),
 }

@@ -66,11 +66,10 @@ export const SegmentedControl = <T extends string>({
             {typeof opt.label === 'string' ? (
               <Text
                 style={{
-                  color: isActive ? tokens.bg : tokens.fg3,
-                  fontSize: 10,
+                  color: isActive ? tokens.bg : tokens.fg2,
+                  fontSize: 14,
                   ...font('body', 'semibold'),
-                  letterSpacing: 0.8,
-                  textTransform: 'uppercase',
+                  letterSpacing: 0.14,
                 }}
               >
                 {opt.label}

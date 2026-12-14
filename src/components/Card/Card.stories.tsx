@@ -3,6 +3,7 @@ import { Card } from './Card'
 import { Eyebrow } from '../Eyebrow/Eyebrow'
 import { Body } from '../Typography/Typography'
 import { Badge } from '../Badge/Badge'
+import { Button } from '../Button/Button'
 
 const meta = {
   title: 'Layout/Card',
@@ -10,12 +11,12 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Surface container for grouping related content. `flat` is the standard bordered surface; `stamp` adds the characteristic hard-offset shadow. Use the `header` slot for section labels and `marginalia` to place a decorative botanical glyph in the corner.',
+        component: 'Surface container for grouping related content. `flat` is the standard bordered surface; `stamp` adds the characteristic hard-offset shadow. `occasion` is for a bounded, infrequent moment: an accent band over a metal hairline (it replaces MaterialCard). Use the `header` slot for section labels and `marginalia` to place a decorative botanical glyph in the corner.',
       },
     },
   },
   argTypes: {
-    variant: { control: 'select', options: ['flat', 'stamp', 'stampLg'] },
+    variant: { control: 'select', options: ['flat', 'stamp', 'stampLg', 'occasion'] },
     padding: { control: 'select', options: ['none', 'sm', 'md', 'lg'] },
     marginalia: { control: 'select', options: [undefined, 'fern', 'leaf', 'sprig', 'sigil', 'compass', 'hex'] },
   },
@@ -65,5 +66,26 @@ export const WithMarginalia: Story = {
       </Body>
     ),
     style: { minHeight: '160px' },
+  },
+}
+
+/** A confirmation or receipt: an accent band with accentFg text, a metal hairline, a surface body. */
+export const Occasion: Story = {
+  args: {
+    variant: 'occasion',
+    title: 'Batch sealed',
+    children: (
+      <>
+        <Body>Twelve jars of oak-gall ink, sealed 14 Dec 2026.</Body>
+        <Body>The labels print with the next run.</Body>
+      </>
+    ),
+    footer: (
+      <>
+        <Button variant="accent">Print labels</Button>
+        <Button>Close</Button>
+      </>
+    ),
+    style: { maxWidth: '360px' },
   },
 }

@@ -78,7 +78,7 @@ export const label = style({
 })
 
 export const labelSm = style([label, {
-  fontSize: '11px',
+  fontSize: '12px',
 }])
 
 export const labelMd = style([label, {

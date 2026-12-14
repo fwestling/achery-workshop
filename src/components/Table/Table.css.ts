@@ -27,9 +27,9 @@ export const thead = style({
 
 export const th = style({
   fontFamily: vars.font.body,
-  fontSize: '10px',
+  fontSize: '12px',
   fontWeight: 600,
-  letterSpacing: '0.14em',
+  letterSpacing: '0.06em',
   textTransform: 'uppercase',
   color: vars.color.fg2,
   padding: `9px ${vars.space.sp6}`,
@@ -81,7 +81,7 @@ export const td = style({
 
 export const tdMono = style([td, {
   fontFamily: vars.font.mono,
-  fontSize: '11px',
+  fontSize: '12px',
   color: vars.color.fg2,
 }])
 

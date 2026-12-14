@@ -72,9 +72,9 @@ export const group = style({
 export const groupLabel = style({
   display: 'block',
   fontFamily: vars.font.body,
-  fontSize: '9px',
+  fontSize: '12px',
   fontWeight: 600,
-  letterSpacing: '0.20em',
+  letterSpacing: '0.06em',
   textTransform: 'uppercase',
   color: vars.color.fg3,
   marginBottom: vars.space.sp4,
@@ -134,7 +134,7 @@ export const navItem = style({
 
 export const navItemCount = style({
   fontFamily: vars.font.mono,
-  fontSize: '10px',
+  fontSize: '12px',
   opacity: 0.65,
   color: 'inherit',
 })
@@ -185,7 +185,7 @@ export const mobileSearchInput = style({
 
 export const countAccent = style({
   fontFamily: vars.font.mono,
-  fontSize: '10px',
+  fontSize: '12px',
   background: vars.color.accent,
   color: vars.color.accentFg,
   padding: '1px 5px',

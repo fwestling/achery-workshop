@@ -109,11 +109,11 @@ export const Disclosure = ({
       >
         <Text
           style={{
-            fontSize: 10,
+            // A control label: 14px, sentence case
+            fontSize: 14,
             ...font('body', 'semibold'),
-            letterSpacing: 1.6,
-            textTransform: 'uppercase',
-            color: tokens.fg3,
+            letterSpacing: 0.14,
+            color: tokens.fg,
           }}
         >
           {label}

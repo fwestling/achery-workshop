@@ -11,11 +11,12 @@ import {
 import { useColorScheme } from 'react-native'
 import { lightTokens, darkTokens } from 'achery-ui/tokens'
 import type { SemanticTokens } from 'achery-ui/tokens'
-import { accentColors } from 'achery-ui/tokens'
+import { accentColors, accentMetal, metalColors } from 'achery-ui/tokens'
 import type {
   AccentColor,
   AccentDial,
   MaterialSignature,
+  Metal,
   SurfaceOrigin,
   ThemeMode,
   ResolvedTheme,
@@ -78,8 +79,12 @@ export interface NativeThemeContextValue {
   setAccent: (accent: AccentColor) => void
   dial: AccentDial
   setDial: (dial: AccentDial) => void
+  /** @deprecated Materials are retired: use the occasion card (`Card variant="occasion"`) and {@link metal}. */
   material: MaterialSignature
+  /** @deprecated Materials are retired: use the occasion card and {@link metal}. */
   setMaterial: (material: MaterialSignature) => void
+  /** The project's metal (decoration only): the `metal` prop, or the accent's pairing. `tokens.metal` is its colour. */
+  metal: Metal
   surfaceOrigin: SurfaceOrigin
   /**
    * False until any persisted preferences have been read back from `storage`.
@@ -108,7 +113,12 @@ export interface NativeThemeProviderProps {
   defaultDark?: boolean
   defaultAccent?: AccentColor
   defaultDial?: AccentDial
+  /** @deprecated Materials are retired (Dec 2026): use `Card variant="occasion"` and `metal`. */
   defaultMaterial?: MaterialSignature
+  /**
+   * The project's metal: a decoration-only hairline colour. Omit it to take the accent's pairing (`accentMetal`).
+   */
+  metal?: Metal
   /**
    * Declares the design direction of this app — determines which adaptation
    * ladder governs component behaviour across surfaces.
@@ -141,6 +151,7 @@ const ThemeContext = createContext<NativeThemeContextValue>({
   setDial: () => {},
   material: 'none',
   setMaterial: () => {},
+  metal: 'silver',
   surfaceOrigin: 'native-only',
   hydrated: true,
   font: (role, weight) => resolveFont(undefined, role, weight),
@@ -184,6 +195,7 @@ export function NativeThemeProvider({
   defaultAccent = 'terracotta',
   defaultDial = 'chrome',
   defaultMaterial = 'none',
+  metal: metalProp,
   defaultSurfaceOrigin = 'native-only',
   storage,
   fonts,
@@ -298,17 +310,21 @@ export function NativeThemeProvider({
     [persist],
   )
 
+  const metal: Metal = metalProp ?? accentMetal[accent] ?? 'silver'
+
   const tokens = useMemo(() => {
     const base = dark ? darkTokens : lightTokens
     // Fall back to the default palette entry if an unknown accent reaches here
     // via props — token derivation must never read from `undefined`.
     const a = accentColors[accent] ?? accentColors.terracotta
+    const m = metalColors[metal] ?? metalColors.silver
     return {
       ...base,
       accent: dark ? a.light : a.main,
       accentFg: dark ? a.fgDark : a.fg,
+      metal: dark ? m.dark : m.light,
     } as SemanticTokens
-  }, [dark, accent])
+  }, [dark, accent, metal])
 
   const font = useCallback(
     (role: FontRole, weight?: FontWeightName) => resolveFont(fonts, role, weight),
@@ -329,6 +345,7 @@ export function NativeThemeProvider({
       setDial,
       material,
       setMaterial,
+      metal,
       surfaceOrigin,
       hydrated,
       font,
@@ -346,6 +363,7 @@ export function NativeThemeProvider({
       setDial,
       material,
       setMaterial,
+      metal,
       surfaceOrigin,
       hydrated,
       font,

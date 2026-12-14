@@ -52,7 +52,7 @@ export const palette = {
   mauveDeep: '#5a2b43', // oklch(36% 0.075 350)
   mauveLight: '#a56c87', // oklch(60% 0.08 350)
 
-  amber: '#9a6839', // oklch(56% 0.09 62)
+  amber: '#946233', // oklch(54% 0.09 62): darkened from 56% so it carries paper text at 4.9:1
   amberDeep: '#76491d', // oklch(45% 0.085 62)
   amberLight: '#be8c61', // oklch(68% 0.085 62)
 
@@ -70,11 +70,14 @@ export const palette = {
   blushDeep: '#713f45', // oklch(43% 0.07 12)
   blushLight: '#bc848a', // oklch(67% 0.07 12)
 
+  // Deprecated (materials retired, Dec 2026): leather, wood and copperPatina stay so MaterialCard still
+  // renders until every app moves to the occasion card and data-metal. Don't use them in new work.
   leather: '#6b3a26',
   leatherDeep: '#4a2418',
   leatherMid: '#8a4e34',
   leatherLight: '#a86a48',
 
+  // Metals: gold, silver and copper are decoration only (hairlines, rules, ornament), never text or fills.
   copper: '#b8742a',
   copperDeep: '#8a531a',
   copperLight: '#d68f48',

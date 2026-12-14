@@ -177,7 +177,7 @@ export function MaterialEyebrow({ children, intensity = 'chrome', signature }: {
   const color = intensity === 'full' ? mc.metal : mc.metalDeep
 
   return (
-    <Text style={{ fontSize: 10, ...font('body', 'semibold'), letterSpacing: 1.8, textTransform: 'uppercase', color }}>
+    <Text style={{ fontSize: 12, ...font('body', 'semibold'), letterSpacing: 0.72, textTransform: 'uppercase', color }}>
       {children}
     </Text>
   )

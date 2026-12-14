@@ -1,30 +1,45 @@
 import { style } from '@vanilla-extract/css'
 import { vars } from '../../theme/vars.css'
 import { dialVar } from '../../theme/dial'
+import { controlLabel } from '../../theme/typeStyles'
 
 export const tabList = style({
   display: 'flex',
   borderBottom: `1px solid ${vars.color.border}`,
+  '@media': {
+    // On coarse pointers the strip scrolls sideways instead of wrapping or squeezing
+    '(pointer: coarse)': {
+      overflowX: 'auto',
+      scrollbarWidth: 'none',
+    },
+  },
 })
 
 export const tab = style({
-  fontFamily: vars.font.body,
-  fontSize: '10px',
-  fontWeight: 600,
-  letterSpacing: '0.16em',
-  textTransform: 'uppercase',
-  padding: `${vars.space.sp4} ${vars.space.sp5}`,
+  // The control type style: 13px / 600 / 0.01em, sentence case (14px on coarse pointers)
+  ...controlLabel,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: vars.space.sp3,
+  minHeight: '36px',
+  padding: `0 ${vars.space.sp6}`,
   background: 'transparent',
   border: 'none',
+  borderRight: `1px solid ${vars.color.borderMute}`,
   borderBottom: '3px solid transparent',
   marginBottom: '-1px',
   color: vars.color.fg2,
   cursor: 'pointer',
+  whiteSpace: 'nowrap',
   transition: `color ${vars.duration.fast} ${vars.ease.out}`,
   outline: 'none',
   selectors: {
+    '&:last-child': {
+      borderRight: 'none',
+    },
     '&[data-state="active"]': {
       color: vars.color.fg,
+      background: vars.color.surface,
       borderBottomColor: dialVar('tabIndicator', vars.color.accent),
     },
     '&:hover:not([data-state="active"])': {

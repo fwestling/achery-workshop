@@ -17,7 +17,7 @@ export const avatar = recipe({
   },
   variants: {
     size: {
-      sm: { width: '24px', height: '24px', fontSize: '11px' },
+      sm: { width: '24px', height: '24px', fontSize: '12px' },
       md: { width: '32px', height: '32px', fontSize: '14px' },
       lg: { width: '40px', height: '40px', fontSize: '18px' },
     },

@@ -8,7 +8,7 @@ const fadeIn = keyframes({
 
 export const content = style({
   fontFamily: vars.font.body,
-  fontSize: '11px',
+  fontSize: '12px',
   fontWeight: 500,
   lineHeight: 1.4,
   color: vars.color.bg,

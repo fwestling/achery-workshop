@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react'
-import type { ThemeContextValue, ThemeMode, ResolvedTheme, AccentColor, AccentDial, MaterialSignature, SurfaceOrigin } from '../types/theme'
+import type { ThemeContextValue, ThemeMode, ResolvedTheme, AccentColor, AccentDial, MaterialSignature, Metal, SurfaceOrigin } from '../types/theme'
+import { accentColors, accentMetal } from '../tokens/accents'
 import { AppBarSearchProvider } from '../context/AppBarSearchContext'
 
 import './light.css'
@@ -35,7 +36,8 @@ function readStoredMode(fallback: ThemeMode): ThemeMode {
 function readStoredAccent(fallback: AccentColor): AccentColor {
   try {
     const stored = localStorage.getItem(ACCENT_STORAGE_KEY)
-    if (stored) return stored as AccentColor
+    // An unknown stored accent (a renamed entry, another build) is ignored so the default stands
+    if (stored && Object.prototype.hasOwnProperty.call(accentColors, stored)) return stored as AccentColor
   } catch {}
   return fallback
 }
@@ -63,6 +65,14 @@ export interface AcheryProviderProps {
    */
   defaultDial?: AccentDial
   /**
+   * The project's metal: a decoration-only hairline colour for rules, ornament and the occasion card's trim.
+   * Omit it to take the accent's pairing (`accentMetal`: warm accents silver, cool and deep ones gold,
+   * verdigris and fern copper).
+   */
+  metal?: Metal
+  /**
+   * @deprecated Materials are retired (Dec 2026): use `<Card variant="occasion">` and `metal`.
+   *
    * Hero material signature for contained, occasional objects (modals, dialogs, featured cards).
    * - `'none'`    — no material; objects use plain paper/ink
    * - `'leather'` — cordovan + gilt
@@ -127,6 +137,7 @@ export function AcheryProvider({
   defaultAccent = 'terracotta',
   defaultDial = 'chrome',
   defaultMaterial = 'none',
+  metal: metalProp,
   defaultSurfaceOrigin = 'web-first',
   className,
   style,
@@ -136,6 +147,7 @@ export function AcheryProvider({
   const [dial, setDialState] = useState<AccentDial>(defaultDial)
   const [material, setMaterialState] = useState<MaterialSignature>(defaultMaterial)
   const [surfaceOrigin] = useState<SurfaceOrigin>(defaultSurfaceOrigin)
+  const metal: Metal = metalProp ?? accentMetal[accent] ?? 'silver'
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(readStoredMode(defaultTheme)))
 
   // The `default*` props are INITIAL values only — the persisted / user-set value
@@ -193,6 +205,7 @@ export function AcheryProvider({
     html.dataset['theme'] = resolvedTheme
     html.dataset['accent'] = accent
     html.dataset['dial'] = dial
+    html.dataset['metal'] = metal
     if (material !== 'none') html.dataset['material'] = material
     else delete html.dataset['material']
     html.dataset['acheryRoot'] = ''
@@ -200,19 +213,21 @@ export function AcheryProvider({
       delete html.dataset['theme']
       delete html.dataset['accent']
       delete html.dataset['dial']
+      delete html.dataset['metal']
       delete html.dataset['material']
       delete html.dataset['acheryRoot']
     }
-  }, [resolvedTheme, accent, dial, material])
+  }, [resolvedTheme, accent, dial, metal, material])
 
   return (
-    <ThemeContext.Provider value={{ mode, theme: resolvedTheme, setTheme, toggleTheme, accent, setAccent, dial, setDial, material, setMaterial, surfaceOrigin }}>
+    <ThemeContext.Provider value={{ mode, theme: resolvedTheme, setTheme, toggleTheme, accent, setAccent, dial, setDial, material, setMaterial, metal, surfaceOrigin }}>
       <AppBarSearchProvider>
         <div
           data-achery-root=""
           data-theme={resolvedTheme}
           data-accent={accent}
           data-dial={dial}
+          data-metal={metal}
           {...(material !== 'none' ? { 'data-material': material } : {})}
           className={className}
           style={style}

@@ -9,6 +9,13 @@ is the library's tag and triggers the npm release.
 
 ## [Unreleased]
 
+### Added
+- Tests: the legibility pass's acceptance checks (`legibility.test.ts`): text tokens at 4.5:1 on all five grounds, every accent's text on its fill in both themes, `border2` at 3:1, metals at 3:1, no component style below 12px, no uppercase on buttons, tabs, segmented controls or menus
+- Colour page: an "On accent" group (the twelve `on<Accent>` tokens, measured on their fills) and the `metal` token
+
+### Changed
+- `design-system-tokens.json` refreshed from the design system after its December legibility pass
+
 ---
 
 ## [0.6.6] - 2026-11-04

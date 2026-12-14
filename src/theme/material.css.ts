@@ -1,4 +1,7 @@
 /**
+ * @deprecated Material system — retired Dec 2026. Use the occasion card (Card variant="occasion") and
+ * `data-metal` instead. Kept until every app has migrated.
+ *
  * Material system — optional, contained, classy.
  *
  * Materials are NOT a second theme. The working page is always paper / ink /
@@ -34,8 +37,8 @@ globalStyle('[data-achery-root][data-material="leather"]', {
     [vars.color.material]: palette.leather,
     [vars.color.materialFg]: palette.paper,
     [vars.color.materialBtnFg]: palette.ink,
-    [vars.color.metal]: palette.gold,
-    [vars.color.metalDeep]: palette.goldDeep,
+    [vars.color.materialMetal]: palette.gold,
+    [vars.color.materialMetalDeep]: palette.goldDeep,
   },
 })
 
@@ -44,8 +47,8 @@ globalStyle('[data-achery-root][data-material="wood"]', {
     [vars.color.material]: palette.wood,
     [vars.color.materialFg]: palette.paper,
     [vars.color.materialBtnFg]: palette.ink,
-    [vars.color.metal]: palette.silverLight,
-    [vars.color.metalDeep]: palette.silverDeep,
+    [vars.color.materialMetal]: palette.silverLight,
+    [vars.color.materialMetalDeep]: palette.silverDeep,
   },
 })
 
@@ -54,27 +57,27 @@ globalStyle('[data-achery-root][data-material="copper"]', {
     [vars.color.material]: palette.copper,
     [vars.color.materialFg]: palette.ink,
     [vars.color.materialBtnFg]: palette.paper,
-    [vars.color.metal]: palette.copperPatina,
-    [vars.color.metalDeep]: '#46604f',
+    [vars.color.materialMetal]: palette.copperPatina,
+    [vars.color.materialMetalDeep]: '#46604f',
   },
 })
 
 // Dark-mode gilt adjustment — keep metals legible on dark paper bodies
 globalStyle(':root[data-theme="dark"] [data-material="leather"], [data-achery-root][data-theme="dark"] [data-material="leather"]', {
   vars: {
-    [vars.color.metalDeep]: palette.goldLight,
+    [vars.color.materialMetalDeep]: palette.goldLight,
   },
 })
 
 globalStyle(':root[data-theme="dark"] [data-material="wood"], [data-achery-root][data-theme="dark"] [data-material="wood"]', {
   vars: {
-    [vars.color.metalDeep]: palette.silverLight,
+    [vars.color.materialMetalDeep]: palette.silverLight,
   },
 })
 
 globalStyle(':root[data-theme="dark"] [data-material="copper"], [data-achery-root][data-theme="dark"] [data-material="copper"]', {
   vars: {
-    [vars.color.metalDeep]: palette.copperPatina,
+    [vars.color.materialMetalDeep]: palette.copperPatina,
   },
 })
 
@@ -129,11 +132,11 @@ globalStyle('.material .material__body', {
 })
 
 globalStyle('.material .material__eyebrow', {
-  fontSize: '11px',
+  fontSize: '12px',
   fontWeight: '600',
-  letterSpacing: '0.18em',
+  letterSpacing: '0.06em',
   textTransform: 'uppercase',
-  color: vars.color.metalDeep,
+  color: vars.color.materialMetalDeep,
 })
 
 globalStyle('.material .material__row', {
@@ -150,7 +153,7 @@ globalStyle('.material .material__row:last-child', {
 })
 
 globalStyle('.material .material__row .material__val', {
-  color: vars.color.metalDeep,
+  color: vars.color.materialMetalDeep,
 })
 
 globalStyle('.material .material__foot', {
@@ -162,7 +165,7 @@ globalStyle('.material .material__foot', {
 })
 
 globalStyle('.material .material__btn', {
-  fontSize: '11px',
+  fontSize: '12px',
   fontWeight: '600',
   padding: `${vars.space.sp4} ${vars.space.sp6}`,
   background: vars.color.material,
@@ -205,7 +208,7 @@ globalStyle('.material.m-surface > .material__bar', {
 })
 
 globalStyle('.material.m-surface > .material__bar .material__mark', {
-  background: vars.color.metal,
+  background: vars.color.materialMetal,
 })
 
 globalStyle('.material.m-surface > .material__foot', {
@@ -222,39 +225,39 @@ globalStyle('.material.m-full', {
 })
 
 globalStyle('.material.m-full > .material__bar', {
-  borderBottom: `1px solid ${vars.color.metal}`,
+  borderBottom: `1px solid ${vars.color.materialMetal}`,
 })
 
 globalStyle('.material.m-full > .material__bar .material__mark', {
-  background: vars.color.metal,
+  background: vars.color.materialMetal,
 })
 
 globalStyle('.material.m-full .material__eyebrow', {
-  color: vars.color.metal,
+  color: vars.color.materialMetal,
 })
 
 globalStyle('.material.m-full .material__row', {
-  borderBottomColor: vars.color.metal,
+  borderBottomColor: vars.color.materialMetal,
   opacity: '0.7',
 })
 
 globalStyle('.material.m-full .material__row .material__val', {
-  color: vars.color.metal,
+  color: vars.color.materialMetal,
   opacity: '1',
 })
 
 globalStyle('.material.m-full > .material__foot', {
-  borderTop: `1px solid ${vars.color.metal}`,
+  borderTop: `1px solid ${vars.color.materialMetal}`,
 })
 
 globalStyle('.material.m-full .material__btn', {
-  background: vars.color.metal,
+  background: vars.color.materialMetal,
   color: vars.color.materialBtnFg,
-  borderColor: vars.color.metal,
+  borderColor: vars.color.materialMetal,
 })
 
 globalStyle('.material.m-full .material__btn--ghost', {
   background: 'transparent',
   color: vars.color.materialFg,
-  borderColor: vars.color.metal,
+  borderColor: vars.color.materialMetal,
 })

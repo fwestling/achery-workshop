@@ -123,7 +123,7 @@ export const BarChart = ({
           <View style={{ flexDirection: 'row', height }}>
             <View style={{ width: AXIS }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
               {layout.ticks.map((t) => (
-                <Text key={t} variant="caption" muted style={{ position: 'absolute', right: 6, bottom: `${(t / layout.max) * 100}%`, transform: [{ translateY: 7 }], fontSize: 11 }}>{tickText(t)}</Text>
+                <Text key={t} variant="caption" muted style={{ position: 'absolute', right: 6, bottom: `${(t / layout.max) * 100}%`, transform: [{ translateY: 7 }], fontSize: 12 }}>{tickText(t)}</Text>
               ))}
             </View>
             <View style={{ flex: 1 }}>
@@ -132,7 +132,7 @@ export const BarChart = ({
               <View style={{ flex: 1, flexDirection: 'row' }}>
                 {data.map((d, i) => pressable(d, i, (
                   <>
-                    {values && layout.bars[i]!.total > 0 && <Text variant="caption" muted style={{ position: 'absolute', bottom: `${reach(i) * 100}%`, marginBottom: 4, fontSize: 11 }}>{text(layout.bars[i]!.total)}</Text>}
+                    {values && layout.bars[i]!.total > 0 && <Text variant="caption" muted style={{ position: 'absolute', bottom: `${reach(i) * 100}%`, marginBottom: 4, fontSize: 12 }}>{text(layout.bars[i]!.total)}</Text>}
                     {bar(i)}
                   </>
                 ), { flex: 1, alignItems: 'center', justifyContent: 'flex-end' }))}
@@ -142,7 +142,7 @@ export const BarChart = ({
           <View style={{ flexDirection: 'row', paddingLeft: AXIS, paddingTop: 6 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
             {data.map((d, i) => (
               <View key={`${d.label}-${i}`} style={{ flex: 1, alignItems: 'center', overflow: 'visible' }}>
-                {i % step === 0 && <Text variant="caption" muted numberOfLines={1} style={{ fontSize: 11, width: step * Math.max(1, (width - AXIS) / Math.max(1, data.length)), textAlign: 'center' }}>{d.label}</Text>}
+                {i % step === 0 && <Text variant="caption" muted numberOfLines={1} style={{ fontSize: 12, width: step * Math.max(1, (width - AXIS) / Math.max(1, data.length)), textAlign: 'center' }}>{d.label}</Text>}
               </View>
             ))}
           </View>
@@ -154,7 +154,7 @@ export const BarChart = ({
               <Text variant="caption" style={{ width: '32%' }} numberOfLines={1}>{d.label}</Text>
               <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingRight: 44 }}>
                 {bar(i)}
-                {values && <Text variant="caption" muted style={{ fontSize: 11, marginLeft: 6 }}>{text(layout.bars[i]!.total)}</Text>}
+                {values && <Text variant="caption" muted style={{ fontSize: 12, marginLeft: 6 }}>{text(layout.bars[i]!.total)}</Text>}
               </View>
             </>
           ), { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 28 }))}
