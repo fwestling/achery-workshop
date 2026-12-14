@@ -19,6 +19,25 @@
         "--no-open"
       ],
       "port": 6006
+    },
+    {
+      "name": "achery-site",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "../achery-site",
+        "site"
+      ],
+      "port": 5180
+    },
+    {
+      "name": "mandrel",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd ../mandrel && pnpm run build:packages && pnpm exec concurrently --names server,web \"pnpm --filter @mandrel/server dev\" \"pnpm --filter @mandrel/web dev --port 5174 --strictPort\""
+      ],
+      "port": 5174
     }
   ]
 }

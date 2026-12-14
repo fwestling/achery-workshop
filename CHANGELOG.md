@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- Toolbar: panel buttons and breadcrumb links are 44px tall on coarse pointers, as the design system's Toolbar asks; breadcrumb links are at least 24px tall everywhere
+
+---
+
+## [0.33.0] - 2026-12-14
+
 The material migration (December 2026 legibility pass, part three). No app reads a material token through a component any more; the deprecated exports warn so the last uses can be found.
 
 ### Added
@@ -872,7 +879,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/fwestling/achery-workshop/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/fwestling/achery-workshop/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/fwestling/achery-workshop/compare/v0.30.1...v0.31.0
 [0.30.1]: https://github.com/fwestling/achery-workshop/compare/v0.30.0...v0.30.1

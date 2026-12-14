@@ -54,6 +54,10 @@ export const crumbText = style({
 })
 
 export const crumbLink = style([crumbText, {
+  // A 24px target (44px on coarse pointers), however short the text
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: '24px',
   color: vars.color.fg2,
   background: 'none',
   border: 'none',
@@ -66,6 +70,9 @@ export const crumbLink = style([crumbText, {
     '[data-achery-root] &&': { color: vars.color.fg2, textDecoration: 'none' },
     '[data-achery-root] &&:hover, &:hover': { color: vars.color.fg, textDecoration: 'underline' },
     '&:focus-visible': { outline: `2px solid ${vars.color.accent}`, outlineOffset: '2px' },
+  },
+  '@media': {
+    '(pointer: coarse)': { minHeight: '44px' },
   },
 }])
 
@@ -119,6 +126,9 @@ export const panelButton = style({
     '&:hover': { background: vars.color.bg2 },
     '&[aria-pressed="true"]': { background: vars.color.fg, color: vars.color.bg },
     '&:focus-visible': { outline: `2px solid ${vars.color.accent}`, outlineOffset: '-2px' },
+  },
+  '@media': {
+    '(pointer: coarse)': { minHeight: '44px' },
   },
 })
 
