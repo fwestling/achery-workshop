@@ -1097,7 +1097,12 @@ import { GlyphPicker } from 'achery-ui'
 
 ## MaterialCard
 
-> **Deprecated** (December 2026): use `<Card variant="occasion">` and the provider's `metal`. MaterialCard, `defaultMaterial` and the leather, wood and copper-patina tokens are deleted in the release after Detent migrates.
+> **Deprecated** (December 2026): use `<Card variant="occasion">` and the provider's `metal`.
+>
+> Migrating:
+> - `<MaterialCard header={h} footer={f}>…</MaterialCard>` → `<Card variant="occasion" title={h} footer={f}>…</Card>`. Keep the content; drop `intensity`.
+> - `defaultMaterial` → remove it. `metal` follows the accent (terracotta, ochre, amber, blush → silver; slate, woad, plum, mauve, moss, rust → gold; verdigris, fern → copper); pass `metal` only to override.
+> - `tokens.materialLeather*` and friends → an ink ground (`inkDeep`) with `paper` text; a metal hairline (`metal`) for ornament only. TagInput's `onLeather` → `tone="inverse"`. MaterialCard, `defaultMaterial`, `setMaterial` and the leather, wood and copper-patina tokens warn once in development builds, and are deleted once no app imports them (Detent's `defaultMaterial` and Aperture's leather HUD are the last).
 
 A contained surface wearing the project's material signature, for objects that *arrive*: dialogs, a featured card, a receipt. The working page stays paper and ink. The signature comes from `<AcheryProvider defaultMaterial="leather | wood | copper">`; `intensity` sets how loudly this object wears it.
 
@@ -1283,7 +1288,7 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `AdaptivePanel` | Width-adaptive disclosure surface. A `BottomSheet` when narrow; a docked side column at ≥900pt, displacing content rather than covering it. Ships `useIsPanelDocked`. |
 | `BottomTabBar` | Root navigation bar (promotion ladder). ≤4 primary tabs; overflow into a "More" `BottomSheet`. 2px accent top stripe on active tab. |
 | `Marginalia` | Decorative corner glyph (RN counterpart to web `Marginalia`). `corner`/`inset`/`opacity`/`accent`. Non-interactive. |
-| `TagInput` | Chips-in-input tag field with autocomplete. Comma/space/return confirm (`separators` to change), and pasted text splits at each separator; Backspace removes last. `onLeather` variant for ghost-on-leather. |
+| `TagInput` | Chips-in-input tag field with autocomplete. Comma/space/return confirm (`separators` to change), and pasted text splits at each separator; Backspace removes last. `tone="inverse"` for an ink ground (a camera HUD). |
 | `BarChart` | Native counterpart of web `BarChart` — same props, but `onPress` per bar instead of `href`/`onSelect`. Tapping a bar shows its values beneath the chart; with `onPress`, long-press does. |
 | `Sparkline` | Native counterpart of web `Sparkline` — same props, plus `accessibilityLabel` (without one it's decorative). Requires `react-native-svg`. |
 
@@ -1632,8 +1637,8 @@ import { TagInput, Field } from 'achery-ui/native'
   <TagInput value={tags} onChange={setTags} suggestions={known} placeholder="Add tags…" />
 </Field>
 
-// Ghost-on-leather, e.g. over a shoot-mode HUD
-<TagInput value={tags} onChange={setTags} onLeather />
+// Over an ink ground, e.g. a camera HUD
+<TagInput value={tags} onChange={setTags} tone="inverse" />
 
 // Names and phrases ("Kara Vass", "the Captain"): only comma or return confirms, case is kept,
 // and the keyboard offers capitals
@@ -1646,7 +1651,8 @@ import { TagInput, Field } from 'achery-ui/native'
 | `onChange` | `(tags: string[]) => void` | required |
 | `suggestions` | `string[]` | `[]` |
 | `placeholder` | `string` | — |
-| `onLeather` | `boolean` | `false` (gold-deep chips + cream text) |
+| `tone` | `'default' \| 'inverse'` | `'default'`; `inverse` is paper text, 70% paper placeholder and 60% paper edges, for an ink ground |
+| `onLeather` | `boolean` | **Deprecated**: use `tone="inverse"` |
 | `normalize` | `(raw: string) => string` | lowercase + trim + collapse whitespace |
 | `separators` | `string[]` | `[',', ' ']` (characters that confirm a chip; return always does) |
 | `autoCapitalize` | `'none' \| 'sentences' \| 'words' \| 'characters'` | `'none'` (passed to the keyboard; pair with a case-keeping `normalize`) |

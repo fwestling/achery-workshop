@@ -1,6 +1,6 @@
 {
   "name": "achery-ui",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "description": "Achery Workshop design system — autumn alchemy, hard edges, botanical marginalia.",
   "repository": {
     "type": "git",
@@ -37,7 +37,8 @@
     "src/glyphs/nativeLookup.ts",
     "src/glyphs/glyphMeta.ts",
     "src/tags",
-    "src/types"
+    "src/types",
+    "src/utils/deprecate.ts"
   ],
   "sideEffects": [
     "**/*.css",

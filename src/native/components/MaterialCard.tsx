@@ -2,6 +2,7 @@ import { View, Text, type ViewProps, type ViewStyle, type TextStyle } from 'reac
 import { spacing } from 'achery-ui/tokens'
 import { useTheme } from '../theme/ThemeContext'
 import type { MaterialIntensity, MaterialSignature } from '../../types/theme'
+import { useDeprecation } from '../../utils/deprecate'
 
 export type { MaterialIntensity }
 
@@ -73,6 +74,7 @@ export function MaterialCard({
   style,
   ...props
 }: NativeMaterialCardProps) {
+  useDeprecation(true, 'MaterialCard is deprecated (materials retired Dec 2026): use <Card variant="occasion">. It is removed once no app imports it.')
   const { tokens, material: contextMaterial, font } = useTheme()
   const resolvedSignature: MaterialSignature = signature ?? (contextMaterial !== 'none' ? contextMaterial : 'leather')
   const mc = getMaterialColors(resolvedSignature, tokens)

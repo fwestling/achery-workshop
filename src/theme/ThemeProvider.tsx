@@ -9,6 +9,7 @@ import './accents.css'
 import './dial.css'
 import './material.css'
 import './global.css'
+import { useDeprecation, warnDeprecated } from '../utils/deprecate'
 
 const STORAGE_KEY = 'achery-theme-mode'
 const ACCENT_STORAGE_KEY = 'achery-accent'
@@ -146,6 +147,7 @@ export function AcheryProvider({
   const [accent, setAccentState] = useState<AccentColor>(() => readStoredAccent(defaultAccent))
   const [dial, setDialState] = useState<AccentDial>(defaultDial)
   const [material, setMaterialState] = useState<MaterialSignature>(defaultMaterial)
+  useDeprecation(defaultMaterial !== 'none', '`defaultMaterial` is deprecated (materials retired Dec 2026): drop it; `metal` follows the accent, or pass `metal`.')
   const [surfaceOrigin] = useState<SurfaceOrigin>(defaultSurfaceOrigin)
   const metal: Metal = metalProp ?? accentMetal[accent] ?? 'silver'
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(readStoredMode(defaultTheme)))
@@ -183,7 +185,10 @@ export function AcheryProvider({
     try { localStorage.setItem(ACCENT_STORAGE_KEY, next) } catch {}
   }, [])
   const setDial = useCallback((next: AccentDial) => setDialState(next), [])
-  const setMaterial = useCallback((next: MaterialSignature) => setMaterialState(next), [])
+  const setMaterial = useCallback((next: MaterialSignature) => {
+    warnDeprecated('`setMaterial` is deprecated (materials retired Dec 2026): use `metal` and the occasion card.')
+    setMaterialState(next)
+  }, [])
 
   // When mode is 'system', subscribe to OS preference changes
   useEffect(() => {

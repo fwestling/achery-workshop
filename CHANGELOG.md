@@ -9,6 +9,22 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+The material migration (December 2026 legibility pass, part three). No app reads a material token through a component any more; the deprecated exports warn so the last uses can be found.
+
+### Added
+- TagInput (native): `tone="inverse"` for an ink ground such as a camera HUD: paper text, 70% paper placeholder, 60% paper edges
+
+### Changed
+- TagInput (native): the default placeholder is `fg3` (was `fgMute`, which is for decoration only)
+
+### Deprecated
+- MaterialCard (web and native), `defaultMaterial`, `setMaterial`: warn once in development builds. COMPONENTS.md has the migration
+- TagInput (native): `onLeather`; use `tone="inverse"`
+
+---
+
+## [0.32.0] - 2026-12-14
+
 The design system's document-view components (December 2026 legibility pass, part two).
 
 ### Added
@@ -856,7 +872,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/fwestling/achery-workshop/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/fwestling/achery-workshop/compare/v0.30.1...v0.31.0
 [0.30.1]: https://github.com/fwestling/achery-workshop/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/fwestling/achery-workshop/compare/v0.29.1...v0.30.0

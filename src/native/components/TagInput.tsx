@@ -5,6 +5,8 @@ import { Glyph } from './Glyph'
 import { useFieldControl } from './Input'
 import { useTheme } from '../theme/ThemeContext'
 import { addTags, splitTags } from '../../tags/splitTags'
+import { useDeprecation } from '../../utils/deprecate'
+import { palette } from 'achery-ui/tokens'
 
 export interface TagInputProps {
   /** Selected tags (controlled). */
@@ -14,9 +16,11 @@ export interface TagInputProps {
   suggestions?: string[]
   placeholder?: string
   /**
-   * Ghost-on-leather styling — gold-deep chip borders + cream text, for use over
-   * the leather material (e.g. a shoot-mode HUD).
+   * `inverse` is for a dark ground such as a camera HUD or an ink band: paper text, a 70% paper
+   * placeholder and 60% paper edges (4.5:1 and 3:1 on ink-deep). @default 'default'
    */
+  tone?: 'default' | 'inverse'
+  /** @deprecated Materials are retired (Dec 2026): use `tone="inverse"` on an ink ground. */
   onLeather?: boolean
   /**
    * Normalise each tag before adding. @default lowercase + trimmed + collapsed
@@ -59,6 +63,7 @@ export const TagInput = ({
   onChange,
   suggestions = [],
   placeholder,
+  tone = 'default',
   onLeather = false,
   normalize = defaultNormalize,
   separators = DEFAULT_SEPARATORS,
@@ -72,9 +77,11 @@ export const TagInput = ({
   // Inside a Field, named after its label; otherwise by the placeholder
   const field = useFieldControl({ accessibilityLabel })
 
-  const chipBorder = onLeather ? tokens.goldDeep : tokens.border
-  const chipText = onLeather ? tokens.materialLeatherFg : tokens.fg
-  const placeholderColor = onLeather ? `${tokens.materialLeatherFg}80` : tokens.fgMute
+  useDeprecation(onLeather, 'TagInput: `onLeather` is deprecated; use `tone="inverse"` on an ink ground.')
+  const inverse = tone === 'inverse' || onLeather
+  const chipBorder = inverse ? `${palette.paper}99` : tokens.border
+  const chipText = inverse ? palette.paper : tokens.fg
+  const placeholderColor = inverse ? `${palette.paper}B3` : tokens.fg3
 
   const addAll = (raws: string[]) => {
     const next = addTags(value, raws, normalize)

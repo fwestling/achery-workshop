@@ -22,6 +22,7 @@ import type {
   ResolvedTheme,
 } from '../../types/theme'
 import { resolveFont, type FontRole, type FontStyle, type FontWeightName, type NativeFonts } from './fonts'
+import { useDeprecation, warnDeprecated } from '../../utils/deprecate'
 
 /**
  * Storage keys — deliberately identical to the web provider's `localStorage`
@@ -206,6 +207,7 @@ export function NativeThemeProvider({
   const [accent, setAccentState] = useState<AccentColor>(defaultAccent)
   const [dial, setDialState] = useState<AccentDial>(defaultDial)
   const [material, setMaterialState] = useState<MaterialSignature>(defaultMaterial)
+  useDeprecation(defaultMaterial !== 'none', '`defaultMaterial` is deprecated (materials retired Dec 2026): drop it; `metal` follows the accent, or pass `metal`.')
   const [surfaceOrigin] = useState<SurfaceOrigin>(defaultSurfaceOrigin)
   const [hydrated, setHydrated] = useState(!storage)
 
@@ -303,6 +305,7 @@ export function NativeThemeProvider({
 
   const setMaterial = useCallback(
     (m: MaterialSignature) => {
+      warnDeprecated('`setMaterial` is deprecated (materials retired Dec 2026): use `metal` and the occasion card.')
       userSet.current.material = true
       setMaterialState(m)
       persist(MATERIAL_STORAGE_KEY, m)

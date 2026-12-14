@@ -10,6 +10,13 @@ is the library's tag and triggers the npm release.
 ## [Unreleased]
 
 ### Added
+- Tests: no component reads a material token (only the deprecated MaterialCard may)
+
+---
+
+## [0.8.0] - 2026-12-14
+
+### Added
 - Tests: SidePanel (landmark name, "Close <title>", Escape and focus return), Toolbar (panel toggling, current breadcrumb step), Tree (ARIA tree, roving tab stop, no inline Delete, keyboard) and the EntityPill mention (`documentView.test.tsx`)
 - Pages for SidePanel, Toolbar and Tree, from their stories
 

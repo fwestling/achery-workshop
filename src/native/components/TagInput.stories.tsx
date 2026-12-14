@@ -52,3 +52,15 @@ const PhrasesDemo = () => {
 
 /** Phrases as tags: only a comma or return confirms, so a space stays in the tag. */
 export const Phrases: Story = { render: () => <PhrasesDemo /> }
+
+const InverseDemo = () => {
+  const [tags, setTags] = useState(['dusk', 'harbour'])
+  return (
+    <View style={{ maxWidth: 360, padding: 16, backgroundColor: '#14130f' }}>
+      <TagInput value={tags} onChange={setTags} placeholder="Add a tag" tone="inverse" />
+    </View>
+  )
+}
+
+/** `tone="inverse"` over an ink ground, such as a camera HUD: paper text and edges. */
+export const Inverse: Story = { render: () => <InverseDemo /> }

@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 import type { MaterialIntensity } from '../../types/theme'
 
 import '../../theme/material.css'
+import { useDeprecation } from '../../utils/deprecate'
 
 /** Props for the {@link MaterialCard} component. */
 export interface MaterialCardProps extends HTMLAttributes<HTMLDivElement> {
@@ -55,6 +56,7 @@ export function MaterialCard({
   className,
   ...props
 }: MaterialCardProps) {
+  useDeprecation(true, 'MaterialCard is deprecated (materials retired Dec 2026): use <Card variant="occasion">. It is removed once no app imports it.')
   const classes = ['material', `m-${intensity}`, className].filter(Boolean).join(' ')
 
   return (
