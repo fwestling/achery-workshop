@@ -1,8 +1,8 @@
 import type { ReactNode, CSSProperties } from 'react'
 import { Button } from '../Button/Button'
-import { Heading } from '../Typography/Typography'
-import { Eyebrow } from '../Eyebrow/Eyebrow'
+import { useId } from 'react'
 import * as styles from './DetailRail.css'
+import * as panelStyles from '../SidePanel/SidePanel.css'
 
 /** Props for the {@link DetailRail} component. */
 export interface DetailRailProps {
@@ -12,7 +12,10 @@ export interface DetailRailProps {
   onClose: () => void
   /** Title rendered in the header. */
   title: string
-  /** Optional eyebrow label above the title. */
+  /**
+   * @deprecated Not shown: every side panel has one header, a slab title and a close button (SidePanel).
+   * Put the context in the title or the body.
+   */
   eyebrow?: string
   /** Main content area. */
   children?: ReactNode
@@ -36,7 +39,7 @@ export interface DetailRailProps {
  *
  * @example
  * ```tsx
- * <DetailRail open={!!selected} onClose={() => setSelected(null)} title={selected?.name} eyebrow="Transaction">
+ * <DetailRail open={!!selected} onClose={() => setSelected(null)} title={selected?.name}>
  *   <Field label="Amount"><Input value={selected?.amount} /></Field>
  * </DetailRail>
  * ```
@@ -45,12 +48,12 @@ export const DetailRail = ({
   open,
   onClose,
   title,
-  eyebrow,
   children,
   footer,
   width = 360,
   className,
 }: DetailRailProps) => {
+  const titleId = useId()
   if (!open) return null
 
   const railStyle: CSSProperties = { width }
@@ -62,14 +65,18 @@ export const DetailRail = ({
         className={[styles.rail, className].filter(Boolean).join(' ')}
         style={railStyle}
         role="complementary"
-        aria-label={title}
+        aria-labelledby={titleId}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.stopPropagation()
+            onClose()
+          }
+        }}
       >
-        <div className={styles.header}>
-          <div className={styles.headerText}>
-            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-            <Heading level={3}>{title}</Heading>
-          </div>
-          <Button variant="ghost" size="sm" glyph="cross" onClick={onClose} aria-label="Close" />
+        {/* The SidePanel header: a slab title and a close button named after it */}
+        <div className={panelStyles.head}>
+          <h2 id={titleId} className={panelStyles.title}>{title}</h2>
+          <Button variant="ghost" size="sm" glyph="close" onClick={onClose} aria-label={`Close ${title}`} />
         </div>
         <div className={styles.body}>{children}</div>
         {footer && <div className={styles.footer}>{footer}</div>}

@@ -21,7 +21,7 @@ export const Default: Story = {
     return (
       <div style={{ padding: 32 }}>
         <Button variant="accent" onClick={() => setOpen(true)}>Open rail</Button>
-        <DetailRail open={open} onClose={() => setOpen(false)} title="Transaction detail" eyebrow="Transaction">
+        <DetailRail open={open} onClose={() => setOpen(false)} title="Transaction detail">
           <Field label="Merchant"><Input defaultValue="Corner Bakery" /></Field>
           <div style={{ marginTop: 16 }}><Field label="Amount"><Input defaultValue="$12.50" /></Field></div>
           <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
@@ -44,7 +44,6 @@ export const WithFooter: Story = {
           open={open}
           onClose={() => setOpen(false)}
           title="Edit subscription"
-          eyebrow="Subscription"
           footer={
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>

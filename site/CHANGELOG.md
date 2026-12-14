@@ -10,6 +10,18 @@ is the library's tag and triggers the npm release.
 ## [Unreleased]
 
 ### Added
+- Tests: SidePanel (landmark name, "Close <title>", Escape and focus return), Toolbar (panel toggling, current breadcrumb step), Tree (ARIA tree, roving tab stop, no inline Delete, keyboard) and the EntityPill mention (`documentView.test.tsx`)
+- Pages for SidePanel, Toolbar and Tree, from their stories
+
+### Changed
+- Link-rule test: Toolbar renders links and overrides the prose-link rule
+
+
+---
+
+## [0.7.0] - 2026-12-14
+
+### Added
 - Tests: the legibility pass's acceptance checks (`legibility.test.ts`): text tokens at 4.5:1 on all five grounds, every accent's text on its fill in both themes, `border2` at 3:1, metals at 3:1, no component style below 12px, no uppercase on buttons, tabs, segmented controls or menus
 - Colour page: an "On accent" group (the twelve `on<Accent>` tokens, measured on their fills) and the `metal` token
 

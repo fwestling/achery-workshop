@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Glyph } from '../../glyphs/Glyph'
 import type { GlyphName } from '../../types/components'
 import { LetterStamp } from '../LetterStamp/LetterStamp'
 import type { LetterStampTone } from '../LetterStamp/LetterStamp'
@@ -6,6 +7,15 @@ import * as styles from './EntityPill.css'
 
 /** Props for the {@link EntityPill} component. */
 export interface EntityPillProps {
+  /**
+   * - `chip` — a bordered identifier: a {@link LetterStamp} and a label (default)
+   * - `mention` — an inline mention inside prose: the label in `fg` at 500, a 2px accent underline over a
+   *   10% accent tint, at the surrounding text size. `glyph` (0.9em, leading) is the only other prop it reads.
+   * @default 'chip'
+   */
+  variant?: 'chip' | 'mention'
+  /** `mention` only: the target doesn't exist yet — a dashed underline and `fg2` text. */
+  missing?: boolean
   /** Visible label text. */
   label: string
   /** Single character displayed in the stamp. Mutually exclusive with `glyph`. */
@@ -37,9 +47,12 @@ export interface EntityPillProps {
  * ```tsx
  * <EntityPill label="Acme Corp" letter="A" tone="moss" />
  * <EntityPill label="Subscriptions" glyph="flask" tone="rust" onClick={handleClick} />
+ * <p>Fed by <EntityPill variant="mention" label="Tarn Water" href="/p/tarn" /> in spring.</p>
  * ```
  */
 export function EntityPill({
+  variant = 'chip',
+  missing = false,
   label,
   letter,
   glyph,
@@ -51,6 +64,24 @@ export function EntityPill({
   className,
   style,
 }: EntityPillProps) {
+  if (variant === 'mention') {
+    const mentionClass = [
+      styles.mention,
+      missing ? styles.mentionMissing : undefined,
+      !onClick && !href ? styles.mentionStatic : undefined,
+      className,
+    ].filter(Boolean).join(' ')
+    const inner = (
+      <>
+        {glyph && <Glyph name={glyph} className={styles.mentionGlyph} aria-hidden="true" />}
+        {label}
+      </>
+    )
+    if (href) return <a href={href} className={mentionClass} style={style}>{inner}</a>
+    if (onClick) return <button type="button" onClick={onClick} className={mentionClass} style={style}>{inner}</button>
+    return <span className={mentionClass} style={style}>{inner}</span>
+  }
+
   const stampSize = size === 'sm' ? 20 : 28
   const isInteractive = Boolean(onClick || href)
 

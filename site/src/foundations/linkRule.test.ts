@@ -31,7 +31,7 @@ const css = (name: string) =>
 describe('component links and the prose-link rule', () => {
   it('finds the components that render links', () => {
     // If this list changes, the next test checks the newcomer
-    expect(linkComponents.sort()).toEqual(['BarChart', 'Button', 'EntityPill', 'Sidebar'])
+    expect(linkComponents.sort()).toEqual(['BarChart', 'Button', 'EntityPill', 'Sidebar', 'Toolbar'])
   })
 
   it.each(linkComponents)('%s overrides the prose-link rule', (name) => {

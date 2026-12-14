@@ -75,3 +75,14 @@ export const DarkMode: Story = {
     </div>
   ),
 }
+
+/** `variant="mention"`: an inline mention in prose. The label stays fg; the accent is the underline and tint. */
+export const Mention: Story = {
+  render: () => (
+    <p style={{ maxWidth: 480, fontSize: 16, lineHeight: 1.6 }}>
+      The <EntityPill variant="mention" label="Kell" href="#kell" /> floods each spring, fed by{' '}
+      <EntityPill variant="mention" label="Tarn Water" glyph="file" href="#tarn" /> and the melt from{' '}
+      <EntityPill variant="mention" label="Harrow Fell" missing href="#new" />, which has no page yet.
+    </p>
+  ),
+}

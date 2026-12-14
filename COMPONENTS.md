@@ -663,7 +663,17 @@ import { LetterStamp } from 'achery-ui'
 
 ## EntityPill
 
-Compact entity identifier — `LetterStamp` + label. Renders as `<button>`, `<a>`, or `<span>`.
+Compact entity identifier — `LetterStamp` + label (`variant="chip"`, the default), or an inline mention inside prose (`variant="mention"`). Renders as `<button>`, `<a>`, or `<span>`.
+
+```tsx
+// A mention: the label stays fg at weight 500, in the surrounding size; the accent is a 2px underline over a
+// 10% tint (18% on hover). Never colour the label with the accent.
+<p>Fed by <EntityPill variant="mention" label="Tarn Water" href="/p/tarn" /> in spring.</p>
+// A mention whose target doesn't exist yet: dashed underline, fg2 text
+<EntityPill variant="mention" label="Harrow Fell" href="/new" missing />
+// An optional 0.9em leading glyph
+<EntityPill variant="mention" label="Kell" glyph="file" href="/p/kell" />
+```
 
 ```tsx
 import { EntityPill } from 'achery-ui'
@@ -676,6 +686,8 @@ import { EntityPill } from 'achery-ui'
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `variant` | `'chip' \| 'mention'` | `'chip'` | `mention` reads only `label`, `glyph`, `missing`, `href`/`onClick`, `className`, `style` |
+| `missing` | `boolean` | `false` | `mention` only: the target doesn't exist yet |
 | `label` | `string` | — | Visible text |
 | `letter` | `string` | — | Single char for stamp. Mutually exclusive with `glyph` |
 | `glyph` | `GlyphName` | — | Glyph for stamp. Mutually exclusive with `letter` |
@@ -838,7 +850,7 @@ import type { TransactionType } from 'achery-ui'
 
 ## DetailRail
 
-Slide-in contextual detail panel. Appears from the right on desktop; slides up as a bottom sheet on mobile (≤640px). Useful for showing detail alongside a list or table without navigating away.
+Slide-in contextual detail panel. Appears from the right on desktop; slides up as a bottom sheet on mobile (≤640px). Useful for showing detail alongside a list or table without navigating away. Its header is the SidePanel header: a slab title and a close button labelled "Close <title>"; Escape closes it. For a panel that sits beside the content rather than over it, use `SidePanel`.
 
 ```tsx
 import { DetailRail } from 'achery-ui'
@@ -847,7 +859,6 @@ import { DetailRail } from 'achery-ui'
   open={!!selected}
   onClose={() => setSelected(null)}
   title="Transaction detail"
-  eyebrow="Transaction"
   footer={<Button variant="primary" size="sm">Save</Button>}
 >
   <Field label="Amount"><Input value={selected?.amount} /></Field>
@@ -859,11 +870,125 @@ import { DetailRail } from 'achery-ui'
 | `open` | `boolean` | — | required |
 | `onClose` | `() => void` | — | required |
 | `title` | `string` | — | required |
-| `eyebrow` | `string` | — | Small label above title |
+| `eyebrow` | `string` | — | **Deprecated**, not shown: put the context in the title or body |
 | `children` | `ReactNode` | — | Body content |
 | `footer` | `ReactNode` | — | Sticky footer, typically action buttons |
 | `width` | `number` | `360` | Desktop width in px |
 | `className` | `string` | — | |
+
+---
+
+## SidePanel
+
+The container for every detail rail and side panel, with one header: a slab title (16px, sentence case) and a close icon button labelled "Close <title>". There is no eyebrow-plus-× variant and no "Close" text button. Escape closes it, and closing gives focus back to what had it when the panel opened (usually the toolbar button). It's a layout element: place it beside the content in a flex row and render it while open. Under 720px it is a full-width sheet over the content.
+
+```tsx
+import { SidePanel } from 'achery-ui'
+
+<div style={{ display: 'flex' }}>
+  <main style={{ flex: 1 }}>…</main>
+  {panel === 'history' && (
+    <SidePanel title="History" onClose={() => setPanel(null)}>…</SidePanel>
+  )}
+</div>
+```
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `title` | `string` | — | required; names the panel (`aria-labelledby`) and its close button |
+| `onClose` | `() => void` | — | Close button and Escape; omit for a panel that can't close |
+| `footer` | `ReactNode` | — | A row of actions under a hairline |
+| `width` | `number` | `320` | px, from 720px up |
+| `side` | `'left' \| 'right'` | `'right'` | Its border is on the inner edge |
+| `flush` | `boolean` | `false` | Drop the body's 16px padding |
+
+Also accepts `aside` attributes.
+
+---
+
+## Toolbar
+
+The header strip of a document view, 48px tall: the breadcrumb on the left; on the right a panel switcher (a segmented control of toggle buttons), a rule, and the actions. It spans the document column only.
+
+```tsx
+import { Toolbar, MenuChevron } from 'achery-ui'
+
+<Toolbar
+  breadcrumb={[{ label: 'Atlas', href: '/v/atlas' }, { label: 'Hydrology', href: '/v/atlas/hydrology' }, { label: 'Rivers' }]}
+  panels={[{ id: 'reference', label: 'Reference' }, { id: 'history', label: 'History' }, { id: 'properties', label: 'Properties' }]}
+  openPanel={panel}
+  onPanelChange={setPanel}       // a panel's id, or null when the open panel is pressed again
+  actions={<Button size="sm">Share <MenuChevron /></Button>}
+  renderLink={Link}              // your router's link, for breadcrumb steps with href
+/>
+```
+
+- **Panel switcher:** pressing a panel opens it (`aria-pressed`, filled with `fg`); pressing the open panel closes it.
+- **Overflow:** below 720px of toolbar width (`TOOLBAR_NARROW_WIDTH`) only the open panel stays in the switcher; the others move into a "More" menu, in priority order. At 1100px with a 240px sidebar and a 320px panel open the toolbar is about 540px, so it uses this form.
+- **Breadcrumb:** the last step is the current page (`aria-current="page"`) and is kept; earlier steps truncate with "…" first. It never sits under the controls.
+- **Actions:** ordinary buttons (filled default). A button that opens a menu carries a trailing chevron: `<MenuChevron />`.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `breadcrumb` | `{ label: string; href?: string; onClick?: () => void }[]` | `[]` | Outermost first |
+| `panels` | `{ id: string; label: string; glyph?: GlyphName }[]` | `[]` | Priority order |
+| `openPanel` | `string \| null` | `null` | |
+| `onPanelChange` | `(id: string \| null) => void` | — | |
+| `actions` | `ReactNode` | — | After the rule |
+| `renderLink` | `ComponentType<{ href; className?; children }>` | `<a>` | |
+| `className` | `string` | — | |
+
+---
+
+## Tree
+
+A navigation tree of pages (the design system's Sidebar tree): an ARIA `tree` of `TreeRow`s. Rows are 32px with 13px text, indented 16px per level; chevrons and actions are 24 × 24px targets with 8px between them; all 44px on coarse pointers. Put it in a 240px sidebar column.
+
+```tsx
+import { Tree, TreeRow } from 'achery-ui'
+
+<Tree aria-label="Pages">
+  <TreeRow
+    label="Rivers"
+    depth={0}
+    glyph="file"
+    expanded={open}                 // undefined for a leaf: a spacer, no chevron
+    onExpandedChange={setOpen}
+    selected={page === 'rivers'}
+    onSelect={() => go('rivers')}
+    action={{ glyph: 'plus', label: 'Add page inside Rivers', onClick: addChild }}
+    menu={[
+      { id: 'rename', label: 'Rename', onSelect: rename },
+      { id: 'move', label: 'Move', onSelect: move },
+      { type: 'separator', id: 'sep' },
+      { id: 'delete', label: 'Delete', danger: true, onSelect: remove },
+    ]}
+    rowProps={{ draggable: true, onDragStart, onDrop }}   // drag and drop, drop-indicator styles
+  >
+    <TreeRow label="Kell" depth={1} onSelect={…} />
+  </TreeRow>
+</Tree>
+```
+
+- **Actions:** at most one inline, constructive action (Add inside) plus a "More actions" menu holding Rename, Move and Delete. Delete is never an inline button. Actions show on hover, on focus within the row and on the selected row; always on coarse pointers.
+- **Selected row:** `surface2` fill, weight 600, a 3px accent bar on the left, glyphs and icons in `fg`. Hover and focus: `bg2`.
+- **Keyboard:** the selected row is the tree's one tab stop. Up/Down move between visible rows, Home/End jump, Right expands (or moves to the first child), Left collapses (or moves to the parent), Enter or Space opens.
+- **Rename in place:** `label` is a node, so pass a field while renaming.
+
+| `TreeRow` prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `ReactNode` | — | required |
+| `name` | `string` | `label` if a string | Spoken name; also names the chevron and actions |
+| `depth` | `number` | — | required; 0 for the top level |
+| `glyph` / `icon` | `GlyphName` / `ReactNode` | — | 16px leading mark |
+| `expanded` | `boolean` | — | Leave undefined for a leaf |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | |
+| `selected` | `boolean` | `false` | The open page |
+| `onSelect` | `() => void` | — | Click or Enter |
+| `action` | `{ glyph; label; onClick }` | — | One inline action |
+| `menu` | `(MenuItemDef \| MenuSeparator)[]` | — | "More actions" |
+| `rowProps` | `HTMLAttributes<HTMLDivElement>` | — | Spread on the visible row; `className` is added |
+| `children` | `ReactNode` | — | Child rows, shown while expanded |
 
 ---
 

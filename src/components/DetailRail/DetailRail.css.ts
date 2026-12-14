@@ -28,7 +28,7 @@ export const rail = style({
   top: 0,
   right: 0,
   bottom: 0,
-  background: vars.color.bg,
+  background: vars.color.surface,
   borderLeft: `1px solid ${vars.color.border}`,
   display: 'flex',
   flexDirection: 'column',
@@ -51,21 +51,6 @@ export const rail = style({
 
 export const backdropVisible = style({
   animation: `${fadeIn} ${vars.duration.fast} ${vars.ease.out}`,
-})
-
-export const header = style({
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'flex-start',
-  padding: `${vars.space.sp5} ${vars.space.sp5} ${vars.space.sp5}`,
-  borderBottom: `1px solid ${vars.color.border}`,
-  flexShrink: 0,
-})
-
-export const headerText = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: vars.space.sp1,
 })
 
 export const body = style({

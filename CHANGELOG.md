@@ -9,6 +9,24 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+The design system's document-view components (December 2026 legibility pass, part two).
+
+### Added
+- SidePanel: the container for every detail rail and side panel. One header (a 16px slab title and a close icon button labelled "Close <title>"); Escape closes it and focus goes back to what opened it; a full-width sheet under 720px
+- Toolbar: the document view's header strip. Breadcrumb (keeps its last step, truncates the earlier ones), a panel switcher (pressing the open panel closes it), a rule and actions; below 720px of toolbar width the panels other than the open one move into "More". `MenuChevron` for buttons that open a menu
+- Tree, TreeRow: a navigation tree of pages. 32px rows, 24px chevrons and actions with 8px between (44px on coarse pointers), one inline action plus a "More actions" menu, actions on hover, focus and selection, the selected row filled with a 3px accent bar, ARIA tree keyboard navigation, and `rowProps` for drag and drop
+- EntityPill: `variant="mention"`, an inline mention in prose: `fg` label at 500, a 2px accent underline over a 10% tint; `missing` for a target that doesn't exist yet (dashed, `fg2`)
+
+### Changed
+- DetailRail: the SidePanel header (slab title, "Close <title>" button, Escape closes) on a `surface` ground
+
+### Deprecated
+- DetailRail: `eyebrow` is no longer shown
+
+---
+
+## [0.31.0] - 2026-12-14
+
 The December 2026 legibility pass from the design system: tokens, type rules and base components. New
 document-view components (Toolbar, SidePanel, EntityPill and Sidebar updates) and the material migration follow.
 
@@ -838,7 +856,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.30.1...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/fwestling/achery-workshop/compare/v0.30.1...v0.31.0
 [0.30.1]: https://github.com/fwestling/achery-workshop/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/fwestling/achery-workshop/compare/v0.29.1...v0.30.0
 [0.29.1]: https://github.com/fwestling/achery-workshop/compare/v0.29.0...v0.29.1

@@ -84,3 +84,52 @@ export const labelSm = style([label, {
 export const labelMd = style([label, {
   fontSize: '13px',
 }])
+
+// --- The mention: an inline reference to a page, person or record inside prose and lists. The label is
+// fg (it's the most-read text on a document page); the accent is a non-text cue only: a 2px underline
+// (3:1 or more against the page) over a 10% tint, 18% on hover. ---
+
+export const mention = style({
+  display: 'inline-flex',
+  alignItems: 'baseline',
+  gap: '0.25em',
+  padding: '0 0.2em',
+  font: 'inherit',
+  fontWeight: 500,
+  color: vars.color.fg,
+  background: `color-mix(in srgb, ${vars.color.accent} 10%, transparent)`,
+  border: 'none',
+  borderBottom: `2px solid ${vars.color.accent}`,
+  borderRadius: 0,
+  textDecoration: 'none',
+  cursor: 'pointer',
+  outline: 'none',
+  selectors: {
+    // Beat the theme's prose-link rule (0,2,1; 0,3,1 on hover) with a doubled class
+    '[data-achery-root] &&, [data-achery-root] &&:hover': {
+      color: vars.color.fg,
+      textDecoration: 'none',
+    },
+    '&:hover': { background: `color-mix(in srgb, ${vars.color.accent} 18%, transparent)` },
+    '&:focus-visible': { outline: `2px solid ${vars.color.accent}`, outlineOffset: '2px' },
+  },
+})
+
+export const mentionStatic = style({ cursor: 'default' })
+
+// A mention whose target doesn't exist yet
+export const mentionMissing = style({
+  borderBottomStyle: 'dashed',
+  color: vars.color.fg2,
+  selectors: {
+    '[data-achery-root] &&, [data-achery-root] &&:hover': { color: vars.color.fg2 },
+  },
+})
+
+export const mentionGlyph = style({
+  width: '0.9em',
+  height: '0.9em',
+  alignSelf: 'center',
+  color: vars.color.fg2,
+  flex: 'none',
+})

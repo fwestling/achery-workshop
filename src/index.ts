@@ -145,6 +145,18 @@ export type { MaterialCardProps } from './components/MaterialCard/MaterialCard'
 export { DetailRail } from './components/DetailRail/DetailRail'
 export type { DetailRailProps } from './components/DetailRail/DetailRail'
 
+// SidePanel
+export { SidePanel } from './components/SidePanel/SidePanel'
+export type { SidePanelProps } from './components/SidePanel/SidePanel'
+
+// Toolbar
+export { Toolbar, MenuChevron, TOOLBAR_NARROW_WIDTH } from './components/Toolbar/Toolbar'
+export type { ToolbarProps, ToolbarCrumb, ToolbarPanel, ToolbarLinkProps } from './components/Toolbar/Toolbar'
+
+// Tree
+export { Tree, TreeRow } from './components/Tree/Tree'
+export type { TreeProps, TreeRowProps, TreeRowAction } from './components/Tree/Tree'
+
 // ColourInput
 export { ColourInput } from './components/ColourInput/ColourInput'
 export type { ColourInputProps } from './components/ColourInput/ColourInput'
