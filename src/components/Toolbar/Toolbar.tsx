@@ -6,6 +6,8 @@ import * as styles from './Toolbar.css'
 
 /** Below this toolbar width the switcher shows only the open panel plus "More". */
 export const TOOLBAR_NARROW_WIDTH = 720
+/** Below this toolbar width (a phone) the breadcrumb takes a row of its own, above the controls. */
+export const TOOLBAR_COMPACT_WIDTH = 480
 
 /** One step of the {@link Toolbar} breadcrumb. The last step is the current page. */
 export interface ToolbarCrumb {
@@ -83,12 +85,15 @@ export function Toolbar({
 }: ToolbarProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [narrow, setNarrow] = useState(false)
+  const [compact, setCompact] = useState(false)
 
   useEffect(() => {
     const el = ref.current
     if (!el || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setNarrow(entry.contentRect.width < TOOLBAR_NARROW_WIDTH)
+      if (!entry) return
+      setNarrow(entry.contentRect.width < TOOLBAR_NARROW_WIDTH)
+      setCompact(entry.contentRect.width < TOOLBAR_COMPACT_WIDTH)
     })
     observer.observe(el)
     return () => observer.disconnect()
@@ -100,16 +105,46 @@ export function Toolbar({
   const visible = narrow ? panels.filter((p) => p.id === openPanel) : panels
   const overflow = narrow ? panels.filter((p) => p.id !== openPanel) : []
 
+  // Narrow: the earlier breadcrumb steps fold into one "…" menu, so the current page keeps the room
+  const folded = narrow && breadcrumb.length > 1 ? breadcrumb.slice(0, -1) : []
+  const shownCrumbs = folded.length > 0 ? breadcrumb.slice(-1) : breadcrumb
+  const openCrumb = (crumb: ToolbarCrumb) => {
+    if (crumb.onClick) crumb.onClick()
+    else if (crumb.href) window.location.assign(crumb.href)
+  }
+
   return (
     <div
       ref={ref}
       data-narrow={narrow || undefined}
-      className={[styles.toolbar, className].filter(Boolean).join(' ')}
+      data-compact={compact || undefined}
+      className={[styles.toolbar, compact ? styles.toolbarCompact : undefined, className].filter(Boolean).join(' ')}
     >
       <nav aria-label="Breadcrumb" className={styles.crumbNav}>
         <ol className={styles.crumbs}>
-          {breadcrumb.map((crumb, i) => {
-            const last = i === breadcrumb.length - 1
+          {folded.length > 0 && (
+            <li className={styles.crumbFold}>
+              <Menu
+                align="start"
+                trigger={
+                  <button type="button" className={styles.crumbLink} aria-label="Earlier pages" title="Earlier pages">
+                    …
+                  </button>
+                }
+                items={folded.map((crumb, i) => ({
+                  id: `${i}-${crumb.label}`,
+                  label: crumb.label,
+                  disabled: !crumb.onClick && !crumb.href,
+                  onSelect: () => openCrumb(crumb),
+                }))}
+              />
+              <span className={styles.crumbSep} aria-hidden="true">
+                /
+              </span>
+            </li>
+          )}
+          {shownCrumbs.map((crumb, i) => {
+            const last = i === shownCrumbs.length - 1
             return (
               <li key={`${i}-${crumb.label}`} className={styles.crumb}>
                 {last ? (

@@ -14,12 +14,22 @@ export const toolbar = style({
   minWidth: 0,
 })
 
+// A phone: the breadcrumb on a row of its own, the controls on the next, so nothing runs off the edge
+export const toolbarCompact = style({
+  flexWrap: 'wrap',
+  rowGap: vars.space.sp3,
+  padding: `${vars.space.sp3} ${vars.space.sp5}`,
+})
+
 // The breadcrumb keeps its last item whole and truncates the earlier ones first; it never sits under the
 // controls (they don't shrink).
 export const crumbNav = style({
   flex: '1 1 auto',
   minWidth: '120px',
   overflow: 'hidden',
+  selectors: {
+    [`${toolbarCompact} &`]: { flexBasis: '100%' },
+  },
 })
 
 export const crumbs = style({
@@ -39,12 +49,22 @@ export const crumb = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: vars.space.sp3,
-  flex: '0 1 auto',
-  minWidth: 0,
+  // Earlier steps give way first (100× the shrink of the last), down to "A…"; the current page keeps
+  // its room and only truncates once they're all at their minimum
+  flex: '0 100 auto',
+  minWidth: '2.5em',
   overflow: 'hidden',
   selectors: {
-    '&:last-child': { flex: '0 1 auto', minWidth: '3ch' },
+    '&:last-child': { flex: '0 1 auto', minWidth: '4ch' },
   },
+})
+
+// The narrow form's "…" menu of earlier steps: never shrinks
+export const crumbFold = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: vars.space.sp3,
+  flex: 'none',
 })
 
 export const crumbText = style({

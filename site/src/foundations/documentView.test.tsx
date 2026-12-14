@@ -65,6 +65,37 @@ describe('Toolbar', () => {
     expect(onPanelChange).toHaveBeenLastCalledWith(null)
   })
 
+  it('at 540px folds the earlier steps into "…" and the closed panels into "More", keeping the current page and the open panel', async () => {
+    // jsdom has no layout: report the toolbar as 540px wide, as at 1100px with a sidebar and a panel open
+    class NarrowObserver {
+      constructor(private cb: ResizeObserverCallback) {}
+      observe() {
+        this.cb([{ contentRect: { width: 540 } } as ResizeObserverEntry], this as unknown as ResizeObserver)
+      }
+      disconnect() {}
+      unobserve() {}
+    }
+    vi.stubGlobal('ResizeObserver', NarrowObserver)
+    try {
+      render(
+        <Toolbar
+          breadcrumb={[{ label: 'Atlas', onClick: () => {} }, { label: 'Hydrology', onClick: () => {} }, { label: 'Seasonal flooding' }]}
+          panels={panels}
+          openPanel="reference"
+          onPanelChange={() => {}}
+        />,
+      )
+      expect(screen.getByText('Seasonal flooding').getAttribute('aria-current')).toBe('page')
+      expect(screen.getByRole('button', { name: 'Earlier pages' })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Atlas' })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Reference' })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'History' })).toBeNull()
+      expect(screen.getByRole('button', { name: /More/ })).toBeTruthy()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('marks the last breadcrumb step as the current page', () => {
     render(<Toolbar breadcrumb={[{ label: 'Atlas', href: '/a' }, { label: 'Rivers' }]} />)
     expect(screen.getByRole('link', { name: 'Atlas' })).toBeTruthy()

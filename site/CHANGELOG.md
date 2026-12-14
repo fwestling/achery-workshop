@@ -10,6 +10,13 @@ is the library's tag and triggers the npm release.
 ## [Unreleased]
 
 ### Added
+- Tests: the Toolbar's narrow form keeps the current page and the open panel, folding the rest into "…" and "More"
+
+---
+
+## [0.9.0] - 2026-12-14
+
+### Added
 - Tests: no component reads a material token (only the deprecated MaterialCard may)
 
 ---

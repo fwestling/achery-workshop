@@ -79,3 +79,15 @@ export const Narrow: Story = {
     )
   },
 }
+
+/** At 360px (a phone): the breadcrumb on its own row, the controls below. */
+export const Phone: Story = {
+  render: (args) => {
+    const [panel, setPanel] = useState<string | null>(null)
+    return (
+      <div style={{ width: 360 }}>
+        <Toolbar {...args} openPanel={panel} onPanelChange={setPanel} actions={<Actions />} />
+      </div>
+    )
+  },
+}

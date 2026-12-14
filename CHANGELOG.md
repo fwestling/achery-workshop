@@ -10,6 +10,14 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Fixed
+- Toolbar: the breadcrumb keeps the current page. In the narrow form (under 720px) the earlier steps fold into one "…" menu button that lists them; in the wide form they truncate first. Before, every step shrank alike, and at 1100px with a panel open the current page was cut to a few letters
+- Toolbar: under 480px of toolbar width (a phone) the breadcrumb takes its own row above the controls, so no control runs off the edge (`TOOLBAR_COMPACT_WIDTH`)
+
+---
+
+## [0.33.1] - 2026-12-14
+
+### Fixed
 - Toolbar: panel buttons and breadcrumb links are 44px tall on coarse pointers, as the design system's Toolbar asks; breadcrumb links are at least 24px tall everywhere
 
 ---
@@ -879,7 +887,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.33.1...HEAD
+[0.33.1]: https://github.com/fwestling/achery-workshop/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/fwestling/achery-workshop/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/fwestling/achery-workshop/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/fwestling/achery-workshop/compare/v0.30.1...v0.31.0

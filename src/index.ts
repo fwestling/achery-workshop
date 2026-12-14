@@ -150,7 +150,7 @@ export { SidePanel } from './components/SidePanel/SidePanel'
 export type { SidePanelProps } from './components/SidePanel/SidePanel'
 
 // Toolbar
-export { Toolbar, MenuChevron, TOOLBAR_NARROW_WIDTH } from './components/Toolbar/Toolbar'
+export { Toolbar, MenuChevron, TOOLBAR_NARROW_WIDTH, TOOLBAR_COMPACT_WIDTH } from './components/Toolbar/Toolbar'
 export type { ToolbarProps, ToolbarCrumb, ToolbarPanel, ToolbarLinkProps } from './components/Toolbar/Toolbar'
 
 // Tree

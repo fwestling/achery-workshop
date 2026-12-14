@@ -925,7 +925,8 @@ import { Toolbar, MenuChevron } from 'achery-ui'
 
 - **Panel switcher:** pressing a panel opens it (`aria-pressed`, filled with `fg`); pressing the open panel closes it.
 - **Overflow:** below 720px of toolbar width (`TOOLBAR_NARROW_WIDTH`) only the open panel stays in the switcher; the others move into a "More" menu, in priority order. At 1100px with a 240px sidebar and a 320px panel open the toolbar is about 540px, so it uses this form.
-- **Breadcrumb:** the last step is the current page (`aria-current="page"`) and is kept; earlier steps truncate with "…" first. It never sits under the controls.
+- **Breadcrumb:** the last step is the current page (`aria-current="page"`) and is kept. In the narrow form the earlier steps fold into one "…" menu button ("Earlier pages"); in the wide form they truncate first. It never sits under the controls.
+- **Phones:** under 480px of toolbar width (`TOOLBAR_COMPACT_WIDTH`) the breadcrumb takes its own row and the controls the next.
 - **Actions:** ordinary buttons (filled default). A button that opens a menu carries a trailing chevron: `<MenuChevron />`.
 
 | Prop | Type | Default | Notes |
