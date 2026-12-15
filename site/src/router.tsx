@@ -19,7 +19,7 @@ import { Accents } from './pages/foundations/Accents'
 import { Charts } from './pages/foundations/Charts'
 import { Colour } from './pages/foundations/Colour'
 import { Glyphs } from './pages/foundations/Glyphs'
-import { Materials } from './pages/foundations/Materials'
+import { Metals } from './pages/foundations/Metals'
 import { Motion } from './pages/foundations/Motion'
 import { Space } from './pages/foundations/Space'
 import { Typography } from './pages/foundations/Typography'
@@ -100,7 +100,7 @@ const PAGE_COMPONENTS: Record<Exclude<PageId, 'component'>, RouteComponent> = {
   typography: Typography,
   space: Space,
   motion: Motion,
-  materials: Materials,
+  metals: Metals,
   charts: Charts,
   glyphs: Glyphs,
   components: ComponentIndex,

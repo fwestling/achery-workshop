@@ -18,8 +18,6 @@ type Decorator = (Story: ComponentType, context: StoryContext) => ReactElement
 export interface StoryParameters {
   layout?: 'centered' | 'fullscreen' | 'padded'
   docs?: { description?: { component?: string; story?: string } }
-  /** Not a Storybook option; a few stories set it to ask for a material. The site honours it. */
-  globals?: { material?: string }
 }
 
 export interface StoryMeta {

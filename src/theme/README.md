@@ -6,10 +6,10 @@ Achery UI uses [vanilla-extract](https://vanilla-extract.style/) for all styles.
 
 ## How it works
 
-`AcheryProvider` renders a root div with its theme, accent and dial as data attributes (and `data-material` when one is set):
+`AcheryProvider` renders a root div with its theme, accent, dial and metal as data attributes:
 
 ```html
-<div data-achery-root data-theme="light" data-accent="terracotta" data-dial="chrome">
+<div data-achery-root data-theme="light" data-accent="terracotta" data-dial="chrome" data-metal="silver">
   …
 </div>
 ```
@@ -190,7 +190,7 @@ The theme data attributes are set by `AcheryProvider` in React — on first pain
 
 ## Portaled content
 
-`Modal`, `Tooltip`, and `Toast` render into `document.body` via React portals. They inherit theme CSS vars because `AcheryProvider` mirrors `data-achery-root`, `data-theme`, `data-accent`, `data-dial` and `data-material` onto `document.documentElement` via a `useEffect`. This means:
+`Modal`, `Tooltip`, and `Toast` render into `document.body` via React portals. They inherit theme CSS vars because `AcheryProvider` mirrors `data-achery-root`, `data-theme`, `data-accent`, `data-dial` and `data-metal` onto `document.documentElement` via a `useEffect`. This means:
 
 1. Portal content is always styled correctly
 2. No extra wrapper is needed around portals

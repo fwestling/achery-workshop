@@ -85,7 +85,7 @@ const { theme, toggleTheme, accent, setAccent } = useTheme()
 **Themes:** `light` · `dark` · `system`  
 **Accents:** `terracotta` · `moss` · `plum` · `ochre` · `rust` · `copper` · `slate` · `woad` · `verdigris` · `mauve` · `amber` · `fern` · `blush` (and `olive`, a legacy alias of `moss`)  
 **Dial:** `underline` · `chrome` · `surface` — how loudly the accent runs  
-**Material:** `none` · `leather` · `wood` · `copper` — for contained, occasional objects  
+**Metal:** `gold` · `silver` · `copper` — decoration-only hairlines; follows the accent unless set  
 **Surface origin:** `web-first` · `native-first` · `parity` · `native-only` — declares the adaptation ladder
 
 Full theming guide: [src/theme/README.md](src/theme/README.md)

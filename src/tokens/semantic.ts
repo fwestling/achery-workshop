@@ -18,21 +18,13 @@ const onAccents = (mode: 'fg' | 'fgDark') => ({
   onMauve: accentColors.mauve[mode],
 })
 
-/** @deprecated Material system (retired Dec 2026): use the occasion card and `metal`. Removed once no app reads it. */
-const materialDefaults = {
-  // Material system — leather signature defaults; overridden by setMaterial in native context
-  materialLeather: palette.leather,
-  materialLeatherFg: palette.paper,
-  materialWood: palette.wood,
-  materialWoodFg: palette.paper,
-  materialCopper: palette.copper,
-  materialCopperFg: palette.ink,
+/** The metals' raw steps, for decoration only. `metal` (the theme's chosen metal) is usually what you want. */
+const metalSteps = {
   gold: palette.gold,
   goldDeep: palette.goldDeep,
   goldLight: palette.goldLight,
   silverLight: palette.silverLight,
   silverDeep: palette.silverDeep,
-  copperPatina: palette.copperPatina,
 }
 
 export const lightTokens = {
@@ -71,7 +63,7 @@ export const lightTokens = {
   // Decoration only (hairlines, rules, ornament): the default silver; data-metal / accentMetal switch it
   metal: palette.silverDeep,
 
-  ...materialDefaults,
+  ...metalSteps,
 } as const
 
 export const darkTokens = {
@@ -109,7 +101,7 @@ export const darkTokens = {
   ...onAccents('fgDark'),
   metal: palette.silver,
 
-  ...materialDefaults,
+  ...metalSteps,
   // In dark mode, gilt is bumped to gold-light so it stays legible on dark paper
   goldDeep: palette.goldLight,
   silverDeep: palette.silverLight,

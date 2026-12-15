@@ -34,28 +34,6 @@ export type Metal = 'gold' | 'silver' | 'copper'
 export type AccentDial = 'underline' | 'chrome' | 'surface'
 
 /**
- * @deprecated Materials are retired (Dec 2026): use the occasion card and `Metal`.
- *
- * The hero material a project uses for its contained, occasional objects
- * (modals, dialogs, featured cards, receipts).
- *
- * - `'none'`    — no material signature; objects use plain paper/ink (default)
- * - `'leather'` — cordovan + gilt; warm, bookish
- * - `'wood'`    — walnut + pewter; honest, mid-tone
- * - `'copper'`  — oxidised copper + patina; energetic, high-contrast
- */
-export type MaterialSignature = 'none' | 'leather' | 'wood' | 'copper'
-
-/**
- * How much of the material surfaces on a `.material` object.
- *
- * - `'chrome'`  — material only as a spine/trim + metal accents; paper body (default)
- * - `'surface'` — material header band over a paper body
- * - `'full'`    — the whole object in material; reserve for rare, celebratory moments
- */
-export type MaterialIntensity = 'chrome' | 'surface' | 'full'
-
-/**
  * Declares the design direction of a consuming app, determining which
  * adaptation ladder governs its components.
  *
@@ -75,7 +53,7 @@ export type SurfaceOrigin = 'web-first' | 'native-first' | 'parity' | 'native-on
 
 /**
  * Value provided by {@link ThemeContext} and returned by {@link useTheme}.
- * Gives components read/write access to the active theme, accent, dial, and material.
+ * Gives components read/write access to the active theme, accent, dial and metal.
  */
 export interface ThemeContextValue {
   /** The user's colour-mode preference (`'light'` | `'dark'` | `'system'`). */
@@ -94,10 +72,6 @@ export interface ThemeContextValue {
   dial: AccentDial
   /** Set the accent dial. */
   setDial: (dial: AccentDial) => void
-  /** @deprecated Materials are retired: use the occasion card and {@link metal}. */
-  material: MaterialSignature
-  /** @deprecated Materials are retired: use the occasion card and {@link metal}. */
-  setMaterial: (material: MaterialSignature) => void
   /**
    * The project's metal (decoration only), written to `data-metal` on the root. The `metal` prop when given,
    * otherwise the accent's pairing (`accentMetal`).

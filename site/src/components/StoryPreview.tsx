@@ -1,5 +1,5 @@
 import { Component, useMemo, useState, type ComponentType, type ErrorInfo, type ReactNode } from 'react'
-import { Button, useTheme, type AccentColor, type AccentDial, type MaterialSignature } from 'achery-ui'
+import { Button, useTheme, type AccentColor, type AccentDial, type Metal } from 'achery-ui'
 import { composeStory, type StoryAnnotations, type StoryMeta, type StorySource } from '../stories/csf'
 import { InlineMd } from './Prose'
 import { ThemeScope } from './ThemeScope'
@@ -9,7 +9,7 @@ export type NativeFrameComponent = ComponentType<{
   theme: 'light' | 'dark'
   accent: AccentColor
   dial: AccentDial
-  material: MaterialSignature
+  metal: Metal
   children: ReactNode
 }>
 
@@ -18,7 +18,7 @@ export interface PreviewSettings {
   theme: 'page' | 'light' | 'dark'
   accent: AccentColor | 'page'
   dial: AccentDial | 'page'
-  material: MaterialSignature
+  metal: Metal | 'page'
 }
 
 // One story that throws shouldn't take the rest of the page with it. Error boundaries have no hook form,
@@ -64,8 +64,6 @@ export const StoryPreview = ({ id, name, meta, story, source, settings, NativeFr
   const Story = useMemo(() => composeStory(meta, story), [meta, story])
   const [shown, setShown] = useState(() => !opensOnMount(source?.code ?? ''))
   const parameters = { ...meta.parameters, ...story.parameters }
-  const material = parameters.globals?.material
-  const scopeMaterial = settings.material !== 'none' ? settings.material : isMaterial(material) ? material : 'none'
 
   return (
     <section className="story" aria-labelledby={id}>
@@ -77,7 +75,7 @@ export const StoryPreview = ({ id, name, meta, story, source, settings, NativeFr
         {...(settings.theme !== 'page' ? { theme: settings.theme } : {})}
         {...(settings.accent !== 'page' ? { accent: settings.accent } : {})}
         {...(settings.dial !== 'page' ? { dial: settings.dial } : {})}
-        material={scopeMaterial}
+        {...(settings.metal !== 'page' ? { metal: settings.metal } : {})}
         className={`story__frame story__frame--${parameters.layout ?? 'padded'}`}
       >
         {shown ? (
@@ -87,7 +85,7 @@ export const StoryPreview = ({ id, name, meta, story, source, settings, NativeFr
                 theme={settings.theme === 'page' ? page.theme : settings.theme}
                 accent={settings.accent === 'page' ? page.accent : settings.accent}
                 dial={settings.dial === 'page' ? page.dial : settings.dial}
-                material={scopeMaterial}
+                metal={settings.metal === 'page' ? page.metal : settings.metal}
               >
                 <Story />
               </NativeFrame>
@@ -115,6 +113,3 @@ export const StoryPreview = ({ id, name, meta, story, source, settings, NativeFr
     </section>
   )
 }
-
-const MATERIALS: readonly string[] = ['none', 'leather', 'wood', 'copper']
-const isMaterial = (value: unknown): value is MaterialSignature => typeof value === 'string' && MATERIALS.includes(value)

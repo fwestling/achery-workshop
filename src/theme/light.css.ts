@@ -3,7 +3,6 @@ import { vars } from './vars.css'
 import { lightScales } from './scales'
 import { fontFamilies } from '../tokens/typography'
 import { chartColors } from '../tokens/chart'
-import { palette } from '../tokens/palette'
 import { lightTokens } from '../tokens/semantic'
 
 // Colours come from the token modules (shared with achery-ui/native), so the two never drift
@@ -48,12 +47,6 @@ createGlobalTheme('[data-achery-root][data-theme="light"]', vars, {
     onPlum: t.onPlum,
     onMauve: t.onMauve,
     metal: t.metal,
-    // Deprecated material fallbacks — leather is the default signature; overridden by data-material (material.css.ts)
-    material: t.materialLeather,
-    materialFg: t.materialLeatherFg,
-    materialBtnFg: palette.ink,
-    materialMetal: t.gold,
-    materialMetalDeep: t.goldDeep,
   },
   chart: {
     series1: chart.series[0], series2: chart.series[1], series3: chart.series[2], series4: chart.series[3], series5: chart.series[4], series6: chart.series[5],

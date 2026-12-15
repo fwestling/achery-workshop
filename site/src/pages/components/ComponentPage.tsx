@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Eyebrow, Field, SegmentedControl, Select, type AccentColor, type AccentDial, type MaterialSignature } from 'achery-ui'
-import { accentColorNames } from 'achery-ui/tokens'
+import { Eyebrow, Field, SegmentedControl, Select, type AccentColor, type AccentDial, type Metal } from 'achery-ui'
+import { accentColorNames, metalNames } from 'achery-ui/tokens'
 import { SOURCE_URL } from '../../config'
 import { componentDocs, nativeComponentDocs, renderMarkdown } from '../../content'
 import { InlineMd } from '../../components/Prose'
@@ -15,11 +15,10 @@ const THEMES: { value: PreviewSettings['theme']; label: string }[] = [
 ]
 
 const DIALS: AccentDial[] = ['underline', 'chrome', 'surface']
-const MATERIALS: MaterialSignature[] = ['none', 'leather', 'wood', 'copper']
 
 const isAccent = (v: string): v is AccentColor => (accentColorNames as readonly string[]).includes(v)
 const isDial = (v: string): v is AccentDial => (DIALS as readonly string[]).includes(v)
-const isMaterial = (v: string): v is MaterialSignature => (MATERIALS as readonly string[]).includes(v)
+const isMetal = (v: string): v is Metal => (metalNames as readonly string[]).includes(v)
 
 const TOOLBAR_NOTE: Record<Platform, string> = {
   web: "Pop-ups, menus and dialogs open in the page's theme.",
@@ -82,12 +81,16 @@ const Toolbar = ({
         ))}
       </Select>
     </Field>
-    <Field label="Material">
+    <Field label="Metal">
       <Select
-        value={settings.material}
-        onChange={(e) => isMaterial(e.target.value) && onChange({ ...settings, material: e.target.value })}
+        value={settings.metal}
+        onChange={(e) => {
+          const v = e.target.value
+          onChange({ ...settings, metal: v === 'page' ? 'page' : isMetal(v) ? v : settings.metal })
+        }}
       >
-        {MATERIALS.map((m) => (
+        <option value="page">Page</option>
+        {metalNames.map((m) => (
           <option key={m} value={m}>
             {m}
           </option>
@@ -111,7 +114,7 @@ const Stories = ({ entry }: { entry: ComponentEntry }) => {
     theme: 'page',
     accent: 'page',
     dial: 'page',
-    material: 'none',
+    metal: 'page',
   })
 
   // Stories load in the browser only: they're interactive, and some open portals the prerender can't

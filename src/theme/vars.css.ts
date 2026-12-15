@@ -40,12 +40,6 @@ export const vars = createThemeContract({
     onMauve: null,
     // Decoration-only hairline colour (rules, ornament, occasion-card trim), switched by data-metal
     metal: null,
-    // Deprecated material system — only populated inside .material objects; never used on the working page
-    material: null,
-    materialFg: null,
-    materialBtnFg: null,
-    materialMetal: null,
-    materialMetalDeep: null,
   },
   // Chart marks (tokens/chart.ts): categorical series in fixed order, and the ordinal ramp
   chart: {

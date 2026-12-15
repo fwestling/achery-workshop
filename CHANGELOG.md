@@ -9,6 +9,23 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+The material system's removal (December 2026 legibility pass, part four). Every app has moved to the occasion card and `metal`: Detent's `defaultMaterial` was the last use.
+
+### Removed (breaking)
+- MaterialCard (web) and MaterialCard / MaterialEyebrow (native), with `MaterialCardProps`, `NativeMaterialCardProps`, `MaterialSignature` and `MaterialIntensity`: use `<Card variant="occasion" title={…} footer={…}>`
+- `defaultMaterial` (AcheryProvider, NativeThemeProvider) and `material` / `setMaterial` from `useTheme()`: drop them; `metal` follows the accent, or pass `metal`. The providers no longer write `data-material` or read the `achery-material` storage key
+- The material theme vars (`vars.color.material`, `materialFg`, `materialBtnFg`, `materialMetal`, `materialMetalDeep`; `--achery-color-material*`) and the `.material` CSS (`theme/material.css.ts`)
+- Native tokens `materialLeather`, `materialLeatherFg`, `materialWood`, `materialWoodFg`, `materialCopper`, `materialCopperFg` and `copperPatina`. The metal steps (`gold`, `goldDeep`, `goldLight`, `silverLight`, `silverDeep`) stay
+- TagInput (native): `onLeather`; use `tone="inverse"`
+
+### Changed
+- `palette` keeps the raw `leather*`, `wood*` and `copperPatina` swatches only while the design system's tokens.json lists them; nothing in the library uses them
+- Storybook: the Material toolbar picker is now Metal (the accent's metal, or gold, silver or copper)
+
+---
+
+## [0.33.2] - 2026-12-14
+
 ### Fixed
 - Toolbar: the breadcrumb keeps the current page. In the narrow form (under 720px) the earlier steps fold into one "…" menu button that lists them; in the wide form they truncate first. Before, every step shrank alike, and at 1100px with a panel open the current page was cut to a few letters
 - Toolbar: under 480px of toolbar width (a phone) the breadcrumb takes its own row above the controls, so no control runs off the edge (`TOOLBAR_COMPACT_WIDTH`)
@@ -887,7 +904,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.33.1...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.33.2...HEAD
+[0.33.2]: https://github.com/fwestling/achery-workshop/compare/v0.33.1...v0.33.2
 [0.33.1]: https://github.com/fwestling/achery-workshop/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/fwestling/achery-workshop/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/fwestling/achery-workshop/compare/v0.31.0...v0.32.0

@@ -15,14 +15,12 @@ import { accentColors, accentMetal, metalColors } from 'achery-ui/tokens'
 import type {
   AccentColor,
   AccentDial,
-  MaterialSignature,
   Metal,
   SurfaceOrigin,
   ThemeMode,
   ResolvedTheme,
 } from '../../types/theme'
 import { resolveFont, type FontRole, type FontStyle, type FontWeightName, type NativeFonts } from './fonts'
-import { useDeprecation, warnDeprecated } from '../../utils/deprecate'
 
 /**
  * Storage keys — deliberately identical to the web provider's `localStorage`
@@ -32,7 +30,6 @@ import { useDeprecation, warnDeprecated } from '../../utils/deprecate'
 const MODE_STORAGE_KEY = 'achery-theme-mode'
 const ACCENT_STORAGE_KEY = 'achery-accent'
 const DIAL_STORAGE_KEY = 'achery-dial'
-const MATERIAL_STORAGE_KEY = 'achery-material'
 
 /**
  * The minimal storage contract the provider needs in order to persist theme
@@ -80,10 +77,6 @@ export interface NativeThemeContextValue {
   setAccent: (accent: AccentColor) => void
   dial: AccentDial
   setDial: (dial: AccentDial) => void
-  /** @deprecated Materials are retired: use the occasion card (`Card variant="occasion"`) and {@link metal}. */
-  material: MaterialSignature
-  /** @deprecated Materials are retired: use the occasion card and {@link metal}. */
-  setMaterial: (material: MaterialSignature) => void
   /** The project's metal (decoration only): the `metal` prop, or the accent's pairing. `tokens.metal` is its colour. */
   metal: Metal
   surfaceOrigin: SurfaceOrigin
@@ -114,8 +107,6 @@ export interface NativeThemeProviderProps {
   defaultDark?: boolean
   defaultAccent?: AccentColor
   defaultDial?: AccentDial
-  /** @deprecated Materials are retired (Dec 2026): use `Card variant="occasion"` and `metal`. */
-  defaultMaterial?: MaterialSignature
   /**
    * The project's metal: a decoration-only hairline colour. Omit it to take the accent's pairing (`accentMetal`).
    */
@@ -127,8 +118,8 @@ export interface NativeThemeProviderProps {
    */
   defaultSurfaceOrigin?: SurfaceOrigin
   /**
-   * Optional persistence adapter. When supplied, the colour mode, accent, dial
-   * and material are written on change and restored on next launch.
+   * Optional persistence adapter. When supplied, the colour mode, accent and dial
+   * are written on change and restored on next launch.
    * See {@link ThemeStorage}.
    */
   storage?: ThemeStorage
@@ -150,8 +141,6 @@ const ThemeContext = createContext<NativeThemeContextValue>({
   setAccent: () => {},
   dial: 'chrome',
   setDial: () => {},
-  material: 'none',
-  setMaterial: () => {},
   metal: 'silver',
   surfaceOrigin: 'native-only',
   hydrated: true,
@@ -173,15 +162,12 @@ const isAccentColor = (v: unknown): v is AccentColor =>
 const isAccentDial = (v: unknown): v is AccentDial =>
   v === 'underline' || v === 'chrome' || v === 'surface'
 
-const isMaterial = (v: unknown): v is MaterialSignature =>
-  v === 'none' || v === 'leather' || v === 'wood' || v === 'copper'
-
 /**
  * Theme provider for native apps.
  *
  * Mirrors the web `AcheryProvider` contract: a three-way colour-mode preference
- * (`light` / `dark` / `system`), an accent colour, and the dial/material
- * signatures. `'system'` follows the OS appearance live via `useColorScheme()`.
+ * (`light` / `dark` / `system`), an accent colour, the dial
+ * and the metal. `'system'` follows the OS appearance live via `useColorScheme()`.
  *
  * Persistence is opt-in through the `storage` prop — see {@link ThemeStorage}.
  * Because native storage is asynchronous, stored values are read *after* first
@@ -195,7 +181,6 @@ export function NativeThemeProvider({
   defaultDark = false,
   defaultAccent = 'terracotta',
   defaultDial = 'chrome',
-  defaultMaterial = 'none',
   metal: metalProp,
   defaultSurfaceOrigin = 'native-only',
   storage,
@@ -206,8 +191,6 @@ export function NativeThemeProvider({
   const [mode, setModeState] = useState<ThemeMode>(initialMode)
   const [accent, setAccentState] = useState<AccentColor>(defaultAccent)
   const [dial, setDialState] = useState<AccentDial>(defaultDial)
-  const [material, setMaterialState] = useState<MaterialSignature>(defaultMaterial)
-  useDeprecation(defaultMaterial !== 'none', '`defaultMaterial` is deprecated (materials retired Dec 2026): drop it; `metal` follows the accent, or pass `metal`.')
   const [surfaceOrigin] = useState<SurfaceOrigin>(defaultSurfaceOrigin)
   const [hydrated, setHydrated] = useState(!storage)
 
@@ -220,7 +203,7 @@ export function NativeThemeProvider({
 
   // Tracks which preferences the user has explicitly set. The async hydration
   // pass skips these, so a tap made before storage resolves is never undone.
-  const userSet = useRef({ mode: false, accent: false, dial: false, material: false })
+  const userSet = useRef({ mode: false, accent: false, dial: false })
 
   // `storage` is captured once: swapping adapters mid-session is not a
   // supported use, and re-running hydration would fight the user's edits.
@@ -233,18 +216,15 @@ export function NativeThemeProvider({
 
     void (async () => {
       try {
-        const [storedMode, storedAccent, storedDial, storedMaterial] = await Promise.all([
+        const [storedMode, storedAccent, storedDial] = await Promise.all([
           store.getItem(MODE_STORAGE_KEY),
           store.getItem(ACCENT_STORAGE_KEY),
           store.getItem(DIAL_STORAGE_KEY),
-          store.getItem(MATERIAL_STORAGE_KEY),
         ])
         if (cancelled) return
         if (isThemeMode(storedMode) && !userSet.current.mode) setModeState(storedMode)
         if (isAccentColor(storedAccent) && !userSet.current.accent) setAccentState(storedAccent)
         if (isAccentDial(storedDial) && !userSet.current.dial) setDialState(storedDial)
-        if (isMaterial(storedMaterial) && !userSet.current.material)
-          setMaterialState(storedMaterial)
       } catch {
         // A failed read is not fatal — fall back to the defaults already in state.
       } finally {
@@ -303,16 +283,6 @@ export function NativeThemeProvider({
     [persist],
   )
 
-  const setMaterial = useCallback(
-    (m: MaterialSignature) => {
-      warnDeprecated('`setMaterial` is deprecated (materials retired Dec 2026): use `metal` and the occasion card.')
-      userSet.current.material = true
-      setMaterialState(m)
-      persist(MATERIAL_STORAGE_KEY, m)
-    },
-    [persist],
-  )
-
   const metal: Metal = metalProp ?? accentMetal[accent] ?? 'silver'
 
   const tokens = useMemo(() => {
@@ -346,8 +316,6 @@ export function NativeThemeProvider({
       setAccent,
       dial,
       setDial,
-      material,
-      setMaterial,
       metal,
       surfaceOrigin,
       hydrated,
@@ -364,8 +332,6 @@ export function NativeThemeProvider({
       setAccent,
       dial,
       setDial,
-      material,
-      setMaterial,
       metal,
       surfaceOrigin,
       hydrated,

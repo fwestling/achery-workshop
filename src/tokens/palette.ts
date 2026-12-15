@@ -70,8 +70,8 @@ export const palette = {
   blushDeep: '#713f45', // oklch(43% 0.07 12)
   blushLight: '#bc848a', // oklch(67% 0.07 12)
 
-  // Deprecated (materials retired, Dec 2026): leather, wood and copperPatina stay so MaterialCard still
-  // renders until every app moves to the occasion card and data-metal. Don't use them in new work.
+  // Retired with the material system (Dec 2026): leather, wood and copperPatina stay only while the design
+  // system's tokens.json still lists them (designSystem.test checks every swatch). No token or component uses them.
   leather: '#6b3a26',
   leatherDeep: '#4a2418',
   leatherMid: '#8a4e34',
@@ -91,7 +91,7 @@ export const palette = {
   woodLight: '#a88660',
   woodDeep: '#4a3422',
 
-  // Gilt — the leather signature's metal. Brighter and yellower than ochre, kept well clear of it.
+  // Gold — a metal. Brighter and yellower than ochre, kept well clear of it.
   gold: '#dbb73f',
   goldDeep: '#9c7b22',
   goldLight: '#f1d680',

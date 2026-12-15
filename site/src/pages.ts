@@ -10,7 +10,7 @@ export type PageId =
   | 'typography'
   | 'space'
   | 'motion'
-  | 'materials'
+  | 'metals'
   | 'charts'
   | 'glyphs'
   | 'components'
@@ -99,10 +99,10 @@ export const PAGES: PageDef[] = [
     glyph: 'timer',
   }),
   page({
-    id: 'materials',
-    path: '/materials',
-    description: 'Leather, wood and copper signatures for contained, occasional objects.',
-    label: 'Materials',
+    id: 'metals',
+    path: '/metals',
+    description: 'Gold, silver and copper: the decoration-only hairline each accent pairs with.',
+    label: 'Metals',
     group: 'Foundations',
     glyph: 'layers',
   }),

@@ -10,7 +10,7 @@ export const ComponentIndex = () => (
     <PageIntro title="Components">
       <p>
         Every web component in <code>achery-ui</code>, with its Storybook examples rendered live: switch
-        the theme, accent, dial and material on each page. The API under each comes from{' '}
+        the theme, accent, dial and metal on each page. The API under each comes from{' '}
         <code>COMPONENTS.md</code>.
       </p>
     </PageIntro>

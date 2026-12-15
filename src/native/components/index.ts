@@ -13,8 +13,6 @@ export type { BadgeProps, BadgeTone, BadgeVariant } from './Badge'
 export { Field, Input, Textarea, useFieldControl } from './Input'
 export type { FieldControl, FieldProps, InputProps, TextareaProps } from './Input'
 
-export { MaterialCard, MaterialEyebrow } from './MaterialCard'
-export type { NativeMaterialCardProps, MaterialIntensity } from './MaterialCard'
 
 export { Glyph } from './Glyph'
 export type { NativeGlyphProps } from './Glyph'

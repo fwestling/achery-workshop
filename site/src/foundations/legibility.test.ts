@@ -94,15 +94,3 @@ describe('Type rules', () => {
     },
   )
 })
-
-// --- Materials are retired: only the deprecated MaterialCard still reads them ---
-
-describe('Materials', () => {
-  const componentFiles = walk(`${srcDir}/components`)
-    .concat(walk(`${srcDir}/native/components`))
-    .filter((f) => /\.tsx?$/.test(f) && !/\.stories\.tsx$/.test(f) && !/MaterialCard/.test(f))
-
-  it.each(componentFiles.map((f) => [f.slice(srcDir.length + 1), f]))('%s reads no material token', (_, file) => {
-    expect(readFileSync(file, 'utf8')).not.toMatch(/\b(?:tokens|vars\.color)\.material\w*|materialMetal|className="material/)
-  })
-})

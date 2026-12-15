@@ -10,6 +10,18 @@ is the library's tag and triggers the npm release.
 ## [Unreleased]
 
 ### Added
+- Metals page (`/metals`): gold, silver and copper, which accents pair with each, their light and dark values, and the occasion card in each. It replaces the Materials page
+- Component pages: a Metal picker (the page's, or gold, silver or copper) in place of Material
+
+### Removed
+- Materials page (`/materials`) and the material plumbing in previews (`ThemeScope`, `NativeFrame`, story `globals.material`), with achery-ui's material system
+- Tests: the "no component reads a material token" guard; the tokens no longer exist, so the type check covers it
+
+---
+
+## [0.9.1] - 2026-12-14
+
+### Added
 - Tests: the Toolbar's narrow form keeps the current page and the open panel, folding the rest into "…" and "More"
 
 ---

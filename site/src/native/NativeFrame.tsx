@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import type { AccentColor, AccentDial, MaterialSignature } from 'achery-ui'
+import type { AccentColor, AccentDial, Metal } from 'achery-ui'
 import { NativeThemeProvider } from 'achery-ui/native'
 
 export interface NativeFrameProps {
   theme: 'light' | 'dark'
   accent: AccentColor
   dial: AccentDial
-  material: MaterialSignature
+  metal: Metal
   children: ReactNode
 }
 
@@ -16,14 +16,14 @@ export interface NativeFrameProps {
 // with zero insets, as a browser has no notch.
 const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }
 
-export const NativeFrame = ({ theme, accent, dial, material, children }: NativeFrameProps) => (
+export const NativeFrame = ({ theme, accent, dial, metal, children }: NativeFrameProps) => (
   <SafeAreaProvider initialMetrics={METRICS}>
     <NativeThemeProvider
-      key={`${theme}-${accent}-${dial}-${material}`}
+      key={`${theme}-${accent}-${dial}-${metal}`}
       defaultMode={theme}
       defaultAccent={accent}
       defaultDial={dial}
-      defaultMaterial={material}
+      metal={metal}
     >
       {children}
     </NativeThemeProvider>

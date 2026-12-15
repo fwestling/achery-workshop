@@ -8,7 +8,7 @@ export type {
 } from './theme/ThemeContext'
 
 export {
-  Text, Button, Card, Badge, Field, Input, Textarea, useFieldControl, MaterialCard, MaterialEyebrow,
+  Text, Button, Card, Badge, Field, Input, Textarea, useFieldControl,
   Glyph, GlyphPicker,
   Skeleton, ProgressBar, Checkbox, Toggle, Tabs,
   ToastProvider, useToast,
@@ -27,7 +27,6 @@ export type {
   CardProps, CardVariant, CardPadding,
   BadgeProps, BadgeTone, BadgeVariant,
   FieldControl, FieldProps, InputProps, TextareaProps,
-  NativeMaterialCardProps, MaterialIntensity,
   NativeGlyphProps,
   GlyphPickerProps,
   SkeletonProps,

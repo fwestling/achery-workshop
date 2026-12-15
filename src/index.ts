@@ -137,9 +137,6 @@ export type { TypeTagProps, TransactionType } from './components/TypeTag/TypeTag
 export { Avatar } from './components/Avatar/Avatar'
 export type { AvatarProps, AvatarTone, AvatarSize } from './components/Avatar/Avatar'
 
-// MaterialCard
-export { MaterialCard } from './components/MaterialCard/MaterialCard'
-export type { MaterialCardProps } from './components/MaterialCard/MaterialCard'
 
 // DetailRail
 export { DetailRail } from './components/DetailRail/DetailRail'
@@ -166,7 +163,7 @@ export { SegmentedControl } from './components/SegmentedControl/SegmentedControl
 export type { SegmentedControlProps, SegmentOption } from './components/SegmentedControl/SegmentedControl'
 
 // Types
-export type { ThemeMode, AccentColor, AccentDial, Metal, MaterialSignature, MaterialIntensity, SurfaceOrigin, ComponentSize, ButtonVariant, BadgeTone, SortDirection } from './types/index'
+export type { ThemeMode, AccentColor, AccentDial, Metal, SurfaceOrigin, ComponentSize, ButtonVariant, BadgeTone, SortDirection } from './types/index'
 
 // Hooks
 export { useMediaQuery, useIsDesktop } from './hooks/useMediaQuery'

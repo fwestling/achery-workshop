@@ -1,7 +1,7 @@
 import type { Preview, Decorator } from '@storybook/react'
 import React from 'react'
 import { AcheryProvider } from '../src/theme/ThemeProvider'
-import type { AccentColor, ThemeMode, MaterialSignature } from '../src/types/theme'
+import type { AccentColor, ThemeMode, Metal } from '../src/types/theme'
 import { accentColorNames } from '../src/tokens/accents'
 
 const preview: Preview = {
@@ -29,15 +29,15 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    material: {
-      name: 'Material',
-      defaultValue: 'none',
+    metal: {
+      name: 'Metal',
+      defaultValue: 'auto',
       toolbar: {
         icon: 'category',
         items: [
-          { value: 'none', title: 'No material' },
-          { value: 'leather', title: 'Leather' },
-          { value: 'wood', title: 'Wood' },
+          { value: 'auto', title: "The accent's metal" },
+          { value: 'gold', title: 'Gold' },
+          { value: 'silver', title: 'Silver' },
           { value: 'copper', title: 'Copper' },
         ],
         dynamicTitle: true,
@@ -48,12 +48,13 @@ const preview: Preview = {
     ((Story, ctx) => {
       const theme = (ctx.globals['theme'] as ThemeMode | undefined) ?? 'light'
       const accent = (ctx.globals['accent'] as AccentColor) ?? 'terracotta'
-      const material = (ctx.globals['material'] as MaterialSignature | undefined) ?? 'none'
+      const metalGlobal = ctx.globals['metal'] as Metal | 'auto' | undefined
+      const metal = metalGlobal && metalGlobal !== 'auto' ? metalGlobal : undefined
       return (
         <AcheryProvider
           defaultTheme={theme}
           defaultAccent={accent}
-          defaultMaterial={material}
+          metal={metal}
           style={{ minHeight: '100%', padding: '24px' }}
         >
           <Story />

@@ -25,14 +25,14 @@ All CSS custom properties are scoped to that element. Changing `data-theme` swap
   defaultTheme="system"       // 'light' | 'dark' | 'system'
   defaultAccent="terracotta"  // one of 14 accents (accentColorNames)
   defaultDial="chrome"        // 'underline' | 'chrome' | 'surface'
-  defaultMaterial="none"      // 'none' | 'leather' | 'wood' | 'copper'
+  metal="gold"                // optional: 'gold' | 'silver' | 'copper'; omit to follow the accent
 >
 ```
 
 - **Theme:** light, dark, or following the system. The visitor's choice is stored.
 - **Accent:** each project flies one of thirteen hues (`olive` is a legacy alias of `moss`). The visitor's choice is stored.
 - **Dial:** how loudly the accent runs. `underline` puts it on links, focus rings and the active-tab underline only; `chrome` (the default) adds ticks, a rule before each eyebrow and outline-button borders; `surface` also floods the one `.signature-surface` panel per view. The accent goes on marks, never text, so text contrast never depends on the accent.
-- **Material:** a signature for contained, occasional objects such as `MaterialCard` and dialogs. The working page never wears it.
+- **Metal:** a decoration-only hairline colour for rules, ornament and the occasion card's trim (`<Card variant="occasion">`). Each accent pairs with one (`accentMetal`); `metal` overrides it. Never text, fills, control borders or focus rings.
 
 See them all, live, at [workshop.achery.dev](https://workshop.achery.dev/accents).
 
@@ -55,7 +55,7 @@ const Controls = () => {
 }
 ```
 
-`useTheme()` returns `mode` (the preference, possibly `'system'`) and `theme` (what's applied: `'light'` or `'dark'`), with `setTheme` and `toggleTheme`; `accent` and `setAccent`; `dial` and `setDial`; `material` and `setMaterial`; and `surfaceOrigin`.
+`useTheme()` returns `mode` (the preference, possibly `'system'`) and `theme` (what's applied: `'light'` or `'dark'`), with `setTheme` and `toggleTheme`; `accent` and `setAccent`; `dial` and `setDial`; `metal`; and `surfaceOrigin`.
 
 ## Type-safe token access in custom styles
 

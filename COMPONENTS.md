@@ -22,7 +22,6 @@ const { theme, toggleTheme, accent, setAccent, metal } = useTheme()
 `defaultAccent`: `'terracotta' | 'moss' | 'plum' | 'ochre' | 'rust' | 'copper' | 'slate' | 'woad' | 'verdigris' | 'mauve' | 'amber' | 'fern' | 'blush' | 'olive'` (`olive` is a legacy alias of `moss`; `copper` is deprecated as an accent, since copper is now a metal). Each accent sets `accentFg` to its `on<Accent>` token, 4.5:1 or more in both themes  
 `defaultDial`: `'underline' | 'chrome' | 'surface'` — how loudly the accent runs (default `'chrome'`)  
 `metal`: `'gold' | 'silver' | 'copper'` — the project's decoration-only hairline colour (`vars.color.metal`, `--achery-color-metal`), written to `data-metal`. Omit it to take the accent's pairing (`accentMetal`: terracotta, ochre, amber, blush, copper → silver; slate, woad, plum, mauve, moss, rust → gold; verdigris, fern → copper). Rules, ornament and the occasion card's trim only: never text, fills, control borders or focus rings  
-`defaultMaterial`: **deprecated** — `'none' | 'leather' | 'wood' | 'copper'`. Use `<Card variant="occasion">` and `metal`  
 `defaultSurfaceOrigin`: `'web-first' | 'native-first' | 'parity' | 'native-only'` — adaptation ladder direction (default `'web-first'`)
 
 ---
@@ -119,7 +118,6 @@ Container surface for grouping content.
 
 // The occasion card: for a bounded, infrequent moment (a confirmation, a receipt, one featured card).
 // An accent band with accentFg text over a metal hairline, a surface body, an optional footer over a metal rule.
-// It replaces MaterialCard.
 <Card variant="occasion" title="Batch sealed" footer={<Button variant="accent">Print labels</Button>}>
   <Body>Twelve jars sealed.</Body>
 </Card>
@@ -1096,36 +1094,6 @@ import { GlyphPicker } from 'achery-ui'
 
 ---
 
-## MaterialCard
-
-> **Deprecated** (December 2026): use `<Card variant="occasion">` and the provider's `metal`.
->
-> Migrating:
-> - `<MaterialCard header={h} footer={f}>…</MaterialCard>` → `<Card variant="occasion" title={h} footer={f}>…</Card>`. Keep the content; drop `intensity`.
-> - `defaultMaterial` → remove it. `metal` follows the accent (terracotta, ochre, amber, blush → silver; slate, woad, plum, mauve, moss, rust → gold; verdigris, fern → copper); pass `metal` only to override.
-> - `tokens.materialLeather*` and friends → an ink ground (`inkDeep`) with `paper` text; a metal hairline (`metal`) for ornament only. TagInput's `onLeather` → `tone="inverse"`. MaterialCard, `defaultMaterial`, `setMaterial` and the leather, wood and copper-patina tokens warn once in development builds, and are deleted once no app imports them (Detent's `defaultMaterial` and Aperture's leather HUD are the last).
-
-A contained surface wearing the project's material signature, for objects that *arrive*: dialogs, a featured card, a receipt. The working page stays paper and ink. The signature comes from `<AcheryProvider defaultMaterial="leather | wood | copper">`; `intensity` sets how loudly this object wears it.
-
-```tsx
-import { MaterialCard } from 'achery-ui'
-
-<MaterialCard intensity="surface" header="Close the month" footer={<Button>Bind & archive</Button>}>
-  <Body>Seal the ledger and file it to the archive.</Body>
-</MaterialCard>
-```
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `intensity` | `'chrome' \| 'surface' \| 'full'` | `'chrome'` | Spine and trim on paper · a material header band · the whole object (rare moments) |
-| `header` | `ReactNode` | — | The bar at the top; a string becomes its title |
-| `footer` | `ReactNode` | — | Below a rule; usually actions |
-| `children` | `ReactNode` | — | |
-
-Also accepts `div` attributes. Signatures and intensities side by side: [workshop.achery.dev/materials](https://workshop.achery.dev/materials).
-
----
-
 ## ProgressBar
 
 A determinate bar from 0 to 100, with `role="progressbar"` and its value exposed.
@@ -1263,13 +1231,12 @@ These also make components findable in tests by role and name (`getByRole('butto
 
 | Component | Notes |
 |---|---|
-| `NativeThemeProvider` / `useTheme` | Theme + accent + dial + material context. Three-way colour mode (`light`/`dark`/`system`) + opt-in persistence — see below. |
+| `NativeThemeProvider` / `useTheme` | Theme + accent + dial + metal context. Three-way colour mode (`light`/`dark`/`system`) + opt-in persistence — see below. |
 | `Text` | Display/heading/body/mono/eyebrow/caption variants |
 | `Button` | primary/secondary/outline/accent/ghost/danger variants; 14px sentence-case labels, 44px tall. Announced as a button (with disabled state); `accessibilityLabel` is required when the content is only a glyph — see below. |
 | `Card` | flat/stamp/occasion variants, optional header; occasion takes `title` and `footer` |
 | `Badge` | tone-based (neutral/saved/drafting/stopped/archived), solid/outline. Same colours as the web Badge (`badgeTones`): the label is `fg2`, the tone on the border and dot |
 | `Field` / `Input` | Label + hint + error wrapper + text input. The control inside a `Field` (`Input`, `Textarea`, `TagInput`) is named after its label for VoiceOver, with the error or hint as its hint; an explicit `accessibilityLabel` wins. Custom controls read the same with `useFieldControl(ownProps)`. |
-| `MaterialCard` / `MaterialEyebrow` | **Deprecated**: use `Card variant="occasion"`. Leather/wood/copper material cards |
 | `Glyph` | All 397 glyphs via react-native-svg-transformer. Requires setup above. |
 | `GlyphPicker` | Modal sheet with search + 8-column grid |
 | `Skeleton` | Animated opacity-pulse placeholder (lines or block) |
@@ -1296,8 +1263,8 @@ These also make components findable in tests by role and name (`getByRole('butto
 ### `NativeThemeProvider` / `useTheme` (native)
 
 Mirrors the web `AcheryProvider` contract: a three-way colour-mode *preference*
-(`light` / `dark` / `system`), an accent colour, and the dial/material
-signatures. `'system'` follows the OS appearance live.
+(`light` / `dark` / `system`), an accent colour, the dial and the
+metal. `'system'` follows the OS appearance live.
 
 ```tsx
 import { NativeThemeProvider, useTheme } from 'achery-ui/native'
@@ -1317,7 +1284,7 @@ theme                     // resolved — always 'light' | 'dark'
 store and achery-ui will not depend on one — pass any adapter with
 `getItem`/`setItem` (`expo-secure-store`, AsyncStorage, MMKV…). Omit `storage`
 and the provider is in-memory only, as before. Keys match the web provider's
-(`achery-theme-mode`, `achery-accent`, `achery-dial`, `achery-material`).
+(`achery-theme-mode`, `achery-accent`, `achery-dial`).
 
 Because native storage is async, stored values load *after* first paint: the
 provider renders with the `default*` props, then swaps once loaded. A preference
@@ -1331,7 +1298,6 @@ to hold a splash screen and avoid a light→dark flash.
 | `defaultAccent` | `AccentColor` | `'terracotta'` |
 | `defaultDial` | `AccentDial` | `'chrome'` |
 | `metal` | `'gold' \| 'silver' \| 'copper'` | the accent's pairing (`accentMetal`); `tokens.metal` is its colour |
-| `defaultMaterial` | `MaterialSignature` | `'none'` — **deprecated**, use `Card variant="occasion"` and `metal` |
 | `defaultSurfaceOrigin` | `SurfaceOrigin` | `'native-only'` |
 | `storage` | `ThemeStorage` | — (no persistence) |
 | `fonts` | `NativeFonts` | — (platform font) |
@@ -1366,7 +1332,7 @@ A role and weight left out falls back to the platform font at that weight. Every
 | `toggle` | `() => void` | Flips to explicit light/dark (resolves `'system'` first) |
 | `accent` / `setAccent` | `AccentColor` | Persisted |
 | `dial` / `setDial` | `AccentDial` | Persisted |
-| `material` / `setMaterial` | `MaterialSignature` | Persisted |
+| `metal` | `Metal` | The `metal` prop, or the accent's pairing |
 | `surfaceOrigin` | `SurfaceOrigin` | Set once on the provider |
 | `hydrated` | `boolean` | False until storage has been read; always true without `storage` |
 | `font` | `(role, weight?) => FontStyle` | `{ fontFamily }` from `fonts`, or `{ fontWeight }` for the platform font |
@@ -1653,7 +1619,6 @@ import { TagInput, Field } from 'achery-ui/native'
 | `suggestions` | `string[]` | `[]` |
 | `placeholder` | `string` | — |
 | `tone` | `'default' \| 'inverse'` | `'default'`; `inverse` is paper text, 70% paper placeholder and 60% paper edges, for an ink ground |
-| `onLeather` | `boolean` | **Deprecated**: use `tone="inverse"` |
 | `normalize` | `(raw: string) => string` | lowercase + trim + collapse whitespace |
 | `separators` | `string[]` | `[',', ' ']` (characters that confirm a chip; return always does) |
 | `autoCapitalize` | `'none' \| 'sentences' \| 'words' \| 'characters'` | `'none'` (passed to the keyboard; pair with a case-keeping `normalize`) |
