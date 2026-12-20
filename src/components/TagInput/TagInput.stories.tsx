@@ -48,6 +48,17 @@ export const WithSuggestions: Story = {
   ),
 }
 
+/** A short list offered on focus, before anything is typed; typing narrows it. */
+export const SuggestionsWhenEmpty: Story = {
+  render: () => (
+    <Controlled
+      placeholder="Focus to see tags…"
+      showSuggestionsWhenEmpty
+      suggestions={['brick', 'lintel', 'pointing', 'render', 'sill']}
+    />
+  ),
+}
+
 export const Disabled: Story = {
   render: () => <Controlled initial={['locked', 'read-only']} disabled />,
 }

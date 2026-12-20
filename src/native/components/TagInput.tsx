@@ -11,8 +11,14 @@ export interface TagInputProps {
   /** Selected tags (controlled). */
   value: string[]
   onChange: (tags: string[]) => void
-  /** Autocomplete suggestions shown as the user types. */
+  /** Autocomplete suggestions shown as the user types, in the order given. */
   suggestions?: string[]
+  /**
+   * With nothing typed, offer the first suggestions (up to six, skipping tags already added), so
+   * a tag from a short list is one tap. Typing still narrows them. Order `suggestions` by
+   * relevance: both lists keep it. @default false (suggestions appear once you type)
+   */
+  showSuggestionsWhenEmpty?: boolean
   placeholder?: string
   /**
    * `inverse` is for a dark ground such as a camera HUD or an ink band: paper text, a 70% paper
@@ -46,7 +52,7 @@ const DEFAULT_SEPARATORS = [',', ' ']
 /**
  * Chips-in-input tag field. Type to add; a separator (comma or space by default,
  * see `separators`) confirms a chip, and pasted text splits at each one; return also confirms; Backspace on an empty input removes the last chip.
- * Autocompletes from `suggestions`.
+ * Autocompletes from `suggestions`; with `showSuggestionsWhenEmpty`, offers them before anything is typed.
  *
  * @example
  * ```tsx
@@ -59,6 +65,7 @@ export const TagInput = ({
   value,
   onChange,
   suggestions = [],
+  showSuggestionsWhenEmpty = false,
   placeholder,
   tone = 'default',
   normalize = defaultNormalize,
@@ -95,9 +102,11 @@ export const TagInput = ({
     setText(rest)
   }
 
-  const matches = text.trim()
-    ? suggestions.filter((s) => s.includes(normalize(text)) && !value.includes(s)).slice(0, 6)
-    : []
+  const query = text.trim() ? normalize(text) : null
+  const matches =
+    query !== null || showSuggestionsWhenEmpty
+      ? suggestions.filter((s) => (query === null || s.includes(query)) && !value.includes(s)).slice(0, 6)
+      : []
 
   return (
     <View style={style}>

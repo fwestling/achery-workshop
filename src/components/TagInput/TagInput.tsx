@@ -13,8 +13,14 @@ export interface TagInputProps {
   /** Selected tags (controlled). */
   value: string[]
   onChange: (tags: string[]) => void
-  /** Autocomplete suggestions shown as the user types. */
+  /** Autocomplete suggestions shown as the user types, in the order given. */
   suggestions?: string[]
+  /**
+   * With nothing typed and the field focused, offer the first suggestions (up to six, skipping tags already added), so
+   * a tag from a short list is one tap. Typing still narrows them. Order `suggestions` by
+   * relevance: both lists keep it. @default false (suggestions appear once you type)
+   */
+  showSuggestionsWhenEmpty?: boolean
   placeholder?: string
   /** Disable adding/removing. */
   disabled?: boolean
@@ -38,7 +44,8 @@ const NO_SEPARATORS: string[] = []
 /**
  * Chips-in-input for editing a list of short string tags: type a value and press
  * Enter (or one of `separators`) to add it as a chip, click × (or Backspace on an empty input) to remove.
- * Autocompletes from `suggestions`. The web counterpart of the native `TagInput`;
+ * Autocompletes from `suggestions`; with `showSuggestionsWhenEmpty`, offers them on focus before
+ * anything is typed. The web counterpart of the native `TagInput`;
  * hard-edged to match the workshop aesthetic, chips use the active accent.
  *
  * @example
@@ -51,6 +58,7 @@ export function TagInput({
   value,
   onChange,
   suggestions = [],
+  showSuggestionsWhenEmpty = false,
   placeholder,
   disabled = false,
   normalize = defaultNormalize,
@@ -61,6 +69,7 @@ export function TagInput({
   // Named by a surrounding Field's label (unless given an aria-label)
   const field = useFieldControl()
   const [draft, setDraft] = useState('')
+  const [focused, setFocused] = useState(false)
 
   const addAll = (raws: string[]) => {
     const next = addTags(value, raws, normalize)
@@ -80,10 +89,12 @@ export function TagInput({
 
   const removeAt = (index: number) => onChange(value.filter((_, i) => i !== index))
 
+  // The list is a dropdown, so before typing it shows only while the field is focused
+  const query = draft.trim() ? normalize(draft) : null
   const matches =
-    draft.trim().length > 0
+    query !== null || (showSuggestionsWhenEmpty && focused && !disabled)
       ? suggestions
-          .filter((s) => s.includes(normalize(draft)) && !value.includes(s))
+          .filter((s) => (query === null || s.includes(query)) && !value.includes(s))
           .slice(0, MAX_SUGGESTIONS)
       : []
 
@@ -120,7 +131,11 @@ export function TagInput({
           disabled={disabled}
           onChange={(e) => onDraftChange(e.target.value)}
           onKeyDown={onKeyDown}
-          onBlur={() => add(draft)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => {
+            setFocused(false)
+            add(draft)
+          }}
           placeholder={value.length ? '' : placeholder}
           aria-label={ariaLabel}
           {...field}

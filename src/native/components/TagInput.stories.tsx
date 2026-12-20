@@ -20,7 +20,7 @@ export default meta
 // Render-only stories: the component has required props the args would otherwise have to supply
 type Story = StoryObj
 
-const Demo = ({ initial, disabled }: { initial: string[]; disabled?: boolean }) => {
+const Demo = ({ initial, disabled, showSuggestionsWhenEmpty }: { initial: string[]; disabled?: boolean; showSuggestionsWhenEmpty?: boolean }) => {
   const [tags, setTags] = useState(initial)
   return (
     <View style={{ maxWidth: 360 }}>
@@ -29,6 +29,7 @@ const Demo = ({ initial, disabled }: { initial: string[]; disabled?: boolean }) 
         onChange={setTags}
         suggestions={['ink', 'pigment', 'binding', 'paper', 'gilding']}
         placeholder="Add a tag"
+        showSuggestionsWhenEmpty={!!showSuggestionsWhenEmpty}
         {...(disabled ? { disabled } : {})}
       />
     </View>
@@ -40,6 +41,9 @@ export const Default: Story = { render: () => <Demo initial={['ink', 'pigment']}
 export const Empty: Story = { render: () => <Demo initial={[]} /> }
 
 export const Disabled: Story = { render: () => <Demo initial={['ink']} disabled /> }
+
+/** A short list offered before anything is typed, so a tag is one tap; typing narrows it. */
+export const SuggestionsWhenEmpty: Story = { render: () => <Demo initial={['ink']} showSuggestionsWhenEmpty /> }
 
 const PhrasesDemo = () => {
   const [tags, setTags] = useState(['the Captain'])

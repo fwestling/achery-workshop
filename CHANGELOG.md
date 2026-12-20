@@ -9,6 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- TagInput (native and web): `showSuggestionsWhenEmpty` offers the first suggestions (up to six, skipping tags already added) before anything is typed, so a tag from a short list is one tap; typing still narrows them. Native shows them under the field; web, as its dropdown while the field is focused. Both keep the order of `suggestions`, so callers rank them
+
 The material system's removal (December 2026 legibility pass, part four). Every app has moved to the occasion card and `metal`: Detent's `defaultMaterial` was the last use.
 
 ### Removed (breaking)
