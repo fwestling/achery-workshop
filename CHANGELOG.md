@@ -9,6 +9,15 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [0.35.1] - 2026-12-21
+
+Republishes 0.35.0 with everything it was meant to hold. The 0.35.0 tag was first pushed on the feature commit, before `main` was merged in, so the npm 0.35.0 has `showSuggestionsWhenEmpty` but not 0.34.1's legibility fixes. No code changes beyond that.
+
+### Fixed
+- Release: 0.35.1 carries both 0.34.1's legibility fixes and 0.35.0's TagInput `showSuggestionsWhenEmpty`
+- Changelog: the 0.34.1 entry had a stray 0.35.0 heading spliced into it
 
 ---
 
@@ -21,8 +30,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.34.1] - 2026-12-18
 
 ### Fixed
-- Text (native): `mut## [0.35.0] - 2026-12-21
-ed` is `fg3` (was `fgMute`, which is for decoration only and doesn't reach 4.5:1). Every app's muted captions get legible
+- Text (native): `muted` is `fg3` (was `fgMute`, which is for decoration only and doesn't reach 4.5:1). Every app's muted captions get legible
 - Tabs (native): inactive labels are `fg3` (were `fgMute`)
 - ScreenNav (native): the action is ink (was 12px accent text, which doesn't hold 4.5:1 in every accent); disabled stays `fgMute`
 - TagInput (web): chip text is ink over the accent tint, with an accent border (it was 13px accent text)
@@ -929,8 +937,9 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.35.0...HEAD
-[0.35.0]: https://github.com/fwestling/achery-workshop/compare/v0.35.0...v0.34.1
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.35.1...HEAD
+[0.35.1]: https://github.com/fwestling/achery-workshop/compare/v0.35.0...v0.35.1
+[0.35.0]: https://github.com/fwestling/achery-workshop/compare/v0.34.1...v0.35.0
 [0.34.1]: https://github.com/fwestling/achery-workshop/compare/v0.34.0...v0.34.1
 [0.34.0]: https://github.com/fwestling/achery-workshop/compare/v0.33.2...v0.34.0
 [0.33.2]: https://github.com/fwestling/achery-workshop/compare/v0.33.1...v0.33.2
