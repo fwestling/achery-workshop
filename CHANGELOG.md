@@ -9,6 +9,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- Text (native): `muted` is `fg3` (was `fgMute`, which is for decoration only and doesn't reach 4.5:1). Every app's muted captions get legible
+- Tabs (native): inactive labels are `fg3` (were `fgMute`)
+- ScreenNav (native): the action is ink (was 12px accent text, which doesn't hold 4.5:1 in every accent); disabled stays `fgMute`
+- TagInput (web): chip text is ink over the accent tint, with an accent border (it was 13px accent text)
+- Table (web): the current page number is ink at weight 600 on surface2 over a 3px accent bar (it was accent text)
+- Combobox (web): a selected option is ink at weight 600 beside its accent tick (its text was accent)
+- Input, AppBar search, Sidebar search, ColourInput, Combobox, GlyphPicker (web): placeholders, empty states, GlyphPicker's category headings and its clear button are `fg3` (were `fgMute`); native inputs already were
+
+---
+
+## [0.34.0] - 2026-12-15
+
 The material system's removal (December 2026 legibility pass, part four). Every app has moved to the occasion card and `metal`: Detent's `defaultMaterial` was the last use.
 
 ### Removed (breaking)
@@ -904,7 +917,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.33.2...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/fwestling/achery-workshop/compare/v0.33.2...v0.34.0
 [0.33.2]: https://github.com/fwestling/achery-workshop/compare/v0.33.1...v0.33.2
 [0.33.1]: https://github.com/fwestling/achery-workshop/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/fwestling/achery-workshop/compare/v0.32.0...v0.33.0

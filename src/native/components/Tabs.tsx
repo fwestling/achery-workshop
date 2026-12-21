@@ -61,7 +61,7 @@ export const Tabs = ({ items, value, defaultValue, onValueChange, style }: TabsP
               <Text
                 style={{
                   fontSize: 13,
-                  color: isActive ? tokens.fg : tokens.fgMute,
+                  color: isActive ? tokens.fg : tokens.fg3,
                   ...font('body', isActive ? 'semibold' : 'regular'),
                 }}
               >

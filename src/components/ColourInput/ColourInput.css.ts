@@ -66,7 +66,7 @@ export const textInput = style({
   outline: 'none',
   selectors: {
     '&::placeholder': {
-      color: vars.color.fgMute,
+      color: vars.color.fg3,
     },
     '&:disabled': {
       opacity: 0.5,

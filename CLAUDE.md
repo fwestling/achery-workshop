@@ -11,6 +11,9 @@
 - `src/tokens/index.ts` — everything exported from `achery-ui/tokens`
 - `src/theme/vars.css.ts` — the CSS theme contract (all CSS custom property names)
 
+**App-wide practices (for Achery apps, not this library):**
+- `docs/help-docs-and-tours.md` — what "implement Achery support/help docs and tours" means: principles and checklist for a help centre, first-run tour, help button and inline help
+
 **Related repos:**
 - `../achery-example` — consumer demo app (recipe manager); uses `file:` dependency on this repo
 - `../achery-exemplar` — fullstack monorepo boilerplate (Django + React + Expo); the primary driver of new component and pattern work

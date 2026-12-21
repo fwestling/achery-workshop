@@ -31,7 +31,8 @@ export const chip = style({
   padding: '2px 4px 2px 8px',
   fontSize: '13px',
   lineHeight: 1.3,
-  color: vars.color.accent,
+  // Ink text over the accent tint, the accent as the border only
+  color: vars.color.fg,
   background: 'var(--achery-color-accentSoft)',
   border: `1px solid ${vars.color.accent}`,
   borderRadius: vars.radius.none,

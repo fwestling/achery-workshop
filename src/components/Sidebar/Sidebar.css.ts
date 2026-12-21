@@ -178,7 +178,7 @@ export const mobileSearchInput = style({
   outline: 'none',
   selectors: {
     '&::placeholder': {
-      color: vars.color.fgMute,
+      color: vars.color.fg3,
     },
   },
 })

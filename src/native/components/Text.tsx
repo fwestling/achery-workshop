@@ -34,7 +34,7 @@ export function Text({ variant = 'body', size, muted, bold, style, ...props }: T
   const def = variantDefaults[variant]
   const resolvedSize = size ?? def.size
   const fontSize = fontSizeMap[resolvedSize]
-  const color = muted ? tokens.fgMute : tokens.fg
+  const color = muted ? tokens.fg3 : tokens.fg
   const typeface = font(def.role, bold ? 'bold' : def.weight)
 
   return (

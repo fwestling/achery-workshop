@@ -46,7 +46,7 @@ export const inputBase = style({
   transition: `border-color ${vars.duration.fast} ${vars.ease.out}`,
   selectors: {
     '&::placeholder': {
-      color: vars.color.fgMute,
+      color: vars.color.fg3,
     },
     '&:focus': {
       borderColor: vars.color.accent,

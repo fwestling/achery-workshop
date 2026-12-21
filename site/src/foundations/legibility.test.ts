@@ -86,6 +86,16 @@ describe('Type rules', () => {
     expect(sizes.filter((n) => n < 12)).toEqual([])
   })
 
+  // fgMute is decoration only (rules, dividers, empty-state ornament): text and placeholders take fg3
+  it.each(styleFiles.map((f) => [f.slice(srcDir.length + 1), f]))('%s sets no text in fgMute', (_, file) => {
+    expect(readFileSync(file, 'utf8')).not.toMatch(/\bcolor:\s*vars\.color\.fgMute\b/)
+  })
+
+  it.each(['Text.tsx', 'Tabs.tsx', 'Input.tsx'])('native %s sets no text in fgMute', (file) => {
+    const code = readFileSync(`${srcDir}/native/components/${file}`, 'utf8')
+    expect(code).not.toMatch(/(?:muted|isActive)\s*\?\s*tokens\.fgMute|:\s*tokens\.fgMute\b|placeholderTextColor=\{tokens\.fgMute\}/)
+  })
+
   // Uppercase is for eyebrows, table headers and status pills: never a button, tab, segmented control or menu
   it.each(['Button/Button.css.ts', 'Tabs/Tabs.css.ts', 'SegmentedControl/SegmentedControl.css.ts', 'Menu/Menu.css.ts'])(
     '%s never uppercases its label',

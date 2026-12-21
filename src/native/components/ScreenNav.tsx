@@ -120,7 +120,7 @@ export const ScreenNav = ({
         >
           <Text
             style={{
-              color: actionDisabled ? tokens.fgMute : tokens.accent,
+              color: actionDisabled ? tokens.fgMute : tokens.fg,
               fontSize: 12,
               ...font('body', 'bold'),
             }}

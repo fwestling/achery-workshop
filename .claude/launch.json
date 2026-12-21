@@ -38,6 +38,19 @@
         "cd ../mandrel && pnpm run build:packages && pnpm exec concurrently --names server,web \"PORT=3001 CORS_ORIGIN=http://localhost:5174 pnpm --filter @mandrel/server dev\" \"pnpm --filter @mandrel/web dev --port 5174 --strictPort\""
       ],
       "port": 5174
+    },
+    {
+      "name": "skein",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "../skein/apps/web",
+        "dev",
+        "--port",
+        "5177",
+        "--strictPort"
+      ],
+      "port": 5177
     }
   ]
 }
