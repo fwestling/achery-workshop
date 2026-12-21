@@ -81,7 +81,7 @@ export const input = style({
 export const placeholder = style({
   fontFamily: vars.font.body,
   fontSize: 13,
-  color: vars.color.fgMute,
+  color: vars.color.fg3,
   pointerEvents: 'none',
 })
 
@@ -112,8 +112,9 @@ export const option = style({
     '&:hover, &[data-active="true"]': {
       background: vars.color.surface2,
     },
+    // Selected: ink at weight 600 beside the accent tick (accent never sets small text)
     '&[data-selected="true"]': {
-      color: vars.color.accent,
+      fontWeight: 600,
     },
   },
 })
@@ -128,5 +129,5 @@ export const empty = style({
   padding: `${vars.space.sp3} ${vars.space.sp4}`,
   fontSize: 12,
   fontFamily: vars.font.body,
-  color: vars.color.fgMute,
+  color: vars.color.fg3,
 })

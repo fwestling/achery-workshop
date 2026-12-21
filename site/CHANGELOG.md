@@ -10,6 +10,13 @@ is the library's tag and triggers the npm release.
 ## [Unreleased]
 
 ### Added
+- Tests: no component style sets text in `fgMute`, and native Text, Tabs and Input don't either
+
+---
+
+## [0.10.0] - 2026-12-15
+
+### Added
 - Metals page (`/metals`): gold, silver and copper, which accents pair with each, their light and dark values, and the occasion card in each. It replaces the Materials page
 - Component pages: a Metal picker (the page's, or gold, silver or copper) in place of Material
 

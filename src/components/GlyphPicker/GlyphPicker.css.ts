@@ -34,7 +34,7 @@ export const trigger = style({
 })
 
 export const triggerPlaceholder = style({
-  color: vars.color.fgMute,
+  color: vars.color.fg3,
   fontSize: 12,
   fontFamily: vars.font.body,
 })
@@ -74,7 +74,7 @@ export const searchInput = style({
       borderColor: vars.color.accent,
     },
     '&::placeholder': {
-      color: vars.color.fgMute,
+      color: vars.color.fg3,
     },
   },
 })
@@ -90,7 +90,7 @@ export const categoryHeading = style({
   fontFamily: vars.font.mono,
   letterSpacing: '0.06em',
   textTransform: 'uppercase',
-  color: vars.color.fgMute,
+  color: vars.color.fg3,
   padding: `${vars.space.sp3} 0 ${vars.space.sp2}`,
   selectors: {
     '&:first-child': {
@@ -136,7 +136,7 @@ export const emptyState = style({
   textAlign: 'center',
   fontSize: 12,
   fontFamily: vars.font.body,
-  color: vars.color.fgMute,
+  color: vars.color.fg3,
 })
 
 export const clearBtn = style({
@@ -149,7 +149,7 @@ export const clearBtn = style({
   background: 'none',
   cursor: 'pointer',
   padding: 0,
-  color: vars.color.fgMute,
+  color: vars.color.fg3,
   flexShrink: 0,
   selectors: {
     '&:hover': {

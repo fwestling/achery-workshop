@@ -151,10 +151,12 @@ export const pageNavButton = style([pageButton, {
   color: vars.color.fg3,
 }])
 
+// The current page: surface2 and an accent bar under ink at weight 600
 export const pageButtonActive = style([pageButton, {
-  background: vars.color.surface,
-  color: vars.color.accent,
+  background: vars.color.surface2,
+  color: vars.color.fg,
   fontWeight: 600,
+  boxShadow: `inset 0 -3px 0 ${vars.color.accent}`,
 }])
 
 export const paginationEllipsis = style({
