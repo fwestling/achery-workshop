@@ -39,6 +39,8 @@ export default defineConfig(({ mode }) => ({
   define: {
     // React Native libraries read this global; Metro defines it, Vite doesn't
     __DEV__: JSON.stringify(mode !== 'production'),
+    // …and this one: react-native-web's Animated reads `global` when an animation stops (closing a sheet)
+    global: 'globalThis',
   },
   server: {
     port: 5190,

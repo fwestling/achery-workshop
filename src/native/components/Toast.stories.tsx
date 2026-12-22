@@ -11,6 +11,9 @@ const Demo = () => {
       <Button onPress={() => toast({ title: 'Three new things.', description: 'Imported from the field notes.' })}>
         With description
       </Button>
+      <Button onPress={() => toast({ title: 'Moved to Kitchen', dismissible: false, duration: 3000 })}>
+        Confirmation
+      </Button>
     </View>
   )
 }
@@ -22,7 +25,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Toasts that float over the screen and dismiss themselves. Mount `ToastProvider` once at the navigation root, then call `useToast().toast()` anywhere below it.',
+          'Toasts that float over the screen and dismiss themselves. Mount `ToastProvider` once at the navigation root, then call `useToast().toast()` anywhere below it. Each toast is announced to VoiceOver; `dismissible: false` drops the ✕ for a one-line confirmation. Over a tab bar, pass its height to `useToastInset()` and toasts sit just above it.',
       },
     },
   },

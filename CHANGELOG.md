@@ -11,6 +11,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.36.0] - 2026-12-23
+
+### Added
+- Native Tour: a first-run product tour as a card sequence on `Modal`: position, Skip on every card, Back from the second, Get started on the last; always opens at card 1. Moved up from Detent for Aperture, the second app to need it
+- Native HelpButton: the header `?` and its help sheet (help with this screen, all topics, take the tour, contact support), running each row's action once the sheet has closed so it can open a modal
+- Native Toast: `useToastInset()` and `bottomOffset`, so toasts can sit above a tab bar; `dismissible: false` for one-line confirmations
+
+### Fixed
+- Native Toast: toasts are announced to VoiceOver when they appear (`announce: false` to opt out)
+- Native Toast: the ✕ is a 44pt target (it was 12pt with an 8pt slop)
+
+---
+
 ## [0.35.1] - 2026-12-21
 
 Republishes 0.35.0 with everything it was meant to hold. The 0.35.0 tag was first pushed on the feature commit, before `main` was merged in, so the npm 0.35.0 has `showSuggestionsWhenEmpty` but not 0.34.1's legibility fixes. No code changes beyond that.
@@ -937,7 +950,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.35.1...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/fwestling/achery-workshop/releases/tag/v0.36.0
 [0.35.1]: https://github.com/fwestling/achery-workshop/compare/v0.35.0...v0.35.1
 [0.35.0]: https://github.com/fwestling/achery-workshop/compare/v0.34.1...v0.35.0
 [0.34.1]: https://github.com/fwestling/achery-workshop/compare/v0.34.0...v0.34.1

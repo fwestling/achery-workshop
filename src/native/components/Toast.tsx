@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { TouchableOpacity, View, Text } from 'react-native'
+import { AccessibilityInfo, TouchableOpacity, View, Text } from 'react-native'
 import { spacing } from 'achery-ui/tokens'
 import { useTheme } from '../theme/ThemeContext'
 import { Glyph } from './Glyph'
@@ -10,22 +10,51 @@ export interface ToastData {
   description?: string
   duration?: number
   action?: ReactNode
+  /**
+   * Show the ✕ dismiss button. Turn off for a one-line confirmation that
+   * leaves on its own ("Moved to Kitchen").
+   * @default true
+   */
+  dismissible?: boolean
+  /**
+   * Read the toast out to VoiceOver / TalkBack when it appears.
+   * @default true
+   */
+  announce?: boolean
 }
 
 export type ToastOptions = Omit<ToastData, 'id'>
 
 interface ToastContextValue {
   toast: (opts: ToastOptions) => void
+  /** Height of whatever covers the bottom of the screen (a tab bar), so toasts sit above it. */
+  setBottomInset: (height: number) => void
 }
 
-const ToastContext = createContext<ToastContextValue>({ toast: () => {} })
+// Outside a ToastProvider (a screen rendered on its own in a test), toasts go nowhere.
+const ToastContext = createContext<ToastContextValue>({ toast: () => {}, setBottomInset: () => {} })
 
-export const useToast = () => useContext(ToastContext)
+export const useToast = () => {
+  const { toast } = useContext(ToastContext)
+  return { toast }
+}
+
+/**
+ * Returns a setter for the height of a bar along the bottom of the screen, so
+ * toasts sit just above it. Call it from the tab bar's `onLayout`; set 0 when
+ * the bar goes away.
+ */
+export const useToastInset = () => useContext(ToastContext).setBottomInset
 
 let idCounter = 0
 
 export interface ToastProviderProps {
   children: ReactNode
+  /**
+   * Distance from the bottom of the provider to the lowest toast. Defaults to
+   * 24, or 6 above a bar registered with `useToastInset`.
+   */
+  bottomOffset?: number
 }
 
 /**
@@ -33,9 +62,10 @@ export interface ToastProviderProps {
  * overlay at the bottom of the screen — the provider must span the full screen
  * height (`flex: 1`) for positioning to work correctly.
  */
-export const ToastProvider = ({ children }: ToastProviderProps) => {
+export const ToastProvider = ({ children, bottomOffset }: ToastProviderProps) => {
   const { tokens, font } = useTheme()
   const [toasts, setToasts] = useState<ToastData[]>([])
+  const [inset, setInset] = useState(0)
   const timers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
 
   const dismiss = useCallback((id: string) => {
@@ -48,6 +78,9 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
     const id = String(++idCounter)
     const duration = opts.duration ?? 4000
     setToasts(prev => [...prev, { ...opts, id }])
+    if (opts.announce !== false) {
+      AccessibilityInfo.announceForAccessibility([opts.title, opts.description].filter(Boolean).join('. '))
+    }
     const timer = setTimeout(() => dismiss(id), duration)
     timers.current.set(id, timer)
   }, [dismiss])
@@ -58,13 +91,13 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
   }, [])
 
   return (
-    <ToastContext.Provider value={{ toast }}>
+    <ToastContext.Provider value={{ toast, setBottomInset: setInset }}>
       <View style={{ flex: 1 }}>
         {children}
         <View
           style={{
             position: 'absolute',
-            bottom: spacing.sp8,
+            bottom: inset + (bottomOffset ?? (inset > 0 ? spacing.sp3 : spacing.sp8)),
             left: spacing.sp5,
             right: spacing.sp5,
             gap: spacing.sp2,
@@ -101,9 +134,17 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
                 )}
                 {t.action}
               </View>
-              <TouchableOpacity onPress={() => dismiss(t.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Dismiss">
-                <Glyph name="cross" size={12} color={tokens.bg} />
-              </TouchableOpacity>
+              {t.dismissible !== false && (
+                // 44pt target around a 12pt glyph, pulled back into the toast's padding
+                <TouchableOpacity
+                  onPress={() => dismiss(t.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Dismiss"
+                  style={{ width: 44, height: 44, margin: -spacing.sp4, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Glyph name="cross" size={12} color={tokens.bg} />
+                </TouchableOpacity>
+              )}
             </View>
           ))}
         </View>
