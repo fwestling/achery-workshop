@@ -35,7 +35,7 @@ export type { ToggleProps } from './Toggle'
 export { Tabs } from './Tabs'
 export type { TabsProps, TabItem } from './Tabs'
 
-export { ToastProvider, useToast } from './Toast'
+export { ToastProvider, useToast, useToastInset } from './Toast'
 export type { ToastProviderProps, ToastData, ToastOptions } from './Toast'
 
 export { StatusDot } from './StatusDot'
@@ -76,3 +76,9 @@ export type { BarChartProps, BarChartDatum } from './BarChart'
 
 export { Sparkline } from './Sparkline'
 export type { SparklineProps, SparklineTone } from './Sparkline'
+
+export { HelpButton, HELP_SHEET_CLOSE_MS } from './HelpButton'
+export type { HelpButtonProps } from './HelpButton'
+
+export { Tour } from './Tour'
+export type { TourProps, TourCard } from './Tour'

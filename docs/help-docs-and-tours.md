@@ -137,22 +137,17 @@ confirmations for things that leave the screen · one-off tips for
 - [ ] `openHelpPage(url)` — `expo-web-browser` page sheet, falling back to
       `Linking.openURL`. Check the module is already in the native build
       before relying on it over the air.
-- [ ] `HelpButton` — 44pt `help` glyph labelled "Help", in each main
-      header; opens an achery-ui `BottomSheet` with `SheetRow`s. "Contact
-      support" reuses the app's support-code mailto.
+- [ ] achery-ui `HelpButton` in each main header, wired to the topic for
+      that screen, the index, the tour and the app's support-code mailto.
 - [ ] Settings › Help — *Help topics* and *Take the tour*, above Support.
 - [ ] Tour — content as plain data (title, body, glyph, illustration kind) in
       its own file; a provider at the root that holds the open state, exposes
       `startTour(trigger)`, and decides first-run display once consent is
       loaded and answered. The seen flag lives in background-safe storage
-      (the app's SQLite `kv`, not the keychain). Uses achery-ui `Modal`,
-      `dismissible={false}`.
-- [ ] Two native modals can't present at once on iOS: when the help sheet
-      opens the tour, close the sheet and open the tour after its animation.
-- [ ] Confirmations — a small provider in the tab layout that shows one line
-      just above the tab bar (measure the bar), announces it with
-      `AccessibilityInfo.announceForAccessibility`, and hides it from the
-      swipe order so it isn't read twice. Wording is a pure function, tested.
+      (the app's SQLite `kv`, not the keychain). Renders achery-ui `Tour`.
+- [ ] Confirmations — achery-ui `Toast` with `dismissible: false`, above the
+      tab bar (pass its measured height to `useToastInset()`); it announces
+      itself to VoiceOver. Wording is a pure function, tested.
 - [ ] One-off tips — a `useTip(key)` hook over the same `kv` store; the tip
       has *Learn more* (opens the topic, dismisses) and a 44pt dismiss.
 - [ ] First-time empty state offers *Take the tour*.
@@ -210,14 +205,15 @@ confirmations for things that leave the screen · one-off tips for
 | App: help module | `apps/mobile/src/help/` — `topics.ts`, `openHelp.ts`, `HelpButton.tsx`, `TourProvider.tsx`, `tourContent.ts`, `Notice.tsx`, `notices.ts`, `tips.ts`, `OverdueTip.tsx` |
 | Tests | `apps/mobile/src/help/help.test.ts`, `src/screens/help.test.tsx`, `src/screens/tour.test.tsx`, `apps/site/src/content.test.ts` |
 
-## Upstream candidates (achery-ui/native)
+## In achery-ui/native (since 0.36.0)
 
-Detent built these locally; the second app to need them should move them
-here:
+Moved up from Detent when Aperture became the second app to need them:
 
-- **Toast** needs a `bottomOffset` (it sits over a tab bar today) and should
-  announce itself to VoiceOver. Detent's `Notice.tsx` is the workaround.
-- **Tour** — a `Modal`-based card sequence with position, Back / Skip / Next
-  and an illustration slot.
-- **HelpButton** — the header `?` plus its sheet, given a topic URL and a
-  support action.
+- **`Tour`** — the card sequence: position, Back / Skip / Next, an
+  illustration slot with its label. The app keeps the first-run decision and
+  the seen flag.
+- **`HelpButton`** — the header `?` and its sheet. The app passes the topic
+  URL opener and the support action; row actions wait for the sheet to close.
+- **Toast** — `useToastInset()` to sit above a tab bar, `dismissible: false`
+  for confirmations, and it announces itself to VoiceOver. This replaces
+  Detent's local `Notice.tsx`.

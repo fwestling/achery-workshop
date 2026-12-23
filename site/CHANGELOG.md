@@ -12,6 +12,9 @@ is the library's tag and triggers the npm release.
 ### Added
 - Tests: no component style sets text in `fgMute`, and native Text, Tabs and Input don't either
 
+### Fixed
+- Native examples: closing a sheet (BottomSheet, AdaptivePanel, HelpButton) no longer breaks the example with "global is not defined"
+
 ---
 
 ## [0.10.0] - 2026-12-15

@@ -11,7 +11,8 @@ export {
   Text, Button, Card, Badge, Field, Input, Textarea, useFieldControl,
   Glyph, GlyphPicker,
   Skeleton, ProgressBar, Checkbox, Toggle, Tabs,
-  ToastProvider, useToast,
+  ToastProvider, useToast, useToastInset,
+  HelpButton, HELP_SHEET_CLOSE_MS, Tour,
   StatusDot, SegmentedControl, ScreenNav,
   Disclosure, BottomSheet, SheetRow, BottomTabBar,
   Modal, ConfirmDialogProvider, useConfirm,
@@ -44,6 +45,7 @@ export type {
   AdaptivePanelProps,
   BottomTabBarProps, BottomTabItem,
   MarginaliaProps, TagInputProps,
+  HelpButtonProps, TourProps, TourCard,
 } from './components/index'
 
 // Glyph utilities — pure TS, work on native

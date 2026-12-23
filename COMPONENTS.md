@@ -1244,7 +1244,9 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `Checkbox` | Controlled/uncontrolled, indeterminate, optional label |
 | `Toggle` | Animated pill switch (`value`/`onChange` — note: differs from web's `pressed`/`onPressedChange`) |
 | `Tabs` | Horizontal scrollable tab bar with active underline. Announced as tabs with their selected state. |
-| `ToastProvider` / `useToast` | Absolute overlay toasts, auto-dismiss. Mount at nav root. |
+| `ToastProvider` / `useToast` | Absolute overlay toasts, auto-dismiss. Mount at nav root. Each toast is announced to VoiceOver (`announce: false` to opt out); `dismissible: false` drops the 44pt ✕ for a one-line confirmation. `useToastInset()` returns a setter for a tab bar's height so toasts sit just above it; `bottomOffset` on the provider overrides the gap. |
+| `HelpButton` | The `?` for a main screen's header (44pt, read as "Help") and the help sheet it opens: `onHelpWithScreen`, `onAllTopics`, `onTakeTour`, `onContactSupport` (a row per handler given), `labels`, extra `SheetRow` children. Row actions run once the sheet has closed (`HELP_SHEET_CLOSE_MS`), so they can open a `Tour` or a browser sheet. |
+| `Tour` | First-run product tour: `cards` (`title`, `body`, `glyph?`, `art?`, `artLabel?`) on a non-dismissible `Modal`. Position and **Skip tour** on every card, **Back** from the second, **Get started** on the last; `onSkip(cardIndex)`, `onComplete`, `onStepChange`. Opening it starts at card 1. The app decides when it opens and stores that it was seen. |
 | `Textarea` | Multi-line text input. `rows` prop controls min height. Wrap in `Field` for label. |
 | `StatusDot` | Small filled dot for compact status indicators. Same `tone` palette as `Badge`. |
 | `SegmentedControl` | Inline exclusive button group. `options` / `value` / `onChange`. Options are announced as tabs with their selected state; give a non-string `label` an `accessibilityLabel`. |
