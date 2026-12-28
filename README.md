@@ -133,7 +133,7 @@ src/
   tokens/       # /tokens entry point — React Native safe
   types/        # Shared TypeScript types
   theme/        # ThemeProvider, useTheme, CSS contracts
-  glyphs/       # Glyph component + 397 generated SVG components
+  glyphs/       # Glyph component + 405 generated SVG components
   components/   # All UI components (stories colocated)
   native/       # /native entry point — React Native components (+ their stories, for the site)
   docs/         # MDX documentation pages (Storybook, and rendered by the site)

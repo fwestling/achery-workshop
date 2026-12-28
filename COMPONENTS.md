@@ -203,7 +203,7 @@ const [tags, setTags] = useState<string[]>(['fiction', 'draft'])
 ---
 
 ### Glyph
-Single SVG icon from the 397-glyph set. Inherits `currentColor`.
+Single SVG icon from the 405-glyph set. Inherits `currentColor`.
 
 ```tsx
 <Glyph
@@ -1237,7 +1237,7 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `Card` | flat/stamp/occasion variants, optional header; occasion takes `title` and `footer` |
 | `Badge` | tone-based (neutral/saved/drafting/stopped/archived), solid/outline. Same colours as the web Badge (`badgeTones`): the label is `fg2`, the tone on the border and dot |
 | `Field` / `Input` | Label + hint + error wrapper + text input. The control inside a `Field` (`Input`, `Textarea`, `TagInput`) is named after its label for VoiceOver, with the error or hint as its hint; an explicit `accessibilityLabel` wins. Custom controls read the same with `useFieldControl(ownProps)`. |
-| `Glyph` | All 397 glyphs via react-native-svg-transformer. Requires setup above. |
+| `Glyph` | All 405 glyphs via react-native-svg-transformer. Requires setup above. |
 | `GlyphPicker` | Modal sheet with search + 8-column grid |
 | `Skeleton` | Animated opacity-pulse placeholder (lines or block) |
 | `ProgressBar` | 0–100 `value`, sm/md, neutral/accent tone. Announced as a progress bar with its value; name it with `accessibilityLabel`. `indeterminate` (instead of `value`) slides a segment along the track for work of unknown size, a slow pulse with Reduce Motion on, and is announced as busy |
