@@ -67,7 +67,7 @@ export const GlyphCategories: Record<string, readonly GlyphName[]> = {
     'vault', 'calculator', 'money-bill', 'coins', 'hand-coin', 'exchange',
   ],
   'Home & utilities': [
-    'couch', 'bed', 'lamp', 'door', 'broom', 'washer', 'thermometer', 'thermostat',
+    'couch', 'bed', 'lamp', 'door', 'broom', 'washer', 'dishwasher', 'toilet-roll', 'thermometer', 'thermostat',
     'fire-extinguisher', 'key-round',
   ],
   'Health & fitness': [
@@ -78,6 +78,7 @@ export const GlyphCategories: Record<string, readonly GlyphName[]> = {
     'coffee', 'cup', 'wine', 'bottle', 'cocktail', 'cake', 'restaurant', 'utensils',
     'apple', 'ice-cream', 'bread', 'burger', 'pizza', 'noodles', 'sushi', 'taco',
     'salad', 'egg', 'donut', 'cookie', 'candy', 'popcorn', 'beer', 'soda', 'milk', 'croissant',
+    'cheese', 'drumstick', 'carrot', 'herb', 'flatbread', 'tin-can',
   ],
   'People & places': [
     'person', 'people', 'person-add', 'user-circle', 'building', 'store',
@@ -386,6 +387,8 @@ export const GlyphAliases: Partial<Record<GlyphName, readonly string[]>> = {
   'door': ['entrance', 'exit', 'room', 'open', 'enter'],
   'broom': ['clean', 'sweep', 'chores', 'housekeeping', 'tidy'],
   'washer': ['laundry', 'washing machine', 'clean', 'appliance'],
+  'dishwasher': ['dishes', 'kitchen', 'appliance', 'clean', 'tablets', 'detergent'],
+  'toilet-roll': ['toilet paper', 'loo roll', 'tissue', 'bathroom', 'paper', 'household'],
   'thermometer': ['temperature', 'fever', 'heat', 'weather', 'health'],
   'thermostat': ['temperature', 'heating', 'climate', 'nest', 'hvac'],
   'fire-extinguisher': ['safety', 'fire', 'emergency', 'protect'],
@@ -413,6 +416,12 @@ export const GlyphAliases: Partial<Record<GlyphName, readonly string[]>> = {
   'restaurant': ['food', 'dining', 'eat', 'fork', 'knife', 'meal', 'cutlery'],
   'utensils': ['fork', 'spoon', 'cutlery', 'eat', 'dining', 'silverware'],
   'apple': ['fruit', 'food', 'healthy', 'snack', 'orchard'],
+  'cheese': ['dairy', 'food', 'wedge', 'cheddar', 'deli'],
+  'drumstick': ['chicken', 'meat', 'poultry', 'food', 'leg', 'wing'],
+  'carrot': ['vegetable', 'veg', 'food', 'produce', 'healthy'],
+  'herb': ['herbs', 'basil', 'coriander', 'parsley', 'mint', 'produce', 'greens'],
+  'flatbread': ['tortilla', 'wrap', 'pita', 'naan', 'bread', 'bakery'],
+  'tin-can': ['tin', 'can', 'canned', 'pantry', 'beans', 'soup', 'tinned'],
   'ice-cream': ['dessert', 'sweet', 'cone', 'gelato', 'summer', 'frozen'],
   'bread': ['bakery', 'loaf', 'food', 'toast', 'carbs'],
   'burger': ['food', 'fast food', 'hamburger', 'sandwich', 'beef', 'meal'],

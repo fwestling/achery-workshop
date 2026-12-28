@@ -68,6 +68,7 @@ export function lookupNativeGlyph(name: string): GlyphFC | null {
     case 'CaretLeft': return require('./svg/caret-left.svg').default
     case 'CaretRight': return require('./svg/caret-right.svg').default
     case 'CaretUp': return require('./svg/caret-up.svg').default
+    case 'Carrot': return require('./svg/carrot.svg').default
     case 'Cart': return require('./svg/cart.svg').default
     case 'Cat': return require('./svg/cat.svg').default
     case 'ChartBar': return require('./svg/chart-bar.svg').default
@@ -76,6 +77,7 @@ export function lookupNativeGlyph(name: string): GlyphFC | null {
     case 'ChatDots': return require('./svg/chat-dots.svg').default
     case 'Chat': return require('./svg/chat.svg').default
     case 'CheckCircle': return require('./svg/check-circle.svg').default
+    case 'Cheese': return require('./svg/cheese.svg').default
     case 'Chess': return require('./svg/chess.svg').default
     case 'ChevronDown': return require('./svg/chevron-down.svg').default
     case 'ChevronLeft': return require('./svg/chevron-left.svg').default
@@ -113,6 +115,7 @@ export function lookupNativeGlyph(name: string): GlyphFC | null {
     case 'Cup': return require('./svg/cup.svg').default
     case 'Database': return require('./svg/database.svg').default
     case 'Dice': return require('./svg/dice.svg').default
+    case 'Dishwasher': return require('./svg/dishwasher.svg').default
     case 'Dog': return require('./svg/dog.svg').default
     case 'Dollar': return require('./svg/dollar.svg').default
     case 'Donut': return require('./svg/donut.svg').default
@@ -122,6 +125,7 @@ export function lookupNativeGlyph(name: string): GlyphFC | null {
     case 'Drag': return require('./svg/drag.svg').default
     case 'Dress': return require('./svg/dress.svg').default
     case 'Droplet': return require('./svg/droplet.svg').default
+    case 'Drumstick': return require('./svg/drumstick.svg').default
     case 'Dumbbell': return require('./svg/dumbbell.svg').default
     case 'Edit': return require('./svg/edit.svg').default
     case 'Egg': return require('./svg/egg.svg').default
@@ -151,6 +155,7 @@ export function lookupNativeGlyph(name: string): GlyphFC | null {
     case 'Fish': return require('./svg/fish.svg').default
     case 'Flag': return require('./svg/flag.svg').default
     case 'Flask': return require('./svg/flask.svg').default
+    case 'Flatbread': return require('./svg/flatbread.svg').default
     case 'Flourish': return require('./svg/flourish.svg').default
     case 'Flower': return require('./svg/flower.svg').default
     case 'FolderOpen': return require('./svg/folder-open.svg').default
@@ -176,6 +181,7 @@ export function lookupNativeGlyph(name: string): GlyphFC | null {
     case 'HeartPulse': return require('./svg/heart-pulse.svg').default
     case 'Heart': return require('./svg/heart.svg').default
     case 'Help': return require('./svg/help.svg').default
+    case 'Herb': return require('./svg/herb.svg').default
     case 'HexArrowLockup': return require('./svg/hex-arrow-lockup.svg').default
     case 'HexArrow': return require('./svg/hex-arrow.svg').default
     case 'Hex': return require('./svg/hex.svg').default
@@ -360,8 +366,10 @@ export function lookupNativeGlyph(name: string): GlyphFC | null {
     case 'Tick': return require('./svg/tick.svg').default
     case 'Ticket': return require('./svg/ticket.svg').default
     case 'Timer': return require('./svg/timer.svg').default
+    case 'TinCan': return require('./svg/tin-can.svg').default
     case 'ToggleOff': return require('./svg/toggle-off.svg').default
     case 'ToggleOn': return require('./svg/toggle-on.svg').default
+    case 'ToiletRoll': return require('./svg/toilet-roll.svg').default
     case 'Toolbox': return require('./svg/toolbox.svg').default
     case 'Tooth': return require('./svg/tooth.svg').default
     case 'TrafficLight': return require('./svg/traffic-light.svg').default

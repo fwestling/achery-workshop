@@ -199,7 +199,7 @@ Borders use `border` (`--achery-color-border`) at full ink weight for primary in
 
 ## Glyphs
 
-397 SVG glyphs drawn in the vocabulary of alchemical and botanical illustration, plus an everyday UI set. All use `stroke="currentColor"` — they inherit colour from their context. Browse and search them at [workshop.achery.dev/glyphs](https://workshop.achery.dev/glyphs). The original core:
+405 SVG glyphs drawn in the vocabulary of alchemical and botanical illustration, plus an everyday UI set. All use `stroke="currentColor"` — they inherit colour from their context. Browse and search them at [workshop.achery.dev/glyphs](https://workshop.achery.dev/glyphs). The original core:
 
 ### Categories
 

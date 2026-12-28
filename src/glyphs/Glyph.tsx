@@ -33,7 +33,7 @@ const getLazy = (name: GlyphName) => {
 /** Props for the {@link Glyph} component. */
 export interface GlyphProps extends SVGProps<SVGSVGElement> {
   /**
-   * Name of the glyph to render. One of the 397 glyphs in the Achery set.
+   * Name of the glyph to render. One of the 405 glyphs in the Achery set.
    * Use `searchGlyphs()` to find glyphs by keyword, or browse categories via `GlyphCategories`.
    *
    * `mark` and `wordmark` are deprecated names for `hex-arrow` and `hex-arrow-lockup`.

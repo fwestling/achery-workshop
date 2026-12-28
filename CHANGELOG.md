@@ -9,6 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- Glyphs: eight grocery glyphs for Hopper: `cheese`, `drumstick`, `carrot`, `herb`, `flatbread` and `tin-can` in Food & drink, `dishwasher` and `toilet-roll` in Home & utilities, each with search aliases
+
 ---
 
 ## [0.36.0] - 2026-12-23
