@@ -54,13 +54,19 @@ achery-workshop is the reference setup. Other Achery repos copy it (see [Adoptin
    ```
 
    `versionFile` can be a `package.json`, any JSON file with `versionKey` (dotted, e.g. `"expo.version"`
-   for `app.json`), or a `pyproject.toml`. Give each target its own `tagPrefix` (`v`, `site-v`,
+   for `app.json`), a `pyproject.toml`, or a JS/TS config such as Expo's `app.config.ts` (its first
+   `version: '…'`). `matchFiles` lists other files that must carry the same version, e.g. an Expo app's
+   `package.json` beside its `app.config.ts`: `check` fails when they disagree. Give each target its own `tagPrefix` (`v`, `site-v`,
    `api-v`, `mobile-v`): two targets must never share one.
 3. Add the `Release check` job to the repo's PR checks (it needs `fetch-depth: 0` for the tags).
 4. Copy `release.yml`: keep `plan` and `checks` (point `checks` at the repo's own checks workflow), and
    write one job per target. Most app targets only need the *Tag and create the GitHub Release* step;
    anything that should happen on a release (an EAS build or submit, a Docker image tagged with the
    version, an npm publish) goes in that target's job, before the tag step.
+   An Expo app with `runtimeVersion: { policy: 'appVersion' }` builds on a bump: build → tag → submit,
+   so a failed submit can be re-run without a second build, and the tag (the native check's baseline)
+   lands only once a build exists. OTA updates keep running from `mobile-ota.yml` with no version change.
+   Detent is the reference.
    With npm trusted publishing (OIDC, no `NPM_TOKEN`), keep the workflow file named `release.yml` and the
    job's `environment: release`, since npmjs.com is bound to both. The job also needs `id-token: write` and
    npm 11.5.1 or newer, and has to publish with `npm publish`, not pnpm. `achery-specs` and `achery-control`
