@@ -36,19 +36,30 @@ function compare(a, b) {
   return pa[3] < pb[3] ? -1 : 1;
 }
 
-/** Reads `version` from package.json / app.json (`versionKey`, dotted) or pyproject.toml. */
-function readVersion(target) {
-  const text = readFileSync(resolve(ROOT, target.versionFile), 'utf8');
-  if (target.versionFile.endsWith('.toml')) {
+/**
+ * Reads the version from a file: package.json or any JSON (`versionKey`, dotted, default `version`),
+ * pyproject.toml (`version = "…"`), or a JS/TS config such as Expo's app.config.ts (the first
+ * `version: '…'`).
+ */
+function readVersionFrom(file, versionKey = 'version') {
+  const text = readFileSync(resolve(ROOT, file), 'utf8');
+  if (file.endsWith('.toml')) {
     const m = text.match(/^version\s*=\s*"([^"]+)"/m);
-    if (!m) throw new Error(`${target.versionFile}: no version = "…" line`);
+    if (!m) throw new Error(`${file}: no version = "…" line`);
+    return m[1];
+  }
+  if (/\.[cm]?[jt]s$/.test(file)) {
+    const m = text.match(/^\s*version:\s*['"`]([^'"`]+)['"`]/m);
+    if (!m) throw new Error(`${file}: no version: '…' line`);
     return m[1];
   }
   let v = JSON.parse(text);
-  for (const key of (target.versionKey ?? 'version').split('.')) v = v?.[key];
-  if (typeof v !== 'string') throw new Error(`${target.versionFile}: no ${target.versionKey ?? 'version'}`);
+  for (const key of versionKey.split('.')) v = v?.[key];
+  if (typeof v !== 'string') throw new Error(`${file}: no ${versionKey}`);
   return v;
 }
+
+const readVersion = (target) => readVersionFrom(target.versionFile, target.versionKey);
 
 function git(...args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -145,6 +156,11 @@ function status(target) {
 function problems({ target, version, tag, pending }) {
   if (!SEMVER.test(version)) return [`${target.versionFile}: "${version}" isn't a semver version`];
   const out = [];
+  // Other files that carry the same version (an Expo app's package.json beside its app.config.ts)
+  for (const file of target.matchFiles ?? []) {
+    const other = readVersionFrom(file);
+    if (other !== version) out.push(`${file} says ${other}, but ${target.versionFile} says ${version}`);
+  }
   const latest = latestTagged(target.tagPrefix);
   if (latest && compare(version, latest) < 0) out.push(`${version} is lower than the latest tag, ${target.tagPrefix}${latest}`);
   if (!pending) return out.map((p) => `${target.name} ${tag}: ${p}`);

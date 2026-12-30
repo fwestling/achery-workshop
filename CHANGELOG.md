@@ -13,6 +13,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Release: merging a version bump to `main` publishes it. `release.yml` now runs on `main`, publishes any untagged version to npm, then tags the merge commit and creates the GitHub Release; pushing a `v*` tag no longer does anything
 - Release: `scripts/release.mjs` and `pnpm release:prepare | release:check | release:status`; a `Release check` CI job fails a bumped version that has no changelog section
 - Release: the release jobs have plain names; a skipped job showed its unevaluated `${{ … }}` name
+- Release: `scripts/release.mjs` reads a version from a JS/TS config (Expo's `app.config.ts`), and a target's `matchFiles` must carry the same version
 
 ### Fixed
 - Changelog: 0.37.0's entries were still under `[Unreleased]`, so the v0.37.0 GitHub Release had empty notes
