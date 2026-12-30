@@ -1,0 +1,22 @@
+{
+  "$comment": "Read by scripts/release.mjs. Each target is released when its version has no tag yet. See docs/releasing.md.",
+  "repo": "fwestling/achery-workshop",
+  "targets": [
+    {
+      "name": "library",
+      "versionFile": "package.json",
+      "changelog": "CHANGELOG.md",
+      "tagPrefix": "v",
+      "npm": true,
+      "latest": true
+    },
+    {
+      "name": "site",
+      "versionFile": "site/package.json",
+      "changelog": "site/CHANGELOG.md",
+      "tagPrefix": "site-v",
+      "npm": false,
+      "latest": false
+    }
+  ]
+}

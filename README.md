@@ -104,7 +104,7 @@ For cross-surface adaptation (web ↔ mobile ↔ native) — the disclosure ladd
 
 Versions follow [Semantic Versioning](https://semver.org). Changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
-Pushing a `v*` tag runs a GitHub Action that publishes that version to npm and creates a GitHub Release from its `CHANGELOG.md` section.
+Merging a version bump to `main` releases it: CI publishes that version to npm, tags the merge commit `v<version>` and creates a GitHub Release from its `CHANGELOG.md` section. See [docs/releasing.md](docs/releasing.md).
 
 ---
 
@@ -141,5 +141,5 @@ site/           # workshop.achery.dev — the documentation site (private worksp
 dist/           # Built output (gitignored)
 .github/
   workflows/
-    release.yml # npm publish + GitHub Release on a pushed v* tag
+    release.yml # on main: npm publish + tag + GitHub Release for an untagged version
 ```

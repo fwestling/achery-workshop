@@ -10,6 +10,7 @@
 - `src/index.ts` — everything exported from the main `achery-ui` entry
 - `src/tokens/index.ts` — everything exported from `achery-ui/tokens`
 - `src/theme/vars.css.ts` — the CSS theme contract (all CSS custom property names)
+- `docs/releasing.md` — how a version bump becomes a release (and how to copy that to other Achery repos)
 
 **App-wide practices (for Achery apps, not this library):**
 - `docs/help-docs-and-tours.md` — what "implement Achery support/help docs and tours" means: principles and checklist for a help centre, first-run tour, help button and inline help
@@ -121,36 +122,26 @@ doesn't bump the library; a change to both bumps both.
 
 ### Phased / multi-version work
 
-When a task is broken into versioned phases (e.g. v0.5.0 then v0.5.1), **pause between phases** so Fred can review, commit, and tag each version separately before continuing to the next phase. Do not implement multiple planned versions in a single unbroken session. Ask explicitly: "Ready to continue with v0.5.1?" before starting the next phase.
+When a task is broken into versioned phases (e.g. v0.5.0 then v0.5.1), **pause between phases** so Fred can review, commit and merge (which releases) each version separately before continuing to the next phase. Do not implement multiple planned versions in a single unbroken session. Ask explicitly: "Ready to continue with v0.5.1?" before starting the next phase.
 
 ### Before merging a branch to main
 
-Promote `[Unreleased]` to a dated version heading and update the comparison links at the bottom:
+Run `pnpm release:prepare`. It moves `[Unreleased]` under a dated heading for the bumped version, in
+`CHANGELOG.md` and/or `site/CHANGELOG.md` (whichever was bumped), and updates the comparison links at the
+bottom. Don't hand-edit the headings or links. The `Release check` CI job fails until this is done, so a
+bumped version can't merge without its notes.
 
-```markdown
-## [Unreleased]           ← keep this, empty, for next cycle
+### Releasing (automatic, on merge)
 
----
+Merging to `main` is the release. `.github/workflows/release.yml` runs on every push to `main` and, for
+each target in `.github/releases.json` whose version has no tag yet, runs the checks, then:
+- **library** (`package.json` → `v{version}`): builds, publishes to npm (`NPM_TOKEN`), tags the merge
+  commit and creates the GitHub Release from the version's `CHANGELOG.md` section
+- **site** (`site/package.json` → `site-v{version}`): tags the merge commit and creates a GitHub Release
+  (not marked latest) from `site/CHANGELOG.md`
 
-## [0.1.1] - 2026-06-01  ← was [Unreleased]
-### Fixed
-- ...
-```
-
-Bottom of file — update links:
-```markdown
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.1.1...HEAD
-[0.1.1]: https://github.com/fwestling/achery-workshop/releases/tag/v0.1.1
-[0.1.0]: https://github.com/fwestling/achery-workshop/releases/tag/v0.1.0
-```
-
-### Releasing (on a pushed tag)
-
-`.github/workflows/release.yml` runs when a `v*` tag is pushed (not on merge to main). After merging,
-Fred tags the merge commit `v{version}` and pushes the tag. The workflow then:
-- Extracts the `## [{version}]` section from `CHANGELOG.md` as release notes
-- Builds and publishes to npm (`pnpm publish`, authenticated with the `NPM_TOKEN` secret)
-- Creates a GitHub Release for the tag
+Never push version tags by hand: CI makes them. A merge without a version bump releases nothing.
+`pnpm release:status` shows what's tagged and what will release. Details: `docs/releasing.md`.
 
 ---
 
@@ -179,8 +170,7 @@ published to npm and isn't in the package's `files`.
   so CI can't fetch it). `site/src/foundations/designSystem.test.ts` fails when the two disagree: tell Fred
   which side moved rather than "fixing" either one.
 - **Versioning:** `site/package.json` `version` + `site/CHANGELOG.md`, same three-edit rule as the library.
-  Tag site milestones `site-v{version}`. **Never `v{version}`**: that's the library's tag and triggers the
-  npm release.
+  CI tags site versions `site-v{version}` on merge (see Releasing above); `v{version}` is the library's.
 - **Deploy:** `.github/workflows/site-deploy.yml` on push to `main` (checks → image to ghcr.io → Watchtower).
   It never publishes to npm. Setup and tunnel route: `site/DEPLOY.md`.
 - **Checks:** `pnpm --filter achery-workshop-site typecheck`, `… test`, `… build`.

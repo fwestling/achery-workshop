@@ -9,6 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Release: merging a version bump to `main` publishes it. `release.yml` now runs on `main`, publishes any untagged version to npm, then tags the merge commit and creates the GitHub Release; pushing a `v*` tag no longer does anything
+- Release: `scripts/release.mjs` and `pnpm release:prepare | release:check | release:status`; a `Release check` CI job fails a bumped version that has no changelog section
+
+### Fixed
+- Changelog: 0.37.0's entries were still under `[Unreleased]`, so the v0.37.0 GitHub Release had empty notes
+
+---
+
+## [0.37.0] - 2026-12-29
+
 ### Added
 - Glyphs: eight grocery glyphs for Hopper: `cheese`, `drumstick`, `carrot`, `herb`, `flatbread` and `tin-can` in Food & drink, `dishwasher` and `toilet-roll` in Home & utilities, each with search aliases
 
@@ -953,7 +964,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.36.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.37.0...HEAD
+[0.37.0]: https://github.com/fwestling/achery-workshop/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/fwestling/achery-workshop/releases/tag/v0.36.0
 [0.35.1]: https://github.com/fwestling/achery-workshop/compare/v0.35.0...v0.35.1
 [0.35.0]: https://github.com/fwestling/achery-workshop/compare/v0.34.1...v0.35.0
@@ -1041,5 +1053,4 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 
 [0.9.1]: https://github.com/fwestling/achery-workshop/compare/v0.9.0...v0.9.1
 
-<!-- When promoting Unreleased → versioned, update the Unreleased link to compare/vNEW...HEAD
-     and add a new link: [NEW]: .../releases/tag/vNEW -->
+<!-- `pnpm release:prepare` promotes Unreleased and updates these links. -->

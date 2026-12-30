@@ -4,10 +4,17 @@ The documentation site's own history, versioned in `site/package.json`. It is se
 `CHANGELOG.md`: a site-only change bumps this file, not `achery-ui`. A change to both bumps both.
 
 The site isn't published to npm. It deploys from `main` (`.github/workflows/site-deploy.yml`), so versions
-here mark reviewed milestones rather than releases. Tag them `site-v<version>` — never `v<version>`, which
-is the library's tag and triggers the npm release.
+here mark reviewed milestones rather than releases. CI tags each new version `site-v<version>` when it
+merges (`.github/workflows/release.yml`); `v<version>` is the library's tag.
 
 ## [Unreleased]
+
+### Changed
+- Releases: merging a `site/package.json` version bump tags it `site-v<version>` with a GitHub Release from this file; no hand tagging
+
+---
+
+## [0.10.1] - 2026-12-30
 
 ### Added
 - Tests: no component style sets text in `fgMute`, and native Text, Tabs and Input don't either
@@ -190,7 +197,8 @@ is the library's tag and triggers the npm release.
 - Home page: version, links to npm and GitHub, and `src/docs/GettingStarted.mdx` rendered as the page body
 - Docker image (nginx), `checks.yml` and `site-deploy.yml` workflows, compose block and `DEPLOY.md`
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/site-v0.6.6...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.1...HEAD
+[0.10.1]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.0...site-v0.10.1
 [0.6.6]: https://github.com/fwestling/achery-workshop/compare/site-v0.6.5...site-v0.6.6
 [0.6.5]: https://github.com/fwestling/achery-workshop/compare/site-v0.6.4...site-v0.6.5
 [0.6.4]: https://github.com/fwestling/achery-workshop/compare/site-v0.6.3...site-v0.6.4
