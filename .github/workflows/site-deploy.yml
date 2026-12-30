@@ -3,7 +3,7 @@ name: Site — build & push Docker image
 # Builds the workshop.achery.dev image and pushes it to the GitHub Container Registry.
 # Watchtower on the home server pulls new images automatically.
 #
-# This workflow never publishes to npm — that's release.yml, on a pushed v* tag.
+# This workflow never publishes to npm — that's release.yml, when main's package.json version is untagged.
 # The site renders the library from src/, so it deploys whenever main's source or docs change.
 #
 # Image published (tagged :latest and :<commit sha>, for rolling back):

@@ -1,53 +1,101 @@
 name: Release
 
+# Releases whatever main's versions say. For each target in .github/releases.json whose version has no
+# tag yet (v<version> for the library, site-v<version> for the site), after the checks pass:
+#   library → build, publish to npm, then tag this commit and create the GitHub Release
+#   site    → tag this commit and create a GitHub Release (it deploys through site-deploy.yml)
+# Release notes are the version's CHANGELOG section. Bump the version and run
+# `pnpm release:prepare` on the branch; merging is the release. See docs/releasing.md.
+#
+# Safe to re-run: a version already on npm isn't published again, and a target whose tag exists is skipped.
+# Tags are made with GITHUB_TOKEN, so they don't start other workflows; nothing here listens for tags.
+
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  release:
-    name: Publish release
+  plan:
+    name: Find untagged versions
+    runs-on: ubuntu-latest
+    outputs:
+      library: ${{ steps.status.outputs.library }}
+      library_version: ${{ steps.status.outputs.library_version }}
+      library_tag: ${{ steps.status.outputs.library_tag }}
+      site: ${{ steps.status.outputs.site }}
+      site_tag: ${{ steps.status.outputs.site_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Every untagged version has a changelog section
+        run: node scripts/release.mjs check
+      - id: status
+        run: node scripts/release.mjs status --github-output
+
+  checks:
+    needs: plan
+    if: needs.plan.outputs.library == 'true' || needs.plan.outputs.site == 'true'
+    uses: ./.github/workflows/checks.yml
+
+  library:
+    name: Publish achery-ui ${{ needs.plan.outputs.library_tag }}
+    needs: [plan, checks]
+    if: needs.plan.outputs.library == 'true'
     runs-on: ubuntu-latest
     environment: release
     permissions:
       contents: write
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: pnpm/action-setup@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
           registry-url: 'https://registry.npmjs.org'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Extract version from tag
-        id: pkg
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Extract changelog section
-        run: |
-          VERSION="${{ steps.pkg.outputs.version }}"
-          awk "/^## \[$VERSION\]/{found=1; next} found && /^## \[/{exit} found{print}" CHANGELOG.md > /tmp/release_notes.md
-
-      - name: Build
-        run: pnpm build
-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - name: Publish to npm
-        run: pnpm publish --no-git-checks --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Create GitHub Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.plan.outputs.library_version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            --title "$GITHUB_REF_NAME" \
-            --notes-file /tmp/release_notes.md
+          NAME=$(node -p "require('./package.json').name")
+          if [ -n "$(npm view "$NAME@$VERSION" version 2>/dev/null)" ]; then
+            echo "$NAME@$VERSION is already on npm; skipping publish"
+          else
+            pnpm publish --no-git-checks --access public
+          fi
+      - name: Tag and create the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.plan.outputs.library_tag }}
+        run: |
+          node scripts/release.mjs notes library > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --latest
+
+  site:
+    name: Tag site ${{ needs.plan.outputs.site_tag }}
+    needs: [plan, checks]
+    if: needs.plan.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag and create the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.plan.outputs.site_tag }}
+        run: |
+          node scripts/release.mjs notes site > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --latest=false

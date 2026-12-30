@@ -1,7 +1,7 @@
 name: Checks
 
-# Library typecheck, site typecheck, tests and a strict site build. Runs on pull requests and branch
-# pushes, and is called by site-deploy.yml before it builds the image.
+# Release check, library typecheck, site typecheck, tests and a strict site build. Runs on pull requests
+# and branch pushes, and is called by site-deploy.yml and release.yml before they build or publish.
 
 on:
   pull_request:
@@ -10,6 +10,20 @@ on:
   workflow_call:
 
 jobs:
+  release-check:
+    name: Release check
+    # A bumped version needs its changelog section before merge, because merging releases it
+    # (release.yml). Fix with `pnpm release:prepare`. See docs/releasing.md.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/release.mjs check
+
   checks:
     name: Typecheck & test
     runs-on: ubuntu-latest
