@@ -61,6 +61,10 @@ achery-workshop is the reference setup. Other Achery repos copy it (see [Adoptin
    write one job per target. Most app targets only need the *Tag and create the GitHub Release* step;
    anything that should happen on a release (an EAS build or submit, a Docker image tagged with the
    version, an npm publish) goes in that target's job, before the tag step.
+   With npm trusted publishing (OIDC, no `NPM_TOKEN`), keep the workflow file named `release.yml` and the
+   job's `environment: release`, since npmjs.com is bound to both. The job also needs `id-token: write` and
+   npm 11.5.1 or newer, and has to publish with `npm publish`, not pnpm. `achery-specs` and `achery-control`
+   both work this way.
 5. Before the first merge, make sure every target's current version is either tagged or has a changelog
    section, or the first run fails `check`: `node scripts/release.mjs check` tells you which.
 6. Replace "tag it after merging" in the repo's `CLAUDE.md` with "run `pnpm release:prepare` before

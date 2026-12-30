@@ -47,7 +47,7 @@ jobs:
     uses: ./.github/workflows/checks.yml
 
   library:
-    name: Publish achery-ui ${{ needs.plan.outputs.library_tag }}
+    name: Publish library
     needs: [plan, checks]
     if: needs.plan.outputs.library == 'true'
     runs-on: ubuntu-latest
@@ -84,7 +84,7 @@ jobs:
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --latest
 
   site:
-    name: Tag site ${{ needs.plan.outputs.site_tag }}
+    name: Tag site
     needs: [plan, checks]
     if: needs.plan.outputs.site == 'true'
     runs-on: ubuntu-latest
