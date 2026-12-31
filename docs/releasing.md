@@ -42,6 +42,84 @@ achery-workshop is the reference setup. Other Achery repos copy it (see [Adoptin
 - **Tags made with `GITHUB_TOKEN` don't start other workflows**, so everything that has to happen on a
   release happens inside `release.yml`. Don't add `on: push: tags` workflows; add a job to `release.yml`.
 
+## Expo apps: a version is a release, a fingerprint is a store build
+
+The Achery apps used to make a store build for every version bump (`runtimeVersion: { policy:
+'appVersion' }`). On EAS's free plan, with several apps, that runs out of iOS builds, and most bumps are
+JS that could have gone over the air. So an app decides the two separately:
+
+- **A version is a release.** Bump it whenever a change deserves release notes. Merging tags it and
+  writes the GitHub Release, as above. Nothing is built for it: its JS goes out over the air.
+- **A native fingerprint is a store build.** The runtime version is a hash of the app's native inputs
+  (`runtimeVersion: { policy: 'fingerprint' }`). When a merge makes a fingerprint that has no store
+  build yet, CI builds it. OTA updates reach exactly the builds whose native code matches, whatever
+  version they were built at.
+
+One rule ties them together. **A native change still bumps the version, in its own PR:** App Store
+Connect won't take a new build for a version that's already live. So an installed app has two versions,
+the one it runs (its JS, moved on by every update) and the store build's, and Settings shows both.
+
+### The pieces in an app
+
+| File | What it does |
+|---|---|
+| `apps/mobile/app.config.ts` | `runtimeVersion: { policy: 'fingerprint' }` |
+| `apps/mobile/fingerprint.config.js` | What counts as native, read by everything that works out the runtime version (EAS's builders, `eas update`, CI's plan). Hashes only the `package.json` scripts a build or install runs. Leaves `eas.json` out. Adds native code the fingerprint can't see in `extraSources`: a widget's or share extension's sources, a local module, `plugins/` |
+| `.github/workflows/release.yml` | `plan` works out each platform's fingerprint (`expo-updates`' `runtimeversion:resolve`) and asks EAS for a production build with that runtime version (`eas build:list --runtime-version`). Then the jobs run: the checks, the release (tag and notes, as in the library), one `eas build` per platform that has none, and the iOS submit, by build id |
+| `.github/workflows/native-check.yml` + `scripts/check-native-changes.mjs` | On PRs: if the version is already tagged and the fingerprint differs from the tag's, fail and ask for a bump. Each commit is fingerprinted with its own `fingerprint.config.js` |
+| `.github/workflows/mobile-ota.yml` | `eas update` on every merge that touches the app, after the checks. It no longer waits on the native check: an update can't reach a build with other native code |
+| `apps/mobile/eas.json` | `appVersionSource: remote` and `autoIncrement` (EAS hands out build numbers). `APP_VARIANT: production` in the preview and production profiles |
+| Settings | The store build (`expo-application`'s `nativeApplicationVersion` and `nativeBuildVersion`) beside the running version |
+
+### Details that matter
+
+- **Each new build is checked against the plan's hash.** If EAS's builder worked out a different runtime
+  version, no update from CI would ever reach that build, so the build job fails, with a hint to run
+  `eas fingerprint:compare`. The Mac, EAS's builders and Linux CI agree when the inputs agree: Detent's
+  iOS hash matched on all three.
+- **`APP_VARIANT` must not leak in.** A dev `APP_VARIANT=development` in a shell or `.env` changes the app
+  config (name, icons), so a local build's checkout and its build copy hash differently and EAS stops with
+  "runtime version mismatch". Setting it in the build profiles fixes that.
+- **`sourceSkips` replaces the default set**, so OR it in:
+  `DEFAULT_SOURCE_SKIPS | SourceSkips.PackageJsonScriptsAll`.
+- **An extension's JS never takes updates.** `expo-share-extension` bundles its JS into the extension and
+  leaves `expo-updates` out. List those files in `extraSources`, so changing them makes the store build
+  that is the only way they reach anyone (Aperture, Linkage).
+- **One job per platform, then the submit.** A platform that fails re-runs on its own, a failed submit
+  re-runs without a build, and an Android failure doesn't hold back the iOS submit (`!cancelled()`, with
+  the build's result `success` or `failure`). A store build that never happened is retried by the next
+  merge, because its fingerprint still has no build.
+- **Build both platforms.** Android is built even where it isn't submitted yet (no Google Play key in
+  `eas.json`). The first Android build may need `eas credentials -p android` run once, so EAS has a
+  keystore.
+
+### Building on a Mac instead of EAS
+
+Out of EAS builds, or want to keep them:
+
+1. Merge with `[skip ci]` in the merge subject.
+2. Build and submit from that commit:
+   `eas build --platform ios --profile production --local`, then
+   `eas submit --platform ios --profile production --path <the .ipa>`.
+3. Run the workflow (*Run workflow*: `built_locally: ios`, `commit: <the merge commit>`).
+
+The run releases the version, builds whatever else is missing, and records the local build as a
+`built/ios/<fingerprint>` tag, so later merges don't build it again. Its other inputs are `build`
+(`auto` builds what's missing; `both`, `ios`, `android` force it; `none`), `submit` and `commit`.
+`release.mjs` lists only its targets' tag prefixes, so `built/*` tags don't count as releases.
+
+### Variations
+
+- **Fusee: the release isn't the phone's version.** Its tags are the server, web and site's release.
+  The phone takes a release's version only with a native change, so its version is always the release
+  its native code came with, and that release's tag is the native check's baseline. Its check also
+  fails an untagged phone version that isn't the release's, which would otherwise never be tagged.
+- **Aludel's default branch is `master`.** The template's `branches: [main]` and its "is this commit on
+  `main`" check change with it.
+- **Version gates.** The control service's minimum and blocked versions compare the version the app
+  reports, which is now its JS version. An update can move an old store build past a minimum version,
+  so a gate meant for a build that lacks some native code no longer stops that build.
+
 ## Adopting it in another Achery repo
 
 1. Copy `scripts/release.mjs` unchanged, and the `release:*` scripts from `package.json` (or call
@@ -63,10 +141,9 @@ achery-workshop is the reference setup. Other Achery repos copy it (see [Adoptin
    write one job per target. Most app targets only need the *Tag and create the GitHub Release* step;
    anything that should happen on a release (an EAS build or submit, a Docker image tagged with the
    version, an npm publish) goes in that target's job, before the tag step.
-   An Expo app with `runtimeVersion: { policy: 'appVersion' }` builds on a bump: build → tag → submit,
-   so a failed submit can be re-run without a second build, and the tag (the native check's baseline)
-   lands only once a build exists. OTA updates keep running from `mobile-ota.yml` with no version change.
-   Detent is the reference.
+   An Expo app releases differently: its store builds follow the native fingerprint, not the version.
+   See [Expo apps](#expo-apps-a-version-is-a-release-a-fingerprint-is-a-store-build); Detent is the
+   reference.
    With npm trusted publishing (OIDC, no `NPM_TOKEN`), keep the workflow file named `release.yml` and the
    job's `environment: release`, since npmjs.com is bound to both. The job also needs `id-token: write` and
    npm 11.5.1 or newer, and has to publish with `npm publish`, not pnpm. `achery-specs` and `achery-control`
