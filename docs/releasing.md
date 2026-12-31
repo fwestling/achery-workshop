@@ -116,9 +116,11 @@ The run releases the version, builds whatever else is missing, and records the l
   fails an untagged phone version that isn't the release's, which would otherwise never be tagged.
 - **Aludel's default branch is `master`.** The template's `branches: [main]` and its "is this commit on
   `main`" check change with it.
-- **Version gates.** The control service's minimum and blocked versions compare the version the app
-  reports, which is now its JS version. An update can move an old store build past a minimum version,
-  so a gate meant for a build that lacks some native code no longer stops that build.
+- **Version gates.** The control service compares the version the app reports, which is now its JS
+  version. `minVersion` still forces out builds without some native code: after a native change they
+  get no more updates (every update is made for the new fingerprint), so they stay below the version
+  that made it. But `blockedVersions` can't name a store build: once an update reaches it, it reports
+  the update's version.
 
 ## Adopting it in another Achery repo
 
