@@ -14,6 +14,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Release: `scripts/release.mjs` and `pnpm release:prepare | release:check | release:status`; a `Release check` CI job fails a bumped version that has no changelog section
 - Release: the release jobs have plain names; a skipped job showed its unevaluated `${{ … }}` name
 - Release: `scripts/release.mjs` reads a version from a JS/TS config (Expo's `app.config.ts`), and a target's `matchFiles` must carry the same version
+- Docs: `docs/releasing.md` describes how the Expo apps release: a version is a release, and a native fingerprint with no store build gets one
 
 ### Fixed
 - Changelog: 0.37.0's entries were still under `[Unreleased]`, so the v0.37.0 GitHub Release had empty notes
