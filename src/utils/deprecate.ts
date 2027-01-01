@@ -6,7 +6,7 @@ const isDev = () =>
   typeof process === 'undefined' || process.env?.['NODE_ENV'] !== 'production'
 
 /** Warns once per message, outside production builds. */
-export function warnDeprecated(message: string) {
+export function warnOnce(message: string) {
   if (!isDev() || warned.has(message)) return
   warned.add(message)
   // eslint-disable-next-line no-console
@@ -16,6 +16,6 @@ export function warnDeprecated(message: string) {
 /** Warns once, after mount, when `when` is true. */
 export function useDeprecation(when: boolean, message: string) {
   useEffect(() => {
-    if (when) warnDeprecated(message)
+    if (when) warnOnce(message)
   }, [when, message])
 }

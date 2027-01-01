@@ -4,6 +4,9 @@ import { controlLabel } from '../../theme/typeStyles'
 
 export const root = style({
   display: 'inline-flex',
+  // As wide as its segments, even in a column or grid that stretches its children
+  width: 'fit-content',
+  maxWidth: '100%',
   border: `1px solid ${vars.color.border}`,
 })
 

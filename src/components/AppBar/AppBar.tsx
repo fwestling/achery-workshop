@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { Glyph } from '../../glyphs/Glyph'
 import { Button } from '../Button/Button'
 import { Avatar } from '../Avatar/Avatar'
-import { accentColors, accentColorNames } from '../../tokens/accents'
+import { accentColors, pickableAccents } from '../../tokens/accents'
 import type { AccentColor } from '../../types/theme'
 import { useAppBarSearch } from '../../context/AppBarSearchContext'
 import * as styles from './AppBar.css'
@@ -180,7 +180,7 @@ export function AppBar({
         <div className={styles.actionsInner}>
           {onAccentChange && (
             <div className={styles.accentPicker} role="group" aria-label="Brand colour">
-              {accentColorNames.map(name => (
+              {pickableAccents.map(name => (
                 <button
                   key={name}
                   className={styles.accentSwatch}

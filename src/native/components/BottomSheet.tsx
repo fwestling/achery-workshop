@@ -5,8 +5,10 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { spacing } from 'achery-ui/tokens'
+import { palette, spacing } from 'achery-ui/tokens'
+import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useTheme } from '../theme/ThemeContext'
+import type { GlyphName } from '../../types/components'
 import { Glyph } from './Glyph'
 
 export interface BottomSheetProps {
@@ -52,8 +54,8 @@ export interface BottomSheetProps {
  *
  * Achery rules:
  * - 2px ink top-rule (not a soft pill handle)
- * - Tracing-paper scrim: semi-transparent ink overlay behind the sheet
- * - Slide animation ≤320ms
+ * - Scrim: `palette.inkDeep` at 60%, in both themes
+ * - Slide animation ≤320ms; with Reduce Motion it appears in place
  * - Square corners — never iOS soft-corner card
  * - Content rows should use the 44px touch floor (callers' responsibility)
  *
@@ -79,6 +81,7 @@ export const BottomSheet = ({
   const insets = useSafeAreaInsets()
   const { height: windowHeight } = useWindowDimensions()
 
+  const reduceMotion = useReduceMotion()
   const slideAnim = useRef(new Animated.Value(0)).current  // 0 = hidden (translated down), 1 = visible
   const scrimAnim = useRef(new Animated.Value(0)).current
 
@@ -100,7 +103,10 @@ export const BottomSheet = ({
   }, [avoidKeyboard, insets.bottom])
 
   useEffect(() => {
-    if (open) {
+    if (reduceMotion) {
+      slideAnim.setValue(open ? 1 : 0)
+      scrimAnim.setValue(open ? 1 : 0)
+    } else if (open) {
       Animated.parallel([
         Animated.timing(slideAnim, {
           toValue: 1,
@@ -127,7 +133,7 @@ export const BottomSheet = ({
         }),
       ]).start()
     }
-  }, [open, slideAnim, scrimAnim])
+  }, [open, slideAnim, scrimAnim, reduceMotion])
 
   // Translate from 100% (off-screen below) to 0% (in place).
   // We use a fixed large value since we don't know the sheet height upfront;
@@ -139,7 +145,7 @@ export const BottomSheet = ({
 
   const scrimOpacity = scrimAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [0, 0.55],
+    outputRange: [0, 0.6],
   })
 
   return (
@@ -150,11 +156,11 @@ export const BottomSheet = ({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      {/* Scrim — tracing-paper ink overlay */}
+      {/* Scrim */}
       <Animated.View
         style={{
           ...StyleSheet.absoluteFillObject,
-          backgroundColor: tokens.rule,
+          backgroundColor: palette.inkDeep,
           opacity: scrimOpacity,
         }}
       />
@@ -264,53 +270,78 @@ export const BottomSheet = ({
 }
 
 /**
- * A single row inside a BottomSheet — 44px touch target, hairline divider,
- * optional danger tint.
+ * A single row inside a BottomSheet — 44px touch target, hairline divider. Optionally a glyph, a line of
+ * detail, a value, and a tick for the one chosen from a set.
  *
  * @example
  * ```tsx
- * <SheetRow label="Archive" onPress={handleArchive} />
- * <SheetRow label="Delete" onPress={handleDelete} danger />
+ * <SheetRow label="Archive" glyph="archive" onPress={handleArchive} />
+ * <SheetRow label="Sort by" value="Name" onPress={openSort} />
+ * <SheetRow label="Name" detail="A to Z" checked={sort === 'name'} onPress={() => setSort('name')} />
+ * <SheetRow label="Delete" glyph="trash" onPress={handleDelete} danger />
  * ```
  */
 export interface SheetRowProps {
   label: string
   onPress: () => void
-  /** Tint the label with the danger colour. */
+  /** Glyph before the label. Use it on every row of a sheet or on none. */
+  glyph?: GlyphName
+  /** A second line under the label, kept to one line. */
+  detail?: string
+  /** The current value, at the end of the row. */
+  value?: string
+  /**
+   * For a row that is one choice from a set: `true` ticks it, `false` says it isn't the chosen one. Screen
+   * readers then hear a radio button. Leave it out for rows that act.
+   */
+  checked?: boolean
+  /** Tint the label and glyph with the danger colour. */
   danger?: boolean
-  /** Render a right-side value or accessory. */
+  /** Render a right-side accessory, after `value` and the tick. */
   accessory?: React.ReactNode
   disabled?: boolean
 }
 
-export const SheetRow = ({ label, onPress, danger = false, accessory, disabled = false }: SheetRowProps) => {
+export const SheetRow = ({
+  label, onPress, glyph, detail, value, checked, danger = false, accessory, disabled = false,
+}: SheetRowProps) => {
   const { tokens, font } = useTheme()
+  const color = danger ? tokens.danger : tokens.fg
   return (
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.7}
-      accessibilityRole="button"
+      accessibilityRole={checked === undefined ? 'button' : 'radio'}
+      // aria-checked rather than accessibilityState: React Native reads both, react-native-web only this
+      {...(checked !== undefined ? { 'aria-checked': checked } : {})}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        gap: spacing.sp5,
         minHeight: 44,
         paddingHorizontal: spacing.sp6,
+        paddingVertical: spacing.sp3,
         borderBottomWidth: 1,
         borderBottomColor: tokens.borderMute,
         opacity: disabled ? 0.4 : 1,
       }}
     >
-      <Text
-        style={{
-          fontSize: 14,
-          color: danger ? tokens.danger : tokens.fg,
-          ...font('body', danger ? 'semibold' : 'regular'),
-        }}
-      >
-        {label}
-      </Text>
+      {glyph && <Glyph name={glyph} size={20} color={color} />}
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 14, color, ...font('body', danger ? 'semibold' : 'regular') }}>{label}</Text>
+        {detail && (
+          <Text numberOfLines={1} style={{ fontSize: 13, color: tokens.fg2, ...font('body') }}>
+            {detail}
+          </Text>
+        )}
+      </View>
+      {value && (
+        <Text numberOfLines={1} style={{ maxWidth: '50%', fontSize: 14, color: tokens.fg2, ...font('body') }}>
+          {value}
+        </Text>
+      )}
+      {checked && <Glyph name="tick" size={20} color={tokens.accent} />}
       {accessory}
     </TouchableOpacity>
   )

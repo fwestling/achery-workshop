@@ -54,6 +54,10 @@ export const lightTokens = {
   success: palette.success,
   warn: palette.ochre,
   danger: palette.rust,
+  // A danger button's fill: the same deep red in both themes, so it can't be mistaken for a coral accent.
+  // Always with a `border` edge. `danger` is for error text and marks.
+  dangerFill: palette.rust,
+  onDanger: palette.paper,
   info: palette.plumMid,
 
   selectionBg: palette.ochre,
@@ -93,6 +97,8 @@ export const darkTokens = {
   warn: palette.ochre,
   // Error text in dark: 6.1:1 on bg, 4.7:1 on surface2. Errors always carry a word or icon too.
   danger: palette.rustLight,
+  dangerFill: palette.rust,
+  onDanger: palette.cream,
   info: palette.plumMid,
 
   selectionBg: palette.mossLight,

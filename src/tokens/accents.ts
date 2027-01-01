@@ -117,7 +117,16 @@ export const accentColors: Record<AccentColor, {
   },
 } as const
 
+/** Every accent that renders, including ones no longer offered. Use it to check a stored choice. */
 export const accentColorNames = Object.keys(accentColors) as AccentColor[]
+
+/**
+ * The accents to offer in a picker, in order. Leaves out rust (it reads as danger), copper (a metal) and olive
+ * (moss's old name): those three still render for anyone who already chose them.
+ */
+export const pickableAccents = [
+  'terracotta', 'amber', 'ochre', 'moss', 'fern', 'verdigris', 'slate', 'woad', 'plum', 'mauve', 'blush',
+] as const satisfies readonly AccentColor[]
 
 /**
  * The metal each accent pairs with, for decoration (hairlines, rules, ornament). Warm accents take silver,

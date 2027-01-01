@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
+import { useState } from 'react'
 import { Modal } from './Modal'
 import { Button } from '../Button/Button'
 import { Field, Input, Textarea, Select } from '../Input/Input'
@@ -131,3 +132,41 @@ export const ScrollableBody: Story = {
     </Modal>
   ),
 }
+
+const FormDemo = () => {
+  const [open, setOpen] = useState(false)
+  const [saved, setSaved] = useState<string>()
+  return (
+    <>
+      <Button variant="accent" glyph="plus" onClick={() => setOpen(true)}>New location</Button>
+      {saved !== undefined && <p style={{ fontSize: 14 }}>Added “{saved}”.</p>}
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="New location for the autumn stores"
+        onSubmit={(event) => {
+          setSaved(String(new FormData(event.currentTarget).get('name')))
+          setOpen(false)
+        }}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary">Add location</Button>
+          </>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <Field label="Name">
+            <Input name="name" placeholder="e.g. Top shelf" required autoFocus />
+          </Field>
+          <Field label="Notes" hint="Enter adds a line. Ctrl Enter or ⌘ Enter adds the location.">
+            <Textarea name="notes" rows={3} />
+          </Field>
+        </div>
+      </Modal>
+    </>
+  )
+}
+
+/** With `onSubmit` the dialog is a form: Enter in a field submits it. */
+export const Form: Story = { render: () => <FormDemo /> }

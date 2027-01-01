@@ -70,3 +70,24 @@ export const Disabled: Story = {
     />
   ),
 }
+
+/** In a column, which stretches its children, the control stays as wide as its segments. */
+export const InAColumn: Story = {
+  render: () => {
+    const [v, setV] = useState<string | null>('light')
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '360px' }}>
+        <span style={{ fontSize: 14 }}>Theme</span>
+        <SegmentedControl
+          options={[
+            { value: 'light', label: 'Light' },
+            { value: 'system', label: 'System' },
+            { value: 'dark', label: 'Dark' },
+          ]}
+          value={v}
+          onChange={setV}
+        />
+      </div>
+    )
+  },
+}

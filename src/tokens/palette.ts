@@ -70,26 +70,14 @@ export const palette = {
   blushDeep: '#713f45', // oklch(43% 0.07 12)
   blushLight: '#bc848a', // oklch(67% 0.07 12)
 
-  // Retired with the material system (Dec 2026): leather, wood and copperPatina stay only while the design
-  // system's tokens.json still lists them (designSystem.test checks every swatch). No token or component uses them.
-  leather: '#6b3a26',
-  leatherDeep: '#4a2418',
-  leatherMid: '#8a4e34',
-  leatherLight: '#a86a48',
-
   // Metals: gold, silver and copper are decoration only (hairlines, rules, ornament), never text or fills.
   copper: '#b8742a',
   copperDeep: '#8a531a',
   copperLight: '#d68f48',
-  copperPatina: '#5a7a6a',
 
   silver: '#a8a098',
   silverDeep: '#6e6a62',
   silverLight: '#c8c0b6',
-
-  wood: '#7a5a3a',
-  woodLight: '#a88660',
-  woodDeep: '#4a3422',
 
   // Gold — a metal. Brighter and yellower than ochre, kept well clear of it.
   gold: '#dbb73f',

@@ -50,6 +50,8 @@ globalStyle('[data-achery-root], :root[data-achery-root]', {
     '--achery-color-success': vars.color.success,
     '--achery-color-warn': vars.color.warn,
     '--achery-color-danger': vars.color.danger,
+    '--achery-color-dangerFill': vars.color.dangerFill,
+    '--achery-color-onDanger': vars.color.onDanger,
     '--achery-color-info': vars.color.info,
     '--achery-color-selectionBg': vars.color.selectionBg,
     '--achery-color-selectionFg': vars.color.selectionFg,
@@ -67,6 +69,26 @@ globalStyle('[data-achery-root], :root[data-achery-root]', {
     '--achery-space-sp7': vars.space.sp7,
     '--achery-space-sp8': vars.space.sp8,
     '--achery-space-sp9': vars.space.sp9,
+  },
+})
+
+// The browser's own parts (scrollbars, date pickers, selects) follow the theme. AcheryProvider puts these
+// attributes on <html> too, which is where the page's scrollbar reads it.
+globalStyle('[data-achery-root][data-theme="light"]', { colorScheme: 'light' })
+globalStyle('[data-achery-root][data-theme="dark"]', { colorScheme: 'dark' })
+
+// Reduced motion: everything timed with the duration tokens (transitions, dialogs, toasts, tooltips) happens at
+// once. Not zero, so the animationend events Radix waits for before unmounting still fire. The loading spinner keeps
+// turning, since it says something is happening; Skeleton and ProgressBar handle their own timings.
+globalStyle('[data-achery-root][data-theme]', {
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      vars: {
+        [vars.duration.fast]: '0.01ms',
+        [vars.duration.base]: '0.01ms',
+        [vars.duration.slow]: '0.01ms',
+      },
+    },
   },
 })
 

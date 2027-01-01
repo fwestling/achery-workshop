@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, Animated, Easing, View } from 'react-native'
+import { Animated, Easing, View } from 'react-native'
 import type { LayoutChangeEvent, ViewStyle } from 'react-native'
+import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useTheme } from '../theme/ThemeContext'
 
 interface BaseProps {
@@ -30,25 +31,6 @@ export type ProgressBarProps = DeterminateProps | IndeterminateProps
 /** The sliding segment's share of the track. */
 const SEGMENT = 0.3
 const SWEEP_MS = 1200
-
-/** Follows the system Reduce Motion setting. */
-const useReduceMotion = () => {
-  const [reduce, setReduce] = useState(false)
-  useEffect(() => {
-    let live = true
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((on) => {
-        if (live) setReduce(on)
-      })
-      .catch(() => {})
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce)
-    return () => {
-      live = false
-      sub.remove()
-    }
-  }, [])
-  return reduce
-}
 
 const Sweep = ({ height, color }: { height: number; color: string }) => {
   const reduceMotion = useReduceMotion()

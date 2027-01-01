@@ -16,8 +16,11 @@ export default defineConfig([
     outDir: 'dist',
     external: ['react', 'react-dom'],
     esbuildPlugins: [vanillaExtractPlugin()],
+    // The brand fonts: copied to dist/fonts and linked from index.css
+    loader: { '.woff2': 'file' },
     esbuildOptions(options) {
       options.jsx = 'automatic'
+      options.assetNames = 'fonts/[name]'
     },
   },
   {

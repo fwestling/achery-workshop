@@ -22,6 +22,8 @@ Add the stylesheet once at your app entry point:
 import 'achery-ui/style.css'
 ```
 
+It brings the brand fonts too (Roboto Slab, Space Grotesk, JetBrains Mono), so there is no font link to add.
+
 ## Wrap your app
 
 Place `AcheryProvider` once at the top of your tree:
@@ -59,7 +61,7 @@ function RecipeCard({ recipe }) {
 | Import | Contents | React Native safe? |
 |:---|:---|:---|
 | `achery-ui` | All components + theme | No (DOM + CSS) |
-| `achery-ui/style.css` | Component styles | No |
+| `achery-ui/style.css` | Component styles and the three brand fonts | No |
 | `achery-ui/tokens` | Design tokens as TypeScript values | **Yes** |
 | `achery-ui/native` | React Native components + `NativeThemeProvider` | **Yes** |
 

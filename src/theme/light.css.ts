@@ -31,6 +31,8 @@ createGlobalTheme('[data-achery-root][data-theme="light"]', vars, {
     success: t.success,
     warn: t.warn,
     danger: t.danger,
+    dangerFill: t.dangerFill,
+    onDanger: t.onDanger,
     info: t.info,
     selectionBg: t.selectionBg,
     selectionFg: t.selectionFg,

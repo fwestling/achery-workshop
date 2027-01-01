@@ -4,7 +4,8 @@ import {
   useWindowDimensions,
   type ViewStyle,
 } from 'react-native'
-import { spacing } from 'achery-ui/tokens'
+import { palette, spacing } from 'achery-ui/tokens'
+import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useTheme } from '../theme/ThemeContext'
 import { Text } from './Text'
 
@@ -53,8 +54,8 @@ const widths: Record<NonNullable<ModalProps['size']>, number> = { sm: 400, md: 5
  *
  * Achery rules:
  * - Square corners, 1.5px ink border, hard stamp shadow
- * - Tracing-paper scrim (ink at 55%)
- * - Fade + 8px rise, ≤220ms
+ * - Scrim: `palette.inkDeep` at 60%, in both themes
+ * - Fade + 8px rise, ≤220ms; with Reduce Motion it appears in place
  * - The body scrolls when content outgrows the screen
  *
  * For a yes/no question, prefer `useConfirm()` (ConfirmDialogProvider).
@@ -85,12 +86,16 @@ export const Modal = ({
 }: ModalProps) => {
   const { tokens } = useTheme()
   const { width: windowWidth, height: windowHeight } = useWindowDimensions()
+  const reduceMotion = useReduceMotion()
   const anim = useRef(new Animated.Value(0)).current
   // Stay mounted through the exit animation, then unmount the RN Modal.
   const [mounted, setMounted] = useState(open)
 
   useEffect(() => {
-    if (open) {
+    if (reduceMotion) {
+      anim.setValue(open ? 1 : 0)
+      setMounted(open)
+    } else if (open) {
       setMounted(true)
       Animated.timing(anim, { toValue: 1, duration: 220, useNativeDriver: true }).start()
     } else {
@@ -98,7 +103,7 @@ export const Modal = ({
         if (finished) setMounted(false)
       })
     }
-  }, [open, anim])
+  }, [open, anim, reduceMotion])
 
   const dismiss = dismissible ? onClose : undefined
   const hasHeader = title != null || description != null || (dismissible && showClose)
@@ -115,8 +120,8 @@ export const Modal = ({
       <Animated.View
         style={{
           position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: tokens.rule,
-          opacity: anim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }),
+          backgroundColor: palette.inkDeep,
+          opacity: anim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.6] }),
         }}
       />
       <Pressable

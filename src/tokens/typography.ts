@@ -53,5 +53,6 @@ export const letterSpacings = {
   widest: '0.06em',
 } as const
 
+/** The brand fonts from Google Fonts. Only for a page that doesn't import `achery-ui/style.css`, which has them. */
 export const googleFontsUrl =
   'https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap'

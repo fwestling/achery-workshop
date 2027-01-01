@@ -6,8 +6,8 @@ import { usage } from '../../foundations/designSystem'
 
 const THEMES: Theme[] = ['light', 'dark']
 
-/** `paperWarm` → family `paper`; `copperPatina` → `copper`. Families keep palette.ts order. */
-const familyOf = (key: string) => key.replace(/(Deep|Light|Mid|Warm|Toasted|Soft|Patina)$/, '')
+/** `paperWarm` → family `paper`; `copperDeep` → `copper`. Families keep palette.ts order. */
+const familyOf = (key: string) => key.replace(/(Deep|Light|Mid|Warm|Toasted|Soft)$/, '')
 
 const FAMILIES = Object.keys(palette).reduce<{ name: string; keys: string[] }[]>((acc, key) => {
   const name = familyOf(key)

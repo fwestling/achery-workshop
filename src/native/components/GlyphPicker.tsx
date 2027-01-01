@@ -6,6 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { ViewStyle } from 'react-native'
 import { spacing } from 'achery-ui/tokens'
+import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useTheme } from '../theme/ThemeContext'
 import { GlyphCategories, searchGlyphs, glyphLabel } from '../../glyphs/glyphMeta'
 import type { GlyphName } from '../../types/components'
@@ -33,6 +34,7 @@ export const GlyphPicker = ({
   style,
 }: GlyphPickerProps) => {
   const { tokens, font } = useTheme()
+  const reduceMotion = useReduceMotion()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
 
@@ -101,7 +103,7 @@ export const GlyphPicker = ({
       <Modal
         visible={open}
         transparent
-        animationType="slide"
+        animationType={reduceMotion ? 'none' : 'slide'}
         onRequestClose={handleClose}
       >
         <TouchableWithoutFeedback onPress={handleClose}>

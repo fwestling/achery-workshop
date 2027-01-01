@@ -309,12 +309,13 @@ export function Table<T extends { [K in string]: unknown }>({
             </select>
           )}
           <div className={styles.paginationControls}>
-            <button className={styles.pageNavButton} onClick={() => onPageChange?.(0)} disabled={isFirstPage} aria-label="First page">«</button>
-            <button className={styles.pageNavButton} onClick={() => onPageChange?.(pageIndex - 1)} disabled={isFirstPage} aria-label="Previous page">‹</button>
+            <button type="button" className={styles.pageNavButton} onClick={() => onPageChange?.(0)} disabled={isFirstPage} aria-label="First page">«</button>
+            <button type="button" className={styles.pageNavButton} onClick={() => onPageChange?.(pageIndex - 1)} disabled={isFirstPage} aria-label="Previous page">‹</button>
             {buildPageWindow(pageIndex, totalPages, paginationWindow).map((entry, i) =>
               entry === null
                 ? <span key={`ellipsis-${i}`} className={styles.paginationEllipsis}>…</span>
                 : <button
+                    type="button"
                     key={entry}
                     className={entry === pageIndex ? styles.pageButtonActive : styles.pageButton}
                     onClick={() => onPageChange?.(entry)}
@@ -324,8 +325,8 @@ export function Table<T extends { [K in string]: unknown }>({
                     {entry + 1}
                   </button>
             )}
-            <button className={styles.pageNavButton} onClick={() => onPageChange?.(pageIndex + 1)} disabled={isLastPage} aria-label="Next page">›</button>
-            <button className={styles.pageNavButton} onClick={() => onPageChange?.(totalPages - 1)} disabled={isLastPage} aria-label="Last page">»</button>
+            <button type="button" className={styles.pageNavButton} onClick={() => onPageChange?.(pageIndex + 1)} disabled={isLastPage} aria-label="Next page">›</button>
+            <button type="button" className={styles.pageNavButton} onClick={() => onPageChange?.(totalPages - 1)} disabled={isLastPage} aria-label="Last page">»</button>
           </div>
         </div>
       )}

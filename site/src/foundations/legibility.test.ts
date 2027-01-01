@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { accentColors, accentColorNames, darkTokens, lightTokens, metalColors, metalNames } from 'achery-ui/tokens'
+import { accentColors, accentColorNames, darkTokens, lightTokens, metalColors, metalNames, pickableAccents } from 'achery-ui/tokens'
 import { contrast } from './contrast'
 
 // The December 2026 legibility pass, as checks. Contrast is measured on every ground a token sits on; the
@@ -31,8 +31,8 @@ describe('Text tokens', () => {
       expect(contrast(t.accentFg, t.accent)).toBeGreaterThanOrEqual(4.5)
     })
 
-    it(`${theme}: danger buttons' onRust reads at 4.5:1 on danger`, () => {
-      expect(contrast(t.onRust, t.danger)).toBeGreaterThanOrEqual(4.5)
+    it(`${theme}: danger buttons' onDanger reads at 4.5:1 on dangerFill`, () => {
+      expect(contrast(t.onDanger, t.dangerFill)).toBeGreaterThanOrEqual(4.5)
     })
 
     it(`${theme}: the selected segment (bg on fg) is well over 3:1`, () => {
@@ -54,6 +54,14 @@ describe('Accent text', () => {
       expect(t[token]).toBe(theme === 'light' ? a.fg : a.fgDark)
     })
   }
+})
+
+describe('pickableAccents', () => {
+  it('offers eleven accents, each a different colour, without rust, copper or olive', () => {
+    expect(pickableAccents).toHaveLength(11)
+    expect(new Set(pickableAccents.map((a) => accentColors[a].main)).size).toBe(11)
+    for (const left of ['rust', 'copper', 'olive']) expect(pickableAccents).not.toContain(left)
+  })
 })
 
 describe('Metals', () => {

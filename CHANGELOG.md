@@ -9,6 +9,22 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [0.38.0] - 2027-01-01
+
+### Breaking
+- Tokens: `palette` no longer has `leather`, `leatherDeep`, `leatherMid`, `leatherLight`, `wood`, `woodLight`, `woodDeep` or `copperPatina`, retired with the material system. No Achery app uses them
+
+### Added
+- Modal: `onSubmit` makes the dialog a form, so Enter submits (Ctrl Enter or ⌘ Enter in a text area). Give Cancel `type="button"`
+- Native SheetRow: `glyph`, `detail`, `value` and `checked`
+- Tokens: `pickableAccents`, the eleven accents to offer in a picker. `accentColorNames` stays the full list, for checking stored choices
+- Tokens: `dangerFill` and `onDanger`, a danger button's fill and text (also `--achery-color-dangerFill` and `--achery-color-onDanger`)
+- Fonts: `style.css` includes Roboto Slab, Space Grotesk and JetBrains Mono (Latin and extended Latin), so web apps can drop their own font links
+- Native fonts: in development, a warning names each weight missing from `fonts` the first time text uses it
+- Motion: reduced motion is respected. Web transitions and entrances happen at once and Skeleton holds still; native BottomSheet, Modal, GlyphPicker, Toggle, Disclosure and Skeleton follow the system setting, as ProgressBar did
+
 ### Changed
 - Release: merging a version bump to `main` publishes it. `release.yml` now runs on `main`, publishes any untagged version to npm, then tags the merge commit and creates the GitHub Release; pushing a `v*` tag no longer does anything
 - Release: `scripts/release.mjs` and `pnpm release:prepare | release:check | release:status`; a `Release check` CI job fails a bumped version that has no changelog section
@@ -17,6 +33,16 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Docs: `docs/releasing.md` describes how the Expo apps release: a version is a release, and a native fingerprint with no store build gets one
 
 ### Fixed
+- Button: `danger` is the same deep red in both themes, with a `border` edge; it turned coral in dark mode, web and native
+- Modal: titles use the full width beside the close button; they wrapped after a word or two
+- SegmentedControl: no empty band after the last segment when its container stretches it
+- Theme: scrollbars, date pickers and selects follow dark mode (`color-scheme` is set with the theme)
+- AcheryProvider: the saved theme and accent survive a reload in development; StrictMode's second effect run put the defaults back
+- AcheryProvider: changing one `default*` prop no longer resets the other two
+- AppBar: the accent picker offers `pickableAccents`; it showed the same green twice, and a metal
+- Native Modal, BottomSheet: the screen behind dims to `inkDeep` at 60% in both themes; it was cream in dark mode
+- Table: pagination buttons are `type="button"`, so they don't submit a form around the table
+- Docs: `styleguide.md` has the 12px / 0.06em eyebrow; `COMPONENTS.md` no longer lists a floating button as a gap
 - Changelog: 0.37.0's entries were still under `[Unreleased]`, so the v0.37.0 GitHub Release had empty notes
 
 ---
@@ -967,7 +993,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.37.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.38.0...HEAD
+[0.38.0]: https://github.com/fwestling/achery-workshop/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/fwestling/achery-workshop/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/fwestling/achery-workshop/releases/tag/v0.36.0
 [0.35.1]: https://github.com/fwestling/achery-workshop/compare/v0.35.0...v0.35.1

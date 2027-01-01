@@ -42,7 +42,15 @@ export const header = style({
   display: 'flex',
   alignItems: 'flex-start',
   justifyContent: 'space-between',
+  gap: vars.space.sp5,
   marginBottom: vars.space.sp5,
+})
+
+/** The title and description: everything the close button leaves. */
+export const heading = style({
+  flex: 1,
+  minWidth: 0,
+  overflowWrap: 'break-word',
 })
 
 export const title = style({
@@ -53,7 +61,6 @@ export const title = style({
   letterSpacing: '-0.015em',
   color: vars.color.fg,
   margin: `${vars.space.sp3} 0 0`,
-  maxWidth: '80%',
 })
 
 export const description = style({
@@ -145,6 +152,14 @@ export const bodyScrollable = style({
   overflowY: 'auto',
   maxHeight: '70vh',
   marginTop: vars.space.sp6,
+})
+
+/** The form around a full-window dialog's body and footer, passing its height on to the body. */
+export const formFull = style({
+  flex: 1,
+  minHeight: 0,
+  display: 'flex',
+  flexDirection: 'column',
 })
 
 /** A full-window dialog's body: the space between header and footer. */

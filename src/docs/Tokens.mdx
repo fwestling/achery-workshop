@@ -28,7 +28,10 @@ lightTokens.fg2     // '#4a463c'  secondary text
 ## Accent colours
 
 ```ts
-import { accentColors, accentColorNames } from 'achery-ui/tokens'
+import { accentColors, accentColorNames, pickableAccents } from 'achery-ui/tokens'
+
+pickableAccents
+// ['terracotta', 'amber', 'ochre', 'moss', 'fern', 'verdigris', 'slate', 'woad', 'plum', 'mauve', 'blush']
 
 accentColorNames
 // ['terracotta', 'moss', 'plum', 'ochre', 'rust', 'copper', 'slate', 'woad', 'verdigris', 'mauve', 'amber', 'fern', 'blush', 'olive']
@@ -38,6 +41,8 @@ accentColors.terracotta
 ```
 
 `main` fills in light, `light` in dark, `deep` is the pressed step; `fg` and `fgDark` are the text on each fill. `olive` is a legacy alias of `moss`.
+
+Offer `pickableAccents` in an accent picker. `accentColorNames` also holds `rust` (it reads as danger), `copper` (a metal) and `olive`, so that a stored choice of one still works: use it to check stored values.
 
 ## Spacing
 
@@ -64,7 +69,7 @@ fontSizes.md          // '14px'  body
 fontWeights.semibold  // 600
 ```
 
-`googleFontsUrl` loads all three families from Google Fonts.
+`achery-ui/style.css` already includes all three families. `googleFontsUrl` is the same weights from Google Fonts, for a page that doesn't import it.
 
 ## Radius
 

@@ -2,7 +2,7 @@
 
 Use this as context when analysing other projects for migration opportunities.
 
-**Install:** `pnpm add achery-ui` · **CSS:** `import 'achery-ui/style.css'` · **Requires:** React 19+
+**Install:** `pnpm add achery-ui` · **CSS:** `import 'achery-ui/style.css'` (includes the brand fonts) · **Requires:** React 19+
 
 ---
 
@@ -40,7 +40,7 @@ Top-of-page bar with brand, search, theme/accent controls, avatar, custom action
   searchPlaceholder="…"        // string
   isDark={theme === 'dark'}    // boolean
   onToggleTheme={toggleTheme}  // () => void — shows toggle if present
-  accent={accent}              // AccentColor — shows picker if present
+  accent={accent}              // AccentColor — shows picker if present (offers `pickableAccents`)
   onAccentChange={setAccent}   // (AccentColor) => void
   avatarInitials="AB"          // string — shows <Avatar> at trailing edge
   onNewClick={() => {}}        // () => void — shows "New" button if present
@@ -92,7 +92,7 @@ Primary interactive element.
 // ghost is for icon and toolbar buttons only: transparent at rest, filled and edged on hover and focus.
 // A glyph with no label renders a square icon button: give it an aria-label.
 <Button variant="ghost" glyph="cross" aria-label="Close" />
-// danger sets onRust text on the danger fill
+// danger: `dangerFill` (the same deep red in both themes) with `onDanger` text and a `border` edge
 // href renders an <a> styled as a button — use for navigation
 <Button variant="accent" size="lg" href="/signup">Start a list</Button>
 
@@ -248,6 +248,7 @@ Accessible dialog, portaled to `document.body`.
   trigger={<Button>Open</Button>}// ReactNode — alternative to controlled open
   size="md"                      // 'sm' (400px, default) | 'md' (560px) | 'lg' (760px) | 'full' (the whole window)
   scrollable                     // boolean — body overflow-y: auto, max-height: 70vh
+  onSubmit={save}                // (FormEvent) => void — wraps body and footer in a <form>, so Enter submits
   role="alertdialog"             // 'dialog' (default) | 'alertdialog' — interrupts to ask for a decision
   aria-describedby={messageId}   // string — id of body text that describes it, when there's no `description`
 >
@@ -256,6 +257,20 @@ Accessible dialog, portaled to `document.body`.
 ```
 
 Closing gives focus back to the trigger or, for a controlled Modal with no `trigger`, to whatever had focus when it opened. `size="full"` fills the window with no border, for an image viewer or a full-screen editor: the body takes the space between header and footer and scrolls if it must.
+
+With `onSubmit`, Enter in a field submits. In a text area Enter adds a line, and Ctrl Enter or ⌘ Enter submits. `preventDefault` is called for you, and the dialog stays open until you close it. A button in a form submits unless it says otherwise, so mark each one:
+
+```tsx
+<Modal
+  open={open} onOpenChange={setOpen} title="New location" onSubmit={save}
+  footer={<>
+    <Button type="button" variant="outline" onClick={close}>Cancel</Button>
+    <Button type="submit" variant="primary">Add location</Button>
+  </>}
+>
+  <Field label="Name"><Input autoFocus /></Field>
+</Modal>
+```
 
 ---
 
@@ -427,13 +442,17 @@ import { Display, Heading, Body, Mono } from 'achery-ui'
 
 ```tsx
 import { palette, spacing, fontFamilies, fontSizes, shadows, radius,
-         duration, easing, accentColors, accentMetal, metalColors, typeStyles,
+         duration, easing, accentColors, pickableAccents, accentMetal, metalColors, typeStyles,
          lightTokens, darkTokens, chartColors, badgeTones } from 'achery-ui/tokens'
 ```
 
 Legibility rules (December 2026): no rendered text below 12px (`fontSizes.xs` is 12px). `typeStyles.control` (13px / 600 / 0.01em, sentence case, 14px on coarse pointers) is every button, tab, segmented-control and menu label. `typeStyles.eyebrow` (12px / 600 / 0.06em, uppercase) is the only uppercase style: eyebrows, table headers, status pills, form labels. `fgMute` is for decoration and 24px+ text only; `fg3` is the smallest text colour (4.5:1 or more on every ground).
 
 `lightTokens` / `darkTokens` also carry the twelve `on<Accent>` tokens (`onTerracotta`, `onRust`, … `onMauve`: text on that family's fill) and `metal`. `accentColors[name].fg` / `.fgDark` are the same values. `metalColors[metal].light` / `.dark` give each metal's colour per theme.
+
+`pickableAccents` is the eleven accents to offer in a picker, in order. `accentColorNames` lists every accent that renders, adding `rust` (it reads as danger), `copper` (a metal) and `olive` (moss's old name): use it to check a stored choice, not to build a picker.
+
+`dangerFill` and `onDanger` are a danger button's fill and text, the same deep red in both themes. Give the fill a `border` edge. `danger` itself is for error text and marks; it turns coral in dark.
 
 Zero DOM, zero React — safe for React Native or any non-browser context.
 
@@ -1138,6 +1157,8 @@ import { Skeleton } from 'achery-ui'
 | `style` | `CSSProperties` | — | Shape overrides |
 | `className` | `string` | — | |
 
+With reduced motion on, the blocks hold still.
+
 ---
 
 ## React Native (`achery-ui/native`)
@@ -1202,6 +1223,8 @@ module.exports = config
 
 ### Accessibility
 
+`BottomSheet`, `Modal`, `GlyphPicker`, `Toggle`, `Disclosure`, `Skeleton` and `ProgressBar` follow the system's Reduce Motion setting: they appear or change in place, and skeletons hold still.
+
 Interactive components announce a role and state to VoiceOver / TalkBack (buttons, tabs with `selected`, disabled states, a header for `ScreenNav`'s title), and icon-only controls inside the library carry their own names (Toast "Dismiss", TagInput "Remove <tag>" / "Add <tag>").
 
 An icon-only `Button` has no visible text to read, so name it:
@@ -1254,7 +1277,7 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `Disclosure` | Collapsible section (rung 3 — disclosure ladder). Labelled toggle, 44px hit area, height animation. |
 | `Modal` | Centred dialog — native counterpart of web `Modal`. Title/description/body/footer, scrollable body, `dismissible={false}` for questions that must be answered. |
 | `ConfirmDialogProvider` / `useConfirm` | Promise-based yes/no dialog — same options as web `useConfirm`. Mount once inside `NativeThemeProvider`. |
-| `BottomSheet` + `SheetRow` | Slide-up overlay (rung 5). 2px ink top-rule, tracing-paper scrim, square corners. `SheetRow` = 44px touch row with optional danger tint. |
+| `BottomSheet` + `SheetRow` | Slide-up overlay (rung 5). 2px ink top-rule, `inkDeep` scrim at 60%, square corners. `SheetRow` = 44px touch row with an optional glyph, detail, value, tick and danger tint. |
 | `AdaptivePanel` | Width-adaptive disclosure surface. A `BottomSheet` when narrow; a docked side column at ≥900pt, displacing content rather than covering it. Ships `useIsPanelDocked`. |
 | `BottomTabBar` | Root navigation bar (promotion ladder). ≤4 primary tabs; overflow into a "More" `BottomSheet`. 2px accent top stripe on active tab. |
 | `Marginalia` | Decorative corner glyph (RN counterpart to web `Marginalia`). `corner`/`inset`/`opacity`/`accent`. Non-interactive. |
@@ -1320,7 +1343,7 @@ import { useFonts, RobotoSlab_700Bold, RobotoSlab_900Black } from '@expo-google-
 >
 ```
 
-A role and weight left out falls back to the platform font at that weight. Every native component sets its text through `useTheme().font(role, weight)`, which custom components can use too.
+A role and weight left out falls back to the platform font at that weight, and in development logs a warning naming it the first time text uses it. Every native component sets its text through `useTheme().font(role, weight)`, which custom components can use too.
 
 **`useTheme()` returns:**
 
@@ -1389,7 +1412,7 @@ import { Disclosure } from 'achery-ui/native'
 
 ### `Modal` (native)
 
-Centred dialog for questions and short forms. Square corners, 1.5px ink border, hard stamp shadow, tracing-paper scrim; fades and rises 8px in ≤220ms. The body scrolls when content outgrows the screen.
+Centred dialog for questions and short forms. Square corners, 1.5px ink border, hard stamp shadow, `inkDeep` scrim at 60%; fades and rises 8px in ≤220ms. The body scrolls when content outgrows the screen.
 
 ```tsx
 import { Modal, Button } from 'achery-ui/native'
@@ -1465,8 +1488,14 @@ Rung 5 — action clusters and short edits slide up from the bottom.
 import { BottomSheet, SheetRow } from 'achery-ui/native'
 
 <BottomSheet open={open} onClose={() => setOpen(false)} title="Row actions">
-  <SheetRow label="Edit" onPress={handleEdit} />
-  <SheetRow label="Delete" onPress={handleDelete} danger />
+  <SheetRow label="Edit" glyph="edit" onPress={handleEdit} />
+  <SheetRow label="Delete" glyph="trash" onPress={handleDelete} danger />
+</BottomSheet>
+
+// One choice from a set
+<BottomSheet open={sorting} onClose={() => setSorting(false)} title="Sort by">
+  <SheetRow label="Name" detail="A to Z" checked={sort === 'name'} onPress={() => setSort('name')} />
+  <SheetRow label="Date added" detail="Newest first" checked={sort === 'date'} onPress={() => setSort('date')} />
 </BottomSheet>
 ```
 
@@ -1489,8 +1518,12 @@ import { BottomSheet, SheetRow } from 'achery-ui/native'
 |---|---|---|
 | `label` | `string` | required |
 | `onPress` | `() => void` | required |
+| `glyph` | `GlyphName` | — (on every row of a sheet, or on none) |
+| `detail` | `string` | — (a second line, cut to one line) |
+| `value` | `string` | — (the current value, at the end of the row) |
+| `checked` | `boolean` | — (`true` shows a tick; set either way, the row is read as a radio button) |
 | `danger` | `boolean` | `false` |
-| `accessory` | `ReactNode` | — |
+| `accessory` | `ReactNode` | — (after `value` and the tick) |
 | `disabled` | `boolean` | `false` |
 
 ### `AdaptivePanel` (native)
@@ -1695,4 +1728,3 @@ Components not yet in achery-ui that commonly appear in apps:
 - **Breadcrumb** — no wayfinding
 - **Spinner** — no indeterminate loading indicator on web (web ProgressBar is determinate, or a Skeleton with `loading`; native ProgressBar has `indeterminate`)
 - **NumberInput / Stepper** — no numeric input with increment/decrement
-- **FAB** — no floating action button for quick capture on native
