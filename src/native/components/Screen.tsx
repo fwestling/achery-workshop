@@ -1,6 +1,9 @@
-import { Children, cloneElement, isValidElement, useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import {
-  Keyboard, KeyboardAvoidingView, RefreshControl, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View,
+  Children, cloneElement, isValidElement, useCallback, useEffect, useMemo, useRef, useState,
+  type ReactElement, type ReactNode, type Ref, type RefObject,
+} from 'react'
+import {
+  FlatList, Keyboard, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, SectionList, StatusBar, Text, TextInput, View,
   type FlatListProps, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -11,12 +14,18 @@ import { useKeyboardVisible } from '../hooks/useKeyboardVisible'
 import { useTheme } from '../theme/ThemeContext'
 import { useActionSheet, type ActionSheetItem } from './ActionSheet'
 import { Button } from './Button'
+import { FormError, type FormErrorProps } from './FormError'
+import { HeaderAction } from './HeaderAction'
 import { HelpButton, HelpSheet } from './HelpButton'
 import { IconButton } from './IconButton'
 import { Marginalia } from './Marginalia'
+import { OfflineBanner } from './Offline'
+import { closeOpenRow } from './openRow'
 import { ScreenNav } from './ScreenNav'
 import { useScreenSettings } from './ScreenProvider'
 import { Section, type SectionProps } from './Section'
+import { ScreenRowsContext, type ScreenRows } from './shownRow'
+import { useToastScreenEdge } from './Toast'
 
 export interface ScreenPinnedAction {
   label: string
@@ -26,13 +35,23 @@ export interface ScreenPinnedAction {
   disabled?: boolean
   /** @default 'primary' */
   tone?: 'primary' | 'danger'
+  /**
+   * Why it wasn't done, above the button: "2 things need fixing.", or why saving failed, with the button's label then
+   * "Try again". It is a `FormError`.
+   */
+  error?: FormErrorProps | undefined
 }
 
 interface ScreenBaseProps {
   /** Names the screen ("Shopping list"), never its state ("Nothing on the list"). One line, cut with an ellipsis. */
   title: string
-  /** One status banner, under the header. It pushes the content down and doesn't scroll away. */
+  /**
+   * One `StatusBanner`, under the header. It pushes the content down and doesn't scroll away. Without one, a tab root
+   * shows the `OfflineBanner` when the `ScreenProvider` says what the app can do `offline`.
+   */
   banner?: ReactNode
+  /** Stays put between the header and the content, which scrolls under it: a `QuickAdd`, or a `SegmentedControl`. */
+  top?: ReactNode
   /** One full-width button at the bottom: Save, or a tab root's main action in an app without a tab bar. */
   pinned?: ScreenPinnedAction
   /**
@@ -81,6 +100,8 @@ const MARGINALIA_SIZE = 80
 const MARGINALIA_INSET = 14
 /** Between a focused field and the keyboard. */
 const FIELD_CLEARANCE = 16
+/** react-native-web drops the focus on any scroll, even one that only brings a new row into view. */
+const DISMISS_MODE = Platform.OS === 'web' ? 'none' : 'on-drag'
 
 /**
  * The frame for every phone screen. It owns the safe areas, the status bar, the header, the banner slot,
@@ -101,7 +122,7 @@ const FIELD_CLEARANCE = 16
  * ```
  */
 export const Screen = (props: ScreenProps) => {
-  const { title, banner, pinned, body = 'scroll', onRefresh, helpTopic, marginalia, children, testID } = props
+  const { title, banner, top, pinned, body = 'scroll', onRefresh, helpTopic, marginalia, children, testID } = props
   const { tokens, dark } = useTheme()
   const insets = useSafeAreaInsets()
   const settings = useScreenSettings()
@@ -115,9 +136,20 @@ export const Screen = (props: ScreenProps) => {
   const [windowTop, setWindowTop] = useState(0)
   const measureTop = () => rootRef.current?.measureInWindow((_x, y) => setWindowTop(y || 0))
 
+  // Typing in a QuickAdd hides the pinned action, to leave room for the list
+  const [adding, setAdding] = useState(false)
+  const showPinned = !!pinned && !adding
+  const [pinnedHeight, setPinnedHeight] = useState(0)
+  useToastScreenEdge(showPinned ? pinnedHeight : 0, settings.tabBar ?? false)
+
+  const revealRow = useRef<(row: View) => void>(null)
+  const rows = useShownRows(revealRow, setAdding)
+
   return (
+    <ScreenRowsContext.Provider value={rows}>
     <View
       ref={rootRef}
+      onStartShouldSetResponderCapture={() => { closeOpenRow(); return false }}
       onLayout={measureTop}
       testID={testID}
       style={{ flex: 1, backgroundColor: tokens.bg, paddingLeft: insets.left, paddingRight: insets.right }}
@@ -125,18 +157,22 @@ export const Screen = (props: ScreenProps) => {
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={windowTop} style={{ flex: 1 }}>
         {props.variant === 'tab' ? <TabHeader {...props} topInset={insets.top} /> : <PushedHeader {...props} topInset={insets.top} />}
-        {banner}
+        {banner || (props.variant === 'tab' && settings.offline && <OfflineBanner />)}
+        {top && <View style={{ paddingHorizontal: GUTTER, paddingTop: spacing.sp6, paddingBottom: spacing.sp6 }}>{top}</View>}
         <ScreenBody
           body={body}
-          bottomInset={pinned ? 0 : bottomInset}
+          bottomInset={showPinned ? 0 : bottomInset}
           keyboardVisible={keyboardVisible}
           onRefresh={onRefresh}
           marginalia={marginalia}
+          revealRow={revealRow}
+          shownId={rows.shownId}
         >
           {children}
         </ScreenBody>
-        {pinned && (
+        {showPinned && (
           <View
+            onLayout={(e) => setPinnedHeight(e.nativeEvent.layout.height)}
             style={{
               backgroundColor: tokens.surface,
               borderTopWidth: 1,
@@ -146,6 +182,7 @@ export const Screen = (props: ScreenProps) => {
               paddingBottom: spacing.sp5 + bottomInset,
             }}
           >
+            {pinned.error && <View style={{ marginBottom: 10 }}><FormError {...pinned.error} /></View>}
             <Button
               variant={pinned.tone ?? 'primary'}
               onPress={pinned.onPress}
@@ -160,7 +197,37 @@ export const Screen = (props: ScreenProps) => {
       </KeyboardAvoidingView>
       <ScreenChecks {...props} />
     </View>
+    </ScreenRowsContext.Provider>
   )
+}
+
+/** How long a row just added stays lit. */
+const SHOWN_MS = 2000
+/** How long to wait for it to arrive, when the list is loaded again after adding. */
+const AWAITED_MS = 10000
+
+const useShownRows = (reveal: RefObject<((row: View) => void) | null>, setAdding: (adding: boolean) => void): ScreenRows => {
+  const [shownId, setShownId] = useState<string>()
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+  return useMemo(() => {
+    const clearAfter = (ms: number) => {
+      if (timer.current) clearTimeout(timer.current)
+      timer.current = setTimeout(() => setShownId(undefined), ms)
+    }
+    return {
+      shownId,
+      setAdding,
+      show: (id) => {
+        setShownId(id)
+        clearAfter(AWAITED_MS)
+      },
+      found: (row) => {
+        reveal.current?.(row)
+        clearAfter(SHOWN_MS)
+      },
+    }
+  }, [shownId, reveal, setAdding])
 }
 
 /** The `?`'s rows for this screen, or nothing when it has no topic or the app no help. */
@@ -193,31 +260,7 @@ const TabHeader = ({ title, subtitle, action, onSettings, helpTopic, topInset }:
         >
           {title}
         </Text>
-        {action && (
-          // Drawn 32px tall so the title leads, and pressable at 44
-          <TouchableOpacity
-            onPress={action.onPress}
-            activeOpacity={0.75}
-            accessibilityRole="button"
-            hitSlop={{ top: 6, bottom: 6 }}
-            style={{
-              minHeight: 32,
-              justifyContent: 'center',
-              paddingHorizontal: 10,
-              backgroundColor: tokens.accent,
-              borderWidth: 1,
-              borderColor: tokens.accent,
-            }}
-          >
-            <Text
-              numberOfLines={1}
-              maxFontSizeMultiplier={1.6}
-              style={{ color: tokens.accentFg, fontSize: 13, letterSpacing: 0.13, ...font('body', 'semibold') }}
-            >
-              {action.label}
-            </Text>
-          </TouchableOpacity>
-        )}
+        {action && <HeaderAction {...action} />}
         {help && <HelpButton {...help} {...(!onSettings && { style: { marginRight: -spacing.sp5 } })} />}
         {onSettings && (
           <IconButton glyph="settings" label="Settings" onPress={onSettings} style={{ marginRight: -spacing.sp5 }} />
@@ -263,8 +306,20 @@ const PushedHeader = ({ title, onBack, more, helpTopic, topInset }: PushedScreen
 
 type ScreenListProps = Pick<
   FlatListProps<unknown>,
-  'contentContainerStyle' | 'refreshControl' | 'keyboardDismissMode' | 'keyboardShouldPersistTaps' | 'onContentSizeChange'
->
+  | 'contentContainerStyle' | 'refreshControl' | 'keyboardDismissMode' | 'keyboardShouldPersistTaps' | 'onContentSizeChange'
+  | 'onScrollToIndexFailed' | 'keyExtractor'
+> & {
+  data?: ArrayLike<unknown> | null
+  sections?: { data: readonly unknown[] }[]
+  ref?: Ref<ScreenList>
+}
+
+/** What a `FlatList` or a `SectionList` can do. */
+interface ScreenList {
+  scrollToIndex?: (params: { index: number; viewPosition: number }) => void
+  scrollToLocation?: (params: { sectionIndex: number; itemIndex: number; viewPosition: number }) => void
+  getScrollResponder?: () => unknown
+}
 
 interface ScreenBodyProps {
   body: 'scroll' | 'list' | 'fixed'
@@ -272,10 +327,13 @@ interface ScreenBodyProps {
   keyboardVisible: boolean
   onRefresh: ScreenBaseProps['onRefresh']
   marginalia: GlyphName | undefined
+  /** Scrolls to a row that is out of sight. Set here, where the scrolling is. */
+  revealRow: RefObject<((row: View) => void) | null>
+  shownId: string | undefined
   children: ReactNode
 }
 
-const ScreenBody = ({ body, bottomInset, keyboardVisible, onRefresh, marginalia, children }: ScreenBodyProps) => {
+const ScreenBody = ({ body, bottomInset, keyboardVisible, onRefresh, marginalia, revealRow, shownId, children }: ScreenBodyProps) => {
   const { tokens } = useTheme()
   const [refreshing, setRefreshing] = useState(false)
   const [height, setHeight] = useState(0)
@@ -316,6 +374,36 @@ const ScreenBody = ({ body, bottomInset, keyboardVisible, onRefresh, marginalia,
     return () => shown.remove()
   }, [keyboardVisible, body, revealField])
 
+  const bodyRef = useRef<View>(null)
+  const listRef = useRef<ScreenList>(null)
+  const rowFound = useRef(false)
+  const scrollList = useCallback(
+    () => { if (shownId !== undefined) scrollListTo(listRef.current, children, shownId) },
+    [children, shownId],
+  )
+  useEffect(() => {
+    revealRow.current = (row) => {
+      rowFound.current = true
+      bodyRef.current?.measureInWindow((_x, top, _w, visible) =>
+        row.measureInWindow((_rx, y, _rw, rowHeight) => {
+          const below = y + rowHeight - (top + visible)
+          const by = below > 0 ? below : Math.min(0, y - top)
+          if (!by) return
+          if (body === 'list') scrollList()
+          else scrollRef.current?.scrollTo({ y: Math.max(0, offset.current + by), animated: true })
+        }),
+      )
+    }
+  }, [revealRow, body, scrollList])
+
+  useEffect(() => { rowFound.current = false }, [shownId])
+  useEffect(() => {
+    if (shownId === undefined || body !== 'list') return
+    // A long list only draws the rows near the screen, so one further off never says it's there
+    const timer = setTimeout(() => { if (!rowFound.current) scrollList() }, 150)
+    return () => clearTimeout(timer)
+  }, [shownId, body, scrollList])
+
   const bottomSpace = spacing.sp8 + bottomInset
   const padding = { paddingHorizontal: GUTTER, paddingBottom: bottomSpace }
   const onLayout = (e: LayoutChangeEvent) => setHeight(e.nativeEvent.layout.height)
@@ -335,7 +423,7 @@ const ScreenBody = ({ body, bottomInset, keyboardVisible, onRefresh, marginalia,
       contentHeight - bottomSpace + spacing.sp4 <= height - bottomInset - MARGINALIA_INSET - MARGINALIA_SIZE)
 
   return (
-    <View onLayout={onLayout} style={{ flex: 1, minHeight: 0 }}>
+    <View ref={bodyRef} onLayout={onLayout} style={{ flex: 1, minHeight: 0 }}>
       {marginalia && roomForMarginalia && !keyboardVisible && (
         <Marginalia
           glyph={marginalia}
@@ -351,7 +439,7 @@ const ScreenBody = ({ body, bottomInset, keyboardVisible, onRefresh, marginalia,
           ref={scrollRef}
           style={{ flex: 1 }}
           refreshControl={refreshControl}
-          keyboardDismissMode="on-drag"
+          keyboardDismissMode={DISMISS_MODE}
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={16}
           onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => { offset.current = e.nativeEvent.contentOffset.y }}
@@ -362,7 +450,7 @@ const ScreenBody = ({ body, bottomInset, keyboardVisible, onRefresh, marginalia,
         </ScrollView>
       )}
       {body === 'fixed' && <View style={[{ flex: 1 }, padding]}>{markFirstSection(children)}</View>}
-      {body === 'list' && withListProps(children, { padding, refreshControl, onContentHeight: setContentHeight })}
+      {body === 'list' && withListProps(children, { padding, refreshControl, onContentHeight: setContentHeight, listRef })}
     </View>
   )
 }
@@ -377,18 +465,28 @@ const markFirstSection = (children: ReactNode): ReactNode => {
 
 const withListProps = (
   children: ReactNode,
-  { padding, refreshControl, onContentHeight }: {
+  { padding, refreshControl, onContentHeight, listRef }: {
     padding: object
     refreshControl: ReactElement | undefined
     onContentHeight: (height: number) => void
+    listRef: RefObject<ScreenList | null>
   },
 ): ReactNode => {
   const list = Children.toArray(children)[0]
   if (!isValidElement<ScreenListProps>(list)) return children
   const own = list.props
+  const setRef = (instance: ScreenList | null) => {
+    listRef.current = instance
+    if (typeof own.ref === 'function') own.ref(instance)
+    else if (own.ref) (own.ref as RefObject<ScreenList | null>).current = instance
+  }
   return cloneElement(list, {
+    // Only a list class takes one: a function component of the app's own may not
+    ...(isListClass(list) && { ref: setRef }),
+    // It throws without this when the row isn't measured yet. Going as far as it can draws the rows near it
+    onScrollToIndexFailed: own.onScrollToIndexFailed ?? (() => {}),
     // The list's own props win
-    keyboardDismissMode: own.keyboardDismissMode ?? 'on-drag',
+    keyboardDismissMode: own.keyboardDismissMode ?? DISMISS_MODE,
     keyboardShouldPersistTaps: own.keyboardShouldPersistTaps ?? 'handled',
     ...(refreshControl && !own.refreshControl && { refreshControl: refreshControl as NonNullable<ScreenListProps['refreshControl']> }),
     contentContainerStyle: [padding, own.contentContainerStyle],
@@ -396,6 +494,25 @@ const withListProps = (
       onContentHeight(h)
       own.onContentSizeChange?.(w, h)
     },
+  })
+}
+
+const isListClass = (list: ReactElement) => typeof list.type !== 'string' && (list.type === FlatList || list.type === SectionList)
+
+const scrollListTo = (list: ScreenList | null, children: ReactNode, id: string) => {
+  const element = Children.toArray(children)[0]
+  if (!list || !isValidElement<ScreenListProps>(element)) return
+  const { data, sections, keyExtractor } = element.props
+  const isRow = (item: unknown, i: number) =>
+    (item as { id?: unknown } | null)?.id === id || keyExtractor?.(item, i) === id
+  if (data) {
+    const index = Array.from(data).findIndex(isRow)
+    if (index >= 0) list.scrollToIndex?.({ index, viewPosition: 0.5 })
+  }
+  sections?.forEach((section, sectionIndex) => {
+    const index = section.data.findIndex(isRow)
+    // The section's header is its item 0
+    if (index >= 0) list.scrollToLocation?.({ sectionIndex, itemIndex: index + 1, viewPosition: 0.5 })
   })
 }
 

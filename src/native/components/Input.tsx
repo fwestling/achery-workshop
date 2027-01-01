@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, type Ref } from 'react'
 import { View, TextInput, Text, type TextInputProps, type ViewStyle } from 'react-native'
 import { spacing, type SemanticTokens } from 'achery-ui/tokens'
 import { useTheme } from '../theme/ThemeContext'
@@ -78,6 +78,8 @@ const fieldBorder = (invalid: boolean, tokens: SemanticTokens) => ({
 export interface InputProps extends TextInputProps {
   /** Shows the danger border. Inside a {@link Field}, follows its `error` unless given. */
   error?: boolean
+  /** To focus it, such as from a `FormError`'s "Show first". */
+  ref?: Ref<TextInput>
 }
 
 export function Input({ error, style, ...props }: InputProps) {
@@ -107,6 +109,8 @@ export function Input({ error, style, ...props }: InputProps) {
 export interface TextareaProps extends TextInputProps {
   /** Shows the danger border. Inside a {@link Field}, follows its `error` unless given. */
   error?: boolean
+  /** To focus it, such as from a `FormError`'s "Show first". */
+  ref?: Ref<TextInput>
   /** Approximate number of visible lines. @default 4 */
   rows?: number
 }

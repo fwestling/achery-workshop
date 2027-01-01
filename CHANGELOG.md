@@ -11,6 +11,37 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.41.0] - 2027-01-01
+
+Changing things on phone screens, from the design system's mobile patterns 4 to 8. All native.
+
+### Added
+- StatusBanner, WarnNote, FormError: a condition still going on, a caution under a control, and why a form wasn't saved
+- ScreenProvider: `offline` says what the app does without a connection (`edits`, `reads` or `none`). Tab roots then show the `OfflineBanner` after 5 seconds, `useOffline().startChange` says why a change can't be started, and a failed load in a `none` app says "You're offline"
+- ScreenProvider: `appName`, `dateTimePicker` and `calendar`, for the offline wording, the steppers and WeekHours
+- ConfirmDialog: `onConfirm` keeps the dialog open until it has worked, and offers "Try again" when it fails, with `failedMessage`. Also `alternative`, a third button, and a list of strings as `message`, a paragraph each
+- `useLeaveGuard`: asks before leaving a form with unsaved changes, for Expo Router's `usePreventRemove`
+- `useUndoToast`: what was just removed, with Undo
+- Toast: `action` takes `{ label, onPress }`, a link at the end of the line, and `kind` is `done` or `failed`
+- ActionSheet: now public, with a `detail` line
+- SwipeableRow: one or two of a row's actions, by swiping left
+- ReorderList: a screen for changing a list's order, by dragging or from a sheet
+- QuickAdd: a field at the top of a list, for things that only need a name
+- DateStepper, TimeStepper, WeekHours: a date or time with a button on each side, and seven fields with a total
+- Screen: `top`, which stays put while the content scrolls, and `pinned.error`
+- ListRow: `actions` opens a sheet by pressing and holding, and `id` lights the row a `QuickAdd` just added
+- Button: `glyph`, before a text label
+- BottomSheet: `titleStyle="heading"` and `detail`. Swiping the title down closes any sheet with one
+- Input, Textarea: `ref` is in their types
+
+### Changed
+- Toast: one at a time, so a new one replaces the old. Toasts sit above a `Screen`'s pinned action
+- ConfirmDialog: the confirm button is `primary` by default, from `accent`, and a destructive one has the `trash` glyph. The buttons are equal widths, and stack when a label is too long. Screen readers start on Cancel, and hear the question
+- ListRow, ListCard: pressing and holding one with `more` opens its actions, and each is a screen-reader action on the row
+- Action sheets: a larger title, and no close button. A press outside, a swipe down or Back closes one, and screen readers go back to the row
+
+---
+
 ## [0.40.0] - 2027-01-01
 
 The frame and lists for phone screens, from the design system's mobile patterns 1 to 3. All native.
@@ -1036,7 +1067,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.40.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.41.0...HEAD
+[0.41.0]: https://github.com/fwestling/achery-workshop/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/fwestling/achery-workshop/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/fwestling/achery-workshop/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/fwestling/achery-workshop/compare/v0.37.0...v0.38.0

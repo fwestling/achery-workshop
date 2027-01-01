@@ -21,6 +21,9 @@ export {
   BarChart, Sparkline,
   Screen, ScreenProvider, Section, ListRow, ListGroupHeader, ListCard,
   EmptyState, ErrorState, ScreenSkeleton,
+  StatusBanner, OfflineBanner, useOffline, WarnNote, FormError, useUndoToast,
+  ActionSheet, SwipeableRow, ReorderList,
+  QuickAdd, DateStepper, TimeStepper, WeekHours,
 } from './components/index'
 export type {
   TextProps,
@@ -37,7 +40,7 @@ export type {
   CheckboxProps,
   ToggleProps,
   TabsProps, TabItem,
-  ToastProviderProps, ToastData, ToastOptions,
+  ToastProviderProps, ToastData, ToastLink, ToastOptions,
   StatusDotProps,
   SegmentedControlProps, NativeSegmentOption,
   ScreenNavProps,
@@ -49,12 +52,17 @@ export type {
   MarginaliaProps, TagInputProps,
   HelpButtonProps, TourProps, TourCard,
   ScreenProps, TabScreenProps, PushedScreenProps, ScreenPinnedAction,
-  ScreenProviderProps, ScreenSettings, ScreenHelp,
+  ScreenProviderProps, ScreenSettings, ScreenHelp, OfflineSupport, DateTimePickerProps, PhoneCalendar,
   SectionProps, ListRowProps, ListGroupHeaderProps, ListCardProps, ActionSheetItem,
   EmptyStateProps, ErrorStateProps, ScreenSkeletonProps,
+  StatusBannerProps, OfflineBannerProps, OfflineState, WarnNoteProps, FormErrorProps, UndoToastOptions,
+  ActionSheetProps, SwipeableRowProps, ReorderListProps, ReorderGroup, ReorderItem, ReorderPlace,
+  QuickAddProps, DateStepperProps, TimeStepperProps, WeekHoursProps, WeekHoursValue,
 } from './components/index'
 export { useScreenLoading } from './hooks/useScreenLoading'
 export type { ScreenLoading } from './hooks/useScreenLoading'
+export { useLeaveGuard } from './hooks/useLeaveGuard'
+export type { LeaveGuard, LeaveGuardOptions } from './hooks/useLeaveGuard'
 
 // Glyph utilities — pure TS, work on native
 export type { GlyphName } from '../types/components'

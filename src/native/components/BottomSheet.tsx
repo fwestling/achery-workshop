@@ -1,26 +1,39 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Animated, Keyboard, Modal, Platform, Pressable, TouchableOpacity,
+  Animated, Keyboard, Modal, PanResponder, Platform, Pressable, TouchableOpacity,
   useWindowDimensions, View, Text, ScrollView,
   type ViewStyle,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { palette, spacing } from 'achery-ui/tokens'
+import { focusScreenReader } from '../hooks/announce'
 import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useTheme } from '../theme/ThemeContext'
 import type { GlyphName } from '../../types/components'
 import { Glyph } from './Glyph'
+import { SHEET_CLOSE_MS } from './sheetTiming'
+
+/** How far down the title has to be swiped for the sheet to close. */
+const SWIPE_CLOSE = 80
 
 export interface BottomSheetProps {
   /** Whether the sheet is visible. */
   open: boolean
-  /** Called when the user dismisses (scrim tap or close button). */
+  /** Called when the user dismisses: a press outside, a swipe down on the title, Back, or the close button. */
   onClose: () => void
   /**
    * Sheet title — rendered in the drag-bar row as a small-caps eyebrow.
    * Omit for action-only sheets with no header label.
    */
   title?: string
+  /**
+   * `heading` sets the title larger, with no line under it, and moves screen readers to it. It is for a sheet about
+   * one thing, such as its actions; leave it out when a field takes the focus.
+   * @default 'bar'
+   */
+  titleStyle?: 'bar' | 'heading'
+  /** One line under a `heading`, when it helps tell this apart from others like it. */
+  detail?: string
   /**
    * Show an explicit close button in the header row. Useful when the sheet
    * has a title and the scrim tap alone isn't discoverable enough.
@@ -71,6 +84,8 @@ export const BottomSheet = ({
   open,
   onClose,
   title,
+  titleStyle = 'bar',
+  detail,
   showClose = false,
   children,
   maxContentHeight,
@@ -84,6 +99,31 @@ export const BottomSheet = ({
   const reduceMotion = useReduceMotion()
   const slideAnim = useRef(new Animated.Value(0)).current  // 0 = hidden (translated down), 1 = visible
   const scrimAnim = useRef(new Animated.Value(0)).current
+
+  // Swiping the title down closes it. The sheet always settles back: if the app asks before closing, it is still here
+  const dragAnim = useRef(new Animated.Value(0)).current
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose }, [onClose])
+  const headerPan = useMemo(() => {
+    const settle = () => Animated.timing(dragAnim, { toValue: 0, duration: 160, useNativeDriver: true }).start()
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: (_e, g) => g.dy > 6 && g.dy > Math.abs(g.dx),
+      onPanResponderMove: (_e, g) => dragAnim.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_e, g) => {
+        if (g.dy > SWIPE_CLOSE || g.vy > 0.8) close.current()
+        settle()
+      },
+      onPanResponderTerminate: settle,
+    })
+  }, [dragAnim])
+
+  const heading = titleStyle === 'heading'
+  const titleRef = useRef<View>(null)
+  useEffect(() => {
+    if (!open || !heading) return
+    const timer = setTimeout(() => focusScreenReader(titleRef.current), SHEET_CLOSE_MS)
+    return () => clearTimeout(timer)
+  }, [open, heading])
 
   // Keyboard avoidance: lift the sheet by (keyboardHeight − bottom inset), since
   // the sheet already pads `insets.bottom` and would otherwise double-count it.
@@ -186,7 +226,7 @@ export const BottomSheet = ({
             paddingBottom: Math.max(insets.bottom, spacing.sp4),
             // Lift above the keyboard when a field inside is focused.
             marginBottom: keyboardOffset,
-            transform: [{ translateY }],
+            transform: [{ translateY: Animated.add(translateY, dragAnim) }],
           },
           style,
         ]}
@@ -194,28 +234,39 @@ export const BottomSheet = ({
         {/* Header row — only rendered when title or close button is present */}
         {(title || showClose) && (
           <View
+            {...headerPan.panHandlers}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
+              gap: spacing.sp5,
               paddingHorizontal: spacing.sp6,
-              paddingVertical: spacing.sp4,
-              borderBottomWidth: 1,
-              borderBottomColor: tokens.borderMute,
+              ...(heading
+                ? { paddingTop: spacing.sp6, paddingBottom: spacing.sp4 }
+                : { paddingVertical: spacing.sp4, borderBottomWidth: 1, borderBottomColor: tokens.borderMute }),
               minHeight: 44,
             }}
           >
             {title ? (
-              <Text
-                style={{
-                  // The side-panel header: a slab title, sentence case
-                  fontSize: 16,
-                  ...font('display', 'bold'),
-                  color: tokens.fg,
-                }}
+              <View
+                ref={titleRef}
+                accessible
+                accessibilityRole="header"
+                accessibilityLabel={detail ? `${title}, ${detail}` : title}
+                style={{ flexShrink: 1 }}
               >
-                {title}
-              </Text>
+                <Text
+                  style={{
+                    // The side-panel header: a slab title, sentence case
+                    fontSize: heading ? 20 : 16,
+                    ...font('display', 'bold'),
+                    color: tokens.fg,
+                  }}
+                >
+                  {title}
+                </Text>
+                {detail && <Text numberOfLines={1} style={{ marginTop: spacing.sp1, fontSize: 16, color: tokens.fg2, ...font('body') }}>{detail}</Text>}
+              </View>
             ) : (
               <View />
             )}
