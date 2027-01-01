@@ -32,6 +32,8 @@ export interface ModalProps {
    * @default true
    */
   dismissible?: boolean
+  /** What Android's Back does when `dismissible` is false, for a question that has an answer meaning "no". */
+  onBack?: () => void
   /**
    * Show the ✕ close button in the header. Ignored when `dismissible` is false.
    * @default true
@@ -80,6 +82,7 @@ export const Modal = ({
   children,
   footer,
   dismissible = true,
+  onBack,
   showClose = true,
   size = 'sm',
   style,
@@ -114,8 +117,8 @@ export const Modal = ({
       transparent
       animationType="none"
       statusBarTranslucent
-      // Android back button: required prop; a no-op when not dismissible.
-      onRequestClose={() => dismiss?.()}
+      // Android back button: required prop; when not dismissible, only what `onBack` says.
+      onRequestClose={() => (dismissible ? onClose : onBack)?.()}
     >
       <Animated.View
         style={{

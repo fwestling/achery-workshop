@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, type Ref } from 'react'
 import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native'
-import { spacing, type AccentColor } from 'achery-ui/tokens'
+import { accentColors, spacing, type AccentColor } from 'achery-ui/tokens'
 import type { GlyphName } from '../../types/components'
 import { useTheme } from '../theme/ThemeContext'
 import { useRowActions, type ActionSheetItem } from './ActionSheet'
@@ -18,6 +18,8 @@ export interface ListRowProps {
   /** A checkbox, a glyph (only when it tells rows apart) or a 48px picture. */
   leading?: { checkbox: boolean; onToggle: () => void } | { glyph: GlyphName } | { image: ImageSourcePropType }
   value?: string
+  /** A square of an accent before `value`, which names it. */
+  swatch?: AccentColor
   badge?: { label: string; hue?: AccentColor }
   /**
    * What pressing the row does:
@@ -48,6 +50,8 @@ export interface ListRowProps {
   /** @default title, detail, value and badge */
   accessibilityLabel?: string
   testID?: string
+  /** The part that is pressed, to move a screen reader back to it. */
+  ref?: Ref<View>
 }
 
 const GUTTER = spacing.sp6
@@ -67,10 +71,10 @@ const GUTTER = spacing.sp6
  * ```
  */
 export const ListRow = ({
-  title, detail, leading, value, badge, trailing, onPress, actions: held, id, done = false, disabled = false, tone = 'default', wrap = false,
-  last = false, accessibilityLabel, testID,
+  title, detail, leading, value, swatch, badge, trailing, onPress, actions: held, id, done = false, disabled = false, tone = 'default', wrap = false,
+  last = false, accessibilityLabel, testID, ref,
 }: ListRowProps) => {
-  const { tokens, font } = useTheme()
+  const { tokens, dark, font } = useTheme()
   const [pressed, setPressed] = useState(false)
   const danger = tone === 'danger'
   const more = typeof trailing === 'object' && 'more' in trailing ? trailing.more : undefined
@@ -110,6 +114,14 @@ export const ListRow = ({
         </Text>
         {detail && <Text {...lines} style={{ fontSize: 14, color: tokens.fg2, ...font('body') }}>{detail}</Text>}
       </View>
+      {swatch && (
+        <View
+          style={{
+            width: 18, height: 18, marginRight: -spacing.sp2, borderWidth: 1, borderColor: tokens.border,
+            backgroundColor: accentColors[swatch][dark ? 'light' : 'main'],
+          }}
+        />
+      )}
       {value && (
         <Text
           numberOfLines={1}
@@ -161,7 +173,11 @@ export const ListRow = ({
       )}
       {press || disabled || actions.hasActions ? (
         <Pressable
-          ref={actions.rowRef}
+          ref={(row) => {
+            actions.rowRef.current = row
+            if (typeof ref === 'function') ref(row)
+            else if (ref) ref.current = row
+          }}
           {...actions.pressProps}
           onPress={press}
           disabled={disabled}

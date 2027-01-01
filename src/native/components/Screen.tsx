@@ -33,7 +33,7 @@ export interface ScreenPinnedAction {
   /** The action is running. */
   busy?: boolean
   disabled?: boolean
-  /** @default 'primary' */
+  /** `danger` is for deleting, and adds the `trash` glyph. @default 'primary' */
   tone?: 'primary' | 'danger'
   /**
    * Why it wasn't done, above the button: "2 things need fixing.", or why saving failed, with the button's label then
@@ -185,6 +185,7 @@ export const Screen = (props: ScreenProps) => {
             {pinned.error && <View style={{ marginBottom: 10 }}><FormError {...pinned.error} /></View>}
             <Button
               variant={pinned.tone ?? 'primary'}
+              {...(pinned.tone === 'danger' && { glyph: 'trash' as const })}
               onPress={pinned.onPress}
               busy={pinned.busy ?? false}
               disabled={pinned.disabled ?? false}
