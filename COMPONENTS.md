@@ -1282,7 +1282,13 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `Tour` | First-run product tour: `cards` (`title`, `body`, `glyph?`, `art?`, `artLabel?`) on a non-dismissible `Modal`. Position and **Skip tour** on every card, **Back** from the second, **Get started** on the last; `onSkip(cardIndex)`, `onComplete`, `onStepChange`. Opening it starts at card 1. The app decides when it opens and stores that it was seen. |
 | `Textarea` | Multi-line text input. `rows` prop controls min height. Wrap in `Field` for label. |
 | `StatusDot` | Small filled dot for compact status indicators. Same `tone` palette as `Badge`. |
-| `SegmentedControl` | Inline exclusive button group. `options` / `value` / `onChange`. Options are announced as tabs with their selected state; give a non-string `label` an `accessibilityLabel`. |
+| `SegmentedControl` | Inline exclusive button group. `options` / `value` / `onChange`. Options are announced as tabs with their selected state; give a non-string `label` an `accessibilityLabel`. For a choice that is kept, such as a setting, its own `label` names it: it is then a radio group, 44px tall. |
+| `ThemeChoice` | Light, System, Dark. `value` and `onChange` are `useTheme()`'s `mode` and `setTheme`. First in Settings, in the `Section` titled "Appearance". |
+| `AccentPicker` | A row with the accent's square and name, and a sheet of the eleven `pickableAccents`. `value` and `onChange` are `useTheme()`'s `accent` and `setAccent`. Only for an app that lets people change it. |
+| `ConsentPrompt` | Asks once whether usage and crash data may be sent: `appName`, `covers`, `neverSent`, `onChoose(share)`. Back means "Don't share" — see below. |
+| `DeleteAccount` | The whole screen for deleting an account: `goes`, `stays`, `onDelete`, `onExport?`, `blocked?` — see below. |
+| `SignInScreen` | The whole screen for signing in: `glyph`, `name`, `pitch`, `onSignIn`, `reason?`, `withoutAccount?` — see below. |
+| `DetailSummary` | The top of a detail screen: `image?`, `title?`, `status?` (`{ label, hue? }`), up to three `facts`, `text?`. First in a pushed `Screen`. The picture opens full screen; text is cut after four lines with "Show more". |
 | `Screen` | The frame for every phone screen: `variant="tab"` or `"pushed"`. Safe areas, status bar, header, banner slot, scrolling, keyboard and pinned action — see below. |
 | `ScreenProvider` | What every `Screen` shares: Back, help, tab bar, online, copying text — see below. |
 | `StatusBanner` | One line under the header about a condition still going on: `level` `stop`, `caution` or `note`, `message`, `action?`, `onDismiss?` (notes), `details?`. Goes in a `Screen`'s `banner` — see below. |
@@ -1349,7 +1355,7 @@ import { Screen, ScreenProvider, Section, ListRow } from 'achery-ui/native'
 | `title` | `string` | Names the screen, never its state. One line |
 | `banner` | `ReactNode` | One `StatusBanner` under the header. It doesn't scroll. Without one, a tab root shows the `OfflineBanner` if the provider has `offline` |
 | `top` | `ReactNode` | Stays put under the header while the content scrolls: a `QuickAdd` or a `SegmentedControl` |
-| `pinned` | `{ label, onPress, busy?, disabled?, tone?, error? }` | One full-width button at the bottom. It rises with the keyboard. `tone`: `primary` or `danger`. `error` is a `FormError` above it |
+| `pinned` | `{ label, onPress, busy?, disabled?, tone?, error? }` | One full-width button at the bottom. It rises with the keyboard. `tone`: `primary`, or `danger` for deleting, which adds the `trash` glyph. `error` is a `FormError` above it |
 | `body` | `'scroll' \| 'list' \| 'fixed'` | Default `scroll`. With `list`, the one child is a `FlatList` or `SectionList`; `Screen` gives it padding, pull to refresh and keyboard behaviour as props |
 | `onRefresh` | `() => Promise` | Pull to refresh. Leave it out on forms |
 | `helpTopic` | `string` | Shows the `?`, opening this topic first. Needs the provider's `help` |
@@ -1468,9 +1474,55 @@ guard.leave(() => router.back())
 | `{ more }` | Opens the item, or its actions when there is no `onPress` |
 | left out | Acts now, or nothing without an `onPress` |
 
-Also `actions` and `id` (see `SwipeableRow` and `QuickAdd`), `detail`, `value`, `badge` (`{ label, hue? }`), `done`, `disabled`, `tone="danger"`, `wrap` and `accessibilityLabel`. Screen readers hear one button (title, detail, value, badge), with the checkbox and `more` separate and named after the item.
+Also `actions` and `id` (see `SwipeableRow` and `QuickAdd`), `detail`, `value`, `swatch` (an accent, which `value` has to name), `badge` (`{ label, hue? }`), `done`, `disabled`, `tone="danger"`, `wrap` and `accessibilityLabel`. Screen readers hear one button (title, detail, value, badge), with the checkbox and `more` separate and named after the item.
 
 `ListRow` and `ListGroupHeader` run edge to edge, so their parent needs 16px of side padding, which `Screen` has. Every row draws a hairline except the last in a block: `Section` sees to that for rows put straight into it. Pass `last` yourself in a `FlatList`, or to a row wrapped in your own component.
+
+### `SignInScreen` (native)
+
+```tsx
+<SignInScreen glyph="gift" name="Linkage" pitch="Wishlists for the people you buy for."
+  reason={signedOut ? 'You’ve been signed out. Sign in to carry on.' : undefined}
+  onSignIn={signIn} onCancel={WebBrowser.dismissAuthSession}
+  failedMessage={(e) => isForbidden(e) ? 'This account can’t use Linkage.' : 'Couldn’t sign in. The server isn’t answering.'} />
+```
+
+It is the whole screen, so don't put it in a `Screen`. `onSignIn` opens the sign-in page and resolves `'done'` or `'cancelled'`, or throws. Closing the page isn't an error, so nothing is said. After `'done'` the button stays busy until the app shows something else. With the `ScreenProvider`'s `online` false, it says so and doesn't call `onSignIn`.
+
+| Prop | Notes |
+|---|---|
+| `reason` | Why they are being asked, when they came from a link or were signed out. Not the first time |
+| `withoutAccount` | `{ note, onPress }`, for an app that works without one. `note` says where their things are kept |
+| `onCancel` | They pressed Cancel while waiting |
+| `failedMessage` | Text, or a function of the error. Never the raw error |
+
+The glyph (72px), a 14px gap and the name (26px) are centred on the screen and never move. Make the launch image the same.
+
+### `ConsentPrompt` (native)
+
+```tsx
+{signedIn && consent === null && (
+  <ConsentPrompt appName="Linkage" onChoose={saveConsent}
+    covers="the pages you open, the main things you do, such as making a list, and details of any crash"
+    neverSent="Your lists, names and prices are never sent. Reports carry your account ID, not your name." />
+)}
+```
+
+Send nothing before they choose Share. The text has to match what the app sends, so check it whenever tracking changes. Don't call it anonymous while reports carry an account ID. `onChoose` runs once the dialog has closed.
+
+### `DeleteAccount` (native)
+
+```tsx
+<DeleteAccount
+  goes={['Your 6 lists and 34 items', 'Claims you made on other people’s lists']}
+  stays={['Lists other people shared with you', 'Your Achery sign-in, which other Achery apps use. To remove it too, email privacy@achery.dev.']}
+  onExport={shareCsv} exportDetail="Lists and items, as a CSV file"
+  onDelete={async () => { await deleteAccount(); await signOut() }} />
+```
+
+It is the whole screen, so don't put it in a `Screen`. Needs a `ToastProvider`, for when there's no connection. Typing DELETE, in any capitals, replaces a second dialog. If `onDelete` rejects, `failedMessage` goes above the button, which becomes "Try again". Afterwards go to sign-in, with a toast: "Your account was deleted."
+
+When someone else has to take over first, pass `blocked` (`{ reason, action }`): the screen says why, and `action` replaces the delete button.
 
 ### `ErrorState`, `ScreenSkeleton` and `useScreenLoading` (native)
 
@@ -1653,6 +1705,7 @@ import { Modal, Button } from 'achery-ui/native'
 | `children` | `ReactNode` | — (strings render as body text) |
 | `footer` | `ReactNode` | — (right-aligned row with a top rule) |
 | `dismissible` | `boolean` | `true` — `false` disables scrim, back button and ✕ |
+| `onBack` | `() => void` | — what Android's Back does when `dismissible` is false, for a question with an answer meaning "no" |
 | `showClose` | `boolean` | `true` (ignored when not dismissible) |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` (400 / 560 / 760, capped to the screen) |
 | `style` | `ViewStyle` | — |

@@ -2,10 +2,12 @@ import { Children, cloneElement, isValidElement, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { spacing } from 'achery-ui/tokens'
 import { useTheme } from '../theme/ThemeContext'
+import { AccentPicker, type AccentPickerProps } from './AccentPicker'
 import { LinkButton } from './LinkButton'
 import { ListCard, type ListCardProps } from './ListCard'
 import { ListRow, type ListRowProps } from './ListRow'
 import { SwipeableRow, type SwipeableRowProps } from './SwipeableRow'
+import { ThemeChoice, type ThemeChoiceProps } from './ThemeChoice'
 
 export interface SectionProps {
   /** In sentence case: the style capitalises it, and screen readers hear it as written. */
@@ -69,6 +71,10 @@ export const Section = ({ title, caption, count, action, first = false, children
   )
 }
 
+/** What ends a block differently from the middle of one. */
+type EndProps = ListRowProps | AccentPickerProps | ThemeChoiceProps
+const ENDS: unknown[] = [ListRow, AccentPicker, ThemeChoice]
+
 const markEnds = (children: ReactNode): ReactNode => {
   const all = Children.toArray(children)
   const end = all.length - 1
@@ -77,7 +83,7 @@ const markEnds = (children: ReactNode): ReactNode => {
       return cloneElement(child, { children: mark(child.props.children, i) })
     }
     if (i === 0 && isValidElement<ListCardProps>(child) && child.type === ListCard) return cloneElement(child, { first: true })
-    if (i === end && isValidElement<ListRowProps>(child) && child.type === ListRow) return cloneElement(child, { last: true })
+    if (i === end && isValidElement<EndProps>(child) && ENDS.includes(child.type)) return cloneElement(child, { last: true })
     return child
   }
   return all.map(mark)

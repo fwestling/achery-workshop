@@ -11,6 +11,7 @@ import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useTheme } from '../theme/ThemeContext'
 import type { GlyphName } from '../../types/components'
 import { Glyph } from './Glyph'
+import { IconButton } from './IconButton'
 import { SHEET_CLOSE_MS } from './sheetTiming'
 
 /** How far down the title has to be swiped for the sheet to close. */
@@ -271,14 +272,13 @@ export const BottomSheet = ({
               <View />
             )}
             {showClose && (
-              <TouchableOpacity
+              // Its glyph is level with the title and ends at the padding, and it makes the row no taller
+              <IconButton
+                glyph="close"
+                label={title ? `Close ${title}` : 'Close'}
                 onPress={onClose}
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                accessibilityRole="button"
-                accessibilityLabel={title ? `Close ${title}` : 'Close'}
-              >
-                <Glyph name="close" size={16} color={tokens.fg} />
-              </TouchableOpacity>
+                style={{ marginRight: -12, marginVertical: -12 }}
+              />
             )}
           </View>
         )}

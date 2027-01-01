@@ -11,6 +11,27 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.42.0] - 2027-01-01
+
+Whole screens on phones, from the design system's mobile patterns 5, 9, 10 and 11. All native.
+
+### Added
+- ThemeChoice: Light, System, Dark, the one control for the theme
+- AccentPicker: a settings row that shows the accent and opens a sheet of the eleven to choose from
+- ConsentPrompt: asks once whether usage and crash data may be sent, with two equal answers
+- DeleteAccount: the whole screen for deleting an account, with what goes, what stays, a copy first and typing DELETE
+- SignInScreen: the whole screen for signing in, with its waiting, failed, offline and signed-out states
+- DetailSummary: the top of a detail screen, with a picture, title, status, up to three facts and text
+- SegmentedControl: `label` names a choice that is kept. Screen readers then hear radio buttons, and it is 44px tall
+- Modal: `onBack`, what Android's Back does when `dismissible` is false
+- ListRow: `swatch`, a square of an accent before `value`, and `ref`
+
+### Changed
+- Screen: a `pinned` button with `tone: 'danger'` has the `trash` glyph, as every delete button does
+- BottomSheet, native: the close button is 20px in a 44px target, from 16px in 40px
+
+---
+
 ## [0.41.0] - 2027-01-01
 
 Changing things on phone screens, from the design system's mobile patterns 4 to 8. All native.
@@ -1067,7 +1088,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.41.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.42.0...HEAD
+[0.42.0]: https://github.com/fwestling/achery-workshop/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/fwestling/achery-workshop/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/fwestling/achery-workshop/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/fwestling/achery-workshop/compare/v0.38.0...v0.39.0

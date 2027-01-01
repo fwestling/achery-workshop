@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Text as RNText, View, useWindowDimensions } from 'react-native'
-import { spacing } from 'achery-ui/tokens'
+import { Text as RNText, View } from 'react-native'
 import { announceAfter, focusScreenReader } from '../hooks/announce'
 import { useTheme } from '../theme/ThemeContext'
 import { Button } from './Button'
+import { BUTTON_GAP, useStackedButtons } from './dialogButtons'
 import { FormError } from './FormError'
 import { Modal } from './Modal'
 import { Text } from './Text'
@@ -43,7 +43,6 @@ export type ConfirmFn = (opts: ConfirmOptions) => Promise<boolean>
 const ConfirmContext = createContext<ConfirmFn | null>(null)
 
 const EMPTY_OPTS: ConfirmOptions = { message: '' }
-const BUTTON_GAP = 10
 
 /** Renders a single in-theme confirm dialog. Mount once, inside `NativeThemeProvider`. */
 export const ConfirmDialogProvider = ({ children }: { children: ReactNode }) => {
@@ -157,15 +156,13 @@ interface ConfirmButtonsProps {
 /** Side by side with Cancel first; stacked when there are three, or a label is too long for half the width. */
 const ConfirmButtons = ({ opts, busy, error, cancelRef, onConfirm, onCancel, onAlternative }: ConfirmButtonsProps) => {
   const { tokens, font } = useTheme()
-  const { width, fontScale } = useWindowDimensions()
   const { alternative, destructive } = opts
   const confirmLabel = error ? 'Try again' : (opts.confirmLabel ?? 'Confirm')
   const cancelLabel = opts.cancelLabel ?? 'Cancel'
 
-  // The dialog's width less its padding, halved, less a button's own. 8px is a generous letter at 14px
-  const room = (Math.min(400, width - spacing.sp7 * 2) - spacing.sp7 * 2 - BUTTON_GAP) / 2 - spacing.sp5 * 2
-  const longest = Math.max(cancelLabel.length, confirmLabel.length + (destructive ? 3 : 0)) * 8 * fontScale
-  const stacked = !!alternative || longest > room
+  // The trash glyph takes about three letters' room
+  const tooLong = useStackedButtons(Math.max(cancelLabel.length, confirmLabel.length + (destructive ? 3 : 0)))
+  const stacked = !!alternative || tooLong
   const fill = stacked ? ({ alignSelf: 'stretch' } as const) : ({ flex: 1 } as const)
 
   const cancel = (
