@@ -1,8 +1,6 @@
 import { style } from '@vanilla-extract/css'
+import { BELOW_WIDE, PHONE } from '../../theme/breakpoints'
 import { vars } from '../../theme/vars.css'
-
-/** Below this viewport width a side panel opens as a full-width sheet over the content. */
-export const SHEET_BREAKPOINT = 720
 
 export const panel = style({
   display: 'flex',
@@ -12,12 +10,20 @@ export const panel = style({
   background: vars.color.surface,
   color: vars.color.fg,
   fontFamily: vars.font.body,
+  outline: 'none',
   borderLeft: `1px solid ${vars.color.border}`,
   '@media': {
-    [`(max-width: ${SHEET_BREAKPOINT - 1}px)`]: {
+    // Over the content, from under AppShell's top bar when it's in one
+    [BELOW_WIDE]: {
       position: 'fixed',
-      inset: 0,
+      top: 'var(--achery-shell-top, 0px)',
+      right: 0,
+      bottom: 0,
       zIndex: 40,
+      maxWidth: '100%',
+    },
+    [PHONE]: {
+      inset: 0,
       width: '100% !important',
       borderLeft: 'none',
     },
@@ -28,16 +34,28 @@ export const panel = style({
 export const panelLeft = style({
   borderLeft: 'none',
   borderRight: `1px solid ${vars.color.border}`,
+  '@media': {
+    [BELOW_WIDE]: { right: 'auto', left: 0 },
+    [PHONE]: { left: 0, borderRight: 'none' },
+  },
 })
 
 export const head = style({
   display: 'flex',
   alignItems: 'center',
-  gap: vars.space.sp4,
+  gap: vars.space.sp2,
   minHeight: '44px',
   padding: `0 ${vars.space.sp3} 0 ${vars.space.sp6}`,
   borderBottom: `1px solid ${vars.color.border}`,
   flexShrink: 0,
+  '@media': { [PHONE]: { minHeight: '56px' } },
+})
+
+/** Previous, Next and Close: 28px, and 44px filling a phone. */
+export const headButton = style({
+  selectors: {
+    '&&': { '@media': { [PHONE]: { width: '44px', minHeight: '44px' } } },
+  },
 })
 
 export const title = style({

@@ -91,3 +91,11 @@ export const InAColumn: Story = {
     )
   },
 }
+
+/** With a `label` it always has one answer, and is a radio group to a screen reader. */
+export const Labelled: Story = {
+  render: () => {
+    const [v, setV] = useState<string | null>('week')
+    return <SegmentedControl label="Period" options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} value={v} onChange={setV} />
+  },
+}

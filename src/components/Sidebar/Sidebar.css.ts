@@ -1,6 +1,9 @@
 import { style } from '@vanilla-extract/css'
 import { vars } from '../../theme/vars.css'
 
+/** `AppShell`'s sidebar: larger links, 216px wide, and a 300px drawer. Its sizes are set where each part is. */
+export const inShell = style({})
+
 export const sidebar = style({
   display: 'flex',
   flexDirection: 'column',
@@ -15,6 +18,7 @@ export const sidebar = style({
     '&[data-collapsed="true"]': {
       width: '52px',
     },
+    [`&${inShell}`]: { width: '216px', padding: `${vars.space.sp5} ${vars.space.sp4}` },
   },
 })
 
@@ -30,7 +34,29 @@ export const sidebarMobile = style({
     '&[data-mobile-open="true"]': {
       left: '0',
     },
+    [`&${inShell}`]: { left: 0, width: '300px', maxWidth: 'calc(100vw - 44px)', transform: 'translateX(-100%)', transition: `transform ${vars.duration.base} ${vars.ease.out}` },
+    [`&${inShell}[data-mobile-open="true"]`]: { transform: 'none' },
   },
+})
+
+export const mobileHead = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexShrink: 0,
+  minHeight: '44px',
+  marginBottom: vars.space.sp2,
+  paddingLeft: '10px',
+})
+
+export const mobileTitle = style({
+  minWidth: 0,
+  fontFamily: vars.font.display,
+  fontWeight: 700,
+  fontSize: '18px',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
 })
 
 export const backdrop = style({
@@ -39,6 +65,7 @@ export const backdrop = style({
   background: 'rgba(20,19,15,0.45)',
   zIndex: 199,
   animation: 'none',
+  selectors: { [`&:has(+ ${inShell})`]: { background: 'rgba(20,19,15,0.6)' } },
 })
 
 export const collapseToggle = style({
@@ -66,6 +93,7 @@ export const group = style({
       borderBottom: 'none',
       marginBottom: 0,
     },
+    [`${inShell} &`]: { padding: 0, margin: 0, borderBottom: 'none' },
   },
 })
 
@@ -78,6 +106,9 @@ export const groupLabel = style({
   textTransform: 'uppercase',
   color: vars.color.fg3,
   marginBottom: vars.space.sp4,
+  selectors: {
+    [`${inShell} &`]: { margin: 0, padding: '14px 10px 8px', lineHeight: 1, color: vars.color.fg2 },
+  },
 })
 
 export const navItem = style({
@@ -129,7 +160,25 @@ export const navItem = style({
       justifyContent: 'center',
       padding: `8px 0`,
     },
+    [`${inShell} &`]: { gridTemplateColumns: '18px 1fr auto', gap: '10px', minHeight: '34px', padding: '0 10px', fontSize: '14px', fontWeight: 500 },
+    [`${inShell} &:not([data-active="true"]):hover`]: { background: vars.color.surface2 },
+    // The drawer's, whatever the pointer: below 900px links are 44px tall
+    [`${inShell}${sidebarMobile} &`]: { minHeight: '44px', fontSize: '16px' },
   },
+})
+
+export const navGlyph = style({
+  selectors: {
+    [`${inShell} &`]: { width: '18px', height: '18px', color: vars.color.fg2 },
+    [`${inShell} [data-active="true"] > &`]: { color: 'inherit' },
+  },
+})
+
+/** Settings, held at the foot. */
+export const settings = style({
+  borderTop: `1px solid ${vars.color.borderMute}`,
+  padding: `${vars.space.sp4} ${vars.space.sp5}`,
+  selectors: { [`${inShell} &`]: { marginTop: vars.space.sp4, padding: `${vars.space.sp4} 0 0` } },
 })
 
 export const navItemCount = style({

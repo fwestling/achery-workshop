@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { Table } from './Table'
 import { Badge } from '../Badge/Badge'
+import { EmptyState as Empty } from '../EmptyState/EmptyState'
+import { ErrorState } from '../ErrorState/ErrorState'
 import type { ColumnDef } from './Table'
 import type { BadgeTone, SortDirection } from '../../types/components'
 
@@ -44,7 +46,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Sortable data table with hybrid controlled/uncontrolled sort state. Sorting cycles asc → desc → unsorted on repeated column clicks. Client-side sort uses `localeCompare` with `numeric: true`. Selected rows show a left accent rule. Provide `onRowClick` to make rows interactive.',
+        component: 'Sortable data table with hybrid controlled/uncontrolled sort state. Sorting cycles asc → desc → unsorted on repeated column clicks. Client-side sort uses `localeCompare` with `numeric: true`. Selected rows show a left accent rule. Give rows that open something a `rowHref`, which makes the first cell a real link. Below 600px, columns with a `priority` become list rows.',
       },
     },
   },
@@ -313,4 +315,55 @@ export const WithPageSizeSelector: Story = {
       />
     )
   },
+}
+
+const nothing = () => {}
+const linkedColumns: ColumnDef<Recipe>[] = [
+  { key: 'name', label: 'Recipe', sortable: true, priority: 1 },
+  { key: 'updated', label: 'Last brewed', mono: true, priority: 2 },
+  { key: 'yield', label: 'Yield', align: 'end', priority: 2 },
+  { key: 'state', label: 'State', render: (row) => <Badge variant="plain" tone={row.state as BadgeTone}>{row.state.charAt(0).toUpperCase() + row.state.slice(1)}</Badge> },
+]
+
+/** The first cell is a link, and pressing anywhere on the row follows it. Actions are behind `more`, and a checkbox column is for doing something to several. */
+export const LinkedRows: Story = {
+  render: () => {
+    const [selected, setSelected] = useState(['r3'])
+    return (
+      <Table
+        columns={linkedColumns}
+        data={data}
+        rowKey={(row) => row.id}
+        rowHref={(row) => `#recipes/${row.id}`}
+        rowActions={() => [
+          { label: 'Rename', glyph: 'pencil', onPress: nothing },
+          { label: 'Duplicate', glyph: 'copy', onPress: nothing },
+          { label: 'Delete…', glyph: 'trash', tone: 'danger', onPress: nothing },
+        ]}
+        selectedKeys={selected}
+        onSelectedKeysChange={setSelected}
+        defaultSortKey="name"
+        defaultSortDir="asc"
+      />
+    )
+  },
+}
+
+/** Nothing matches a search: the header stays, with an `EmptyState` under it. */
+export const NothingMatches: Story = {
+  render: () => (
+    <Table columns={linkedColumns} data={[]} rowKey={(row) => row.id} emptyState={<Empty kind="filtered" query="madder" hint="Searched all 31 recipes." onClear={nothing} />} />
+  ),
+}
+
+/** The rows couldn't be loaded: `error` takes an `ErrorState`. Never "No data." */
+export const CouldntLoad: Story = {
+  render: () => (
+    <Table
+      columns={linkedColumns}
+      data={undefined}
+      rowKey={(row) => row.id}
+      error={<ErrorState kind="failed" title="Couldn’t load your recipes" hint="The server isn’t answering. Nothing was changed." onRetry={() => new Promise((done) => setTimeout(done, 1200))} />}
+    />
+  ),
 }

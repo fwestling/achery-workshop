@@ -16,7 +16,7 @@ const meta = {
       control: 'select',
       options: ['saved', 'drafting', 'stopped', 'archived', 'neutral', 'success', 'warn', 'danger', 'info'],
     },
-    variant: { control: 'select', options: ['outline', 'solid', 'pill'] },
+    variant: { control: 'select', options: ['outline', 'solid', 'pill', 'plain'] },
     dot: { control: 'boolean' },
   },
   args: { children: 'Saved', tone: 'saved', variant: 'outline' },
@@ -63,3 +63,17 @@ export const WithDot: Story = {
     </div>
   ),
 }
+
+/** A status in a table or a row: a square and a word, with no edge. */
+export const Plain: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 16, fontSize: 14 }}>
+      <Badge variant="plain" tone="saved">Ready</Badge>
+      <Badge variant="plain" tone="drafting">Draft</Badge>
+      <Badge variant="plain" tone="stopped">Stopped</Badge>
+    </div>
+  ),
+}
+
+/** An accent for the dot, when the status isn't one of the tones. */
+export const WithAHue: Story = { args: { hue: 'plum', tone: 'neutral', children: 'Shared' } }

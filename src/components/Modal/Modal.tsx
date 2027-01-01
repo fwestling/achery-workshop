@@ -60,6 +60,12 @@ export interface ModalProps {
    */
   scrollable?: boolean
   /**
+   * Pass `false` for a question that has to be answered from its own buttons: there is no close button, and pressing
+   * outside does nothing. Escape still calls `onOpenChange(false)`, so give that an answer.
+   * @default true
+   */
+  dismissible?: boolean
+  /**
    * Makes the dialog a form: the body and footer are wrapped in a `<form>`, so Enter in a field submits.
    * In a text area Enter adds a line, and Ctrl Enter or ⌘ Enter submits. The page never reloads
    * (`preventDefault` is called for you) and the dialog stays open until you close it.
@@ -134,6 +140,7 @@ export function Modal({
   trigger,
   size = 'sm',
   scrollable = false,
+  dismissible = true,
   onSubmit,
   role = 'dialog',
   'aria-describedby': describedBy,
@@ -164,6 +171,7 @@ export function Modal({
         <RadixDialog.Content
           className={[styles.contentSized({ size }), className].filter(Boolean).join(' ')}
           role={role}
+          onInteractOutside={(event) => { if (!dismissible) event.preventDefault() }}
           onOpenAutoFocus={() => {
             opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
           }}
@@ -188,9 +196,11 @@ export function Modal({
                 </RadixDialog.Description>
               )}
             </div>
-            <RadixDialog.Close className={styles.closeButton} aria-label="Close">
-              <Glyph name="cross" size={14} aria-hidden="true" />
-            </RadixDialog.Close>
+            {dismissible && (
+              <RadixDialog.Close className={styles.closeButton} aria-label="Close">
+                <Glyph name="cross" size={14} aria-hidden="true" />
+              </RadixDialog.Close>
+            )}
           </div>
           {onSubmit ? (
             <form

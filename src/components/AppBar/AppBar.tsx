@@ -5,6 +5,7 @@ import { Avatar } from '../Avatar/Avatar'
 import { accentColors, pickableAccents } from '../../tokens/accents'
 import type { AccentColor } from '../../types/theme'
 import { useAppBarSearch } from '../../context/AppBarSearchContext'
+import { useLinkComponent, type LinkComponent } from '../../internal/link'
 import * as styles from './AppBar.css'
 
 /** Props for the {@link AppBar} component. */
@@ -22,9 +23,22 @@ export interface AppBarProps {
    * built-in hex mark is shown.
    */
   brandLogo?: ReactNode
+  /** Makes the brand a link to the app's first page. */
+  brandHref?: string
+  /** A router's link for the brand, as the `Sidebar`'s `renderLink`. */
+  renderLink?: LinkComponent
+  /** What comes straight after the brand, at every width: a project switcher, or navigation. */
+  leading?: ReactNode
+  /** What comes last, at every width: help and the account. The `actions` are hidden on narrow screens; this isn't. */
+  trailing?: ReactNode
+  /**
+   * The app has its own search, such as a command palette. The field becomes a button that opens it, which narrow
+   * screens show as a glyph. `onSearch` and `onSearchFocus` are then not used.
+   */
+  onSearchOpen?: () => void
   /**
    * Show the central search field.
-   * @default true
+   * @default true, and with `trailing` only when there is an `onSearchOpen`
    */
   showSearch?: boolean
   /** Placeholder text for the search field. @default 'Search…' */
@@ -60,6 +74,8 @@ export interface AppBarProps {
    * Use to toggle the mobile sidebar overlay.
    */
   onMenuClick?: () => void
+  /** Whether what the menu button opens is open, for screen readers. */
+  menuOpen?: boolean
   /** Called when the user presses Enter in the search field. */
   onSearch?: (query: string) => void
   /** Called when the search input gains focus. */
@@ -105,7 +121,12 @@ export function AppBar({
   brandName = 'Achery',
   brandSub,
   brandLogo,
-  showSearch = true,
+  brandHref,
+  renderLink,
+  leading,
+  trailing,
+  onSearchOpen,
+  showSearch = onSearchOpen !== undefined || trailing === undefined,
   searchPlaceholder = 'Search…',
   searchKbd,
   actions,
@@ -116,15 +137,18 @@ export function AppBar({
   avatarInitials,
   onNewClick,
   onMenuClick,
+  menuOpen,
   onSearch,
   onSearchFocus,
   className,
 }: AppBarProps) {
   const searchCtx = useAppBarSearch()
+  const BrandLink = useLinkComponent(renderLink)
+  const publishSearch = showSearch && !onSearchOpen
 
   // Publish search config into context so Sidebar can render it in mobile overlay
   useEffect(() => {
-    if (!searchCtx || !showSearch) return
+    if (!searchCtx || !publishSearch) return
     searchCtx.setSearchConfig({
       placeholder: searchPlaceholder,
       ...(searchKbd !== undefined && { kbd: searchKbd }),
@@ -133,7 +157,20 @@ export function AppBar({
     })
     return () => searchCtx.setSearchConfig(null)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showSearch, searchPlaceholder, searchKbd, onSearch, onSearchFocus])
+  }, [publishSearch, searchPlaceholder, searchKbd, onSearch, onSearchFocus])
+
+  const brand = (
+    <>
+      {brandLogo ?? <Glyph name="hex" size={20} aria-hidden="true" />}
+      <span className={styles.brandName}>{brandName}</span>
+      {brandSub && (
+        <>
+          <span className={styles.brandDivider} />
+          <span className={styles.brandSub}>{brandSub}</span>
+        </>
+      )}
+    </>
+  )
 
   return (
     <header className={[styles.appBar, className].filter(Boolean).join(' ')}>
@@ -142,39 +179,48 @@ export function AppBar({
           variant="ghost"
           size="sm"
           glyph="menu"
+          className={styles.menuButton}
           onClick={onMenuClick}
           aria-label="Open navigation menu"
+          aria-expanded={menuOpen}
         />
       )}
-      <div className={styles.brand}>
-        {brandLogo ?? <Glyph name="hex" size={20} aria-hidden="true" />}
-        <span className={styles.brandName}>{brandName}</span>
-        {brandSub && (
-          <>
-            <span className={styles.brandDivider} />
-            <span className={styles.brandSub}>{brandSub}</span>
-          </>
-        )}
-      </div>
+      {brandHref !== undefined ? (
+        <BrandLink href={brandHref} className={`${styles.brand} ${styles.brandLink}`}>{brand}</BrandLink>
+      ) : (
+        <div className={styles.brand}>{brand}</div>
+      )}
+      {leading}
 
-      <div className={showSearch ? styles.searchArea : styles.searchSpacer}>
-        {showSearch && (
-          <>
-            <Glyph name="compass" size={12} aria-hidden="true" />
-            <input
-              type="search"
-              placeholder={searchPlaceholder}
-              className={styles.searchInput}
-              aria-label="Search"
-              onFocus={() => onSearchFocus?.()}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') onSearch?.((e.target as HTMLInputElement).value)
-              }}
-            />
-            {searchKbd && <span className={styles.searchKbd}>{searchKbd}</span>}
-          </>
-        )}
-      </div>
+      {onSearchOpen && showSearch ? (
+        <>
+          <button type="button" className={styles.searchButton} onClick={onSearchOpen} aria-keyshortcuts="Control+K Meta+K">
+            <Glyph name="search" size={16} aria-hidden="true" />
+            <span className={styles.searchButtonText}>{searchPlaceholder}</span>
+            {searchKbd && <kbd className={styles.searchKbd} aria-hidden="true">{searchKbd}</kbd>}
+          </button>
+          <div className={styles.searchGap} />
+        </>
+      ) : (
+        <div className={showSearch ? styles.searchArea : styles.searchSpacer}>
+          {showSearch && (
+            <>
+              <Glyph name="compass" size={12} aria-hidden="true" />
+              <input
+                type="search"
+                placeholder={searchPlaceholder}
+                className={styles.searchInput}
+                aria-label="Search"
+                onFocus={() => onSearchFocus?.()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') onSearch?.((e.target as HTMLInputElement).value)
+                }}
+              />
+              {searchKbd && <span className={styles.searchKbd}>{searchKbd}</span>}
+            </>
+          )}
+        </div>
+      )}
 
       <div className={styles.actions}>
         <div className={styles.actionsInner}>
@@ -216,6 +262,7 @@ export function AppBar({
         {avatarInitials && (
           <Avatar initials={avatarInitials} size="sm" tone="neutral" />
         )}
+        {trailing}
       </div>
     </header>
   )

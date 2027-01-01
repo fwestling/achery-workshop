@@ -11,6 +11,40 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.43.0] - 2027-01-02
+
+Whole pages on the web, from the design system's web patterns 1 to 7. All web.
+
+### Added
+- AppShell: the frame for every page, with the top bar, navigation, a banner, a side panel and the bar for unsaved changes. Below 900px the navigation is a drawer
+- PageHeader, Section: a page's title and actions, and its titled blocks
+- FilterBar: search, filters, the view and a count above a list, and what can be done with selected rows
+- CardGrid, PhotoTile, ListCard, ListRow: a list as cards, as photos or as rows
+- SaveBar, FormError: the bar for unsaved changes, with Ctrl S, and why a form wasn't saved
+- EmptyState, ErrorState: nothing yet, nothing matches, couldn't load and gone
+- ThemeChoice, AccentPicker, ConsentPrompt, SignInPage: the web versions of the native ones, with the same props
+- Table: `rowHref` makes the first cell a link, `rowActions` adds a menu, `onSelectedKeysChange` adds checkboxes, and `error` takes an `ErrorState`. `data` can be `undefined` while loading
+- Table: columns take `align: 'end'` and `priority`. With priorities, rows become `ListRow`s below 600px
+- Menu: groups, shortcuts, a reason for a disabled item, `title` and `header`. The older items still work
+- SidePanel: `onPrevious` and `onNext` step through the list it was opened from
+- Modal: `dismissible={false}` for a question that needs an answer
+- SegmentedControl: `label` names a choice that always has an answer, as a radio group
+- Badge: `variant="plain"` for a status in a table, and `hue` for an accent's dot
+- Sidebar: `settings`, `mobileTitle`, `mobileHeader`, `children` and `aria-label`
+- AppBar: `brandHref`, `renderLink`, `leading`, `trailing`, `onSearchOpen` and `menuOpen`
+
+### Changed
+- Menu: below 600px it opens as a sheet. Above that it is 224px wide with square corners, and the hairlines go in by themselves
+- SidePanel: beside the content from 900px, over it from 600px and the whole window below that, from a single switch at 720px
+- Table: sortable headers are buttons, so the keyboard reaches them. A table with a default sort no longer goes unsorted
+- Sidebar: as an overlay, it keeps Tab inside it and closes when a link is chosen
+- Button: stays filled while the menu it opens is open
+
+### Fixed
+- Button: an `aria-busy` passed to it is kept
+
+---
+
 ## [0.42.0] - 2027-01-01
 
 Whole screens on phones, from the design system's mobile patterns 5, 9, 10 and 11. All native.
@@ -1088,7 +1122,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.42.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.43.0...HEAD
+[0.43.0]: https://github.com/fwestling/achery-workshop/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/fwestling/achery-workshop/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/fwestling/achery-workshop/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/fwestling/achery-workshop/compare/v0.39.0...v0.40.0

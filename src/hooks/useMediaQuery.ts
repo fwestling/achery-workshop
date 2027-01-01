@@ -10,11 +10,13 @@ import { useState, useEffect } from 'react'
  */
 export const useMediaQuery = (query: string): boolean => {
   const [matches, setMatches] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia(query).matches : false
+    typeof window !== 'undefined' ? (window.matchMedia?.(query).matches ?? false) : false
   )
 
   useEffect(() => {
-    const mq = window.matchMedia(query)
+    // Missing in jsdom, where an app's tests render these components
+    const mq = window.matchMedia?.(query)
+    if (!mq) return
     setMatches(mq.matches)
     const handler = (e: MediaQueryListEvent) => setMatches(e.matches)
     mq.addEventListener('change', handler)
