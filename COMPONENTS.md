@@ -1276,7 +1276,8 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `Checkbox` | Controlled/uncontrolled, indeterminate, optional label |
 | `Toggle` | Animated square switch, hollow when off (`value`/`onChange` — note: differs from web's `pressed`/`onPressedChange`) |
 | `Tabs` | Horizontal scrollable tab bar with active underline. Announced as tabs with their selected state. |
-| `ToastProvider` / `useToast` | Absolute overlay toasts, auto-dismiss: `surface` with a `border` edge, so give an `action` `fg` text (an `outline` Button has it). Mount at nav root. Each toast is announced to VoiceOver (`announce: false` to opt out); `dismissible: false` drops the 44pt ✕ for a one-line confirmation. `useToastInset()` returns a setter for a tab bar's height so toasts sit just above it; `bottomOffset` on the provider overrides the gap. |
+| `ToastProvider` / `useToast` | Toasts over the screen, one at a time: a new one replaces the old. Mount at nav root. `action: { label, onPress }` is a link at the end of the line; `kind` is `done` or `failed` — see below. Announced to VoiceOver (`announce: false` to opt out). They sit above a `Screen`'s pinned action, and above a tab bar whose height goes to `useToastInset()`. |
+| `UndoToast` | `useUndoToast()`: what was just removed, with Undo. For anything that is kept for a while — see below. |
 | `HelpButton` | The `?` for a main screen's header (44pt, read as "Help") and the help sheet it opens: `onHelpWithScreen`, `onAllTopics`, `onTakeTour`, `onContactSupport` (a row per handler given), `labels`, extra `SheetRow` children. Row actions run once the sheet has closed (`HELP_SHEET_CLOSE_MS`), so they can open a `Tour` or a browser sheet. |
 | `Tour` | First-run product tour: `cards` (`title`, `body`, `glyph?`, `art?`, `artLabel?`) on a non-dismissible `Modal`. Position and **Skip tour** on every card, **Back** from the second, **Get started** on the last; `onSkip(cardIndex)`, `onComplete`, `onStepChange`. Opening it starts at card 1. The app decides when it opens and stores that it was seen. |
 | `Textarea` | Multi-line text input. `rows` prop controls min height. Wrap in `Field` for label. |
@@ -1284,17 +1285,28 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `SegmentedControl` | Inline exclusive button group. `options` / `value` / `onChange`. Options are announced as tabs with their selected state; give a non-string `label` an `accessibilityLabel`. |
 | `Screen` | The frame for every phone screen: `variant="tab"` or `"pushed"`. Safe areas, status bar, header, banner slot, scrolling, keyboard and pinned action — see below. |
 | `ScreenProvider` | What every `Screen` shares: Back, help, tab bar, online, copying text — see below. |
+| `StatusBanner` | One line under the header about a condition still going on: `level` `stop`, `caution` or `note`, `message`, `action?`, `onDismiss?` (notes), `details?`. Goes in a `Screen`'s `banner` — see below. |
+| `OfflineBanner` / `useOffline` | The offline `StatusBanner`, worded for the provider's `offline`, and why a change can't be started — see below. |
+| `WarnNote` | A caution in running text under the control it's about, with a `warn` square. One sentence, one per section. |
+| `FormError` | Why the form wasn't saved, directly above Save: `message`, `action?` ("Show first"). A `Screen` shows it with `pinned.error`. Interrupts screen readers. |
 | `Section` | Small-caps label with a hairline, then a `count` or one text `action`, and an optional `caption`. Announced as a heading. |
 | `ListRow` | The default row: 56px, borderless, on a hairline. `leading` checkbox, glyph or picture; `value`, `badge`; `trailing` says what pressing it does — see below. |
 | `ListGroupHeader` | 36px band naming a group in one list, for a `SectionList`'s sticky headers. Announced with its count. |
 | `ListCard` | Stamped card for an item with a picture, a status or three or more facts. `image`, `detail`, up to three `facts`, `more`. The whole card is pressed. |
+| `ActionSheet` | The actions for one thing: `title`, `detail?`, `items`, `onClose`. Render it while it's open. `ListRow`, `ListCard` and `Screen` open their own from `more`. |
+| `SwipeableRow` | Wraps a `ListRow` or `ListCard`: swiping left shows one or two of its `actions` — see below. |
+| `ReorderList` | A whole screen for changing a list's order, by dragging or not — see below. |
+| `QuickAdd` | One field at the top of a list, for adding things that only need a name — see below. |
+| `DateStepper` | A date with a button on each side to move it a day, repeating while held. `value` (`Date`), `onChange`, `min?`, `max?`, `hint?`, `error?`. Pressing the date opens the phone's picker, with the provider's `dateTimePicker`. |
+| `TimeStepper` | The same for a time: `value` is `'HH:mm'`, and `step` 5, 10, 15 (default) or 30 minutes. The first press goes to the nearest step. 12 or 24 hours follows the provider's `calendar`. |
+| `WeekHours` | Seven number fields and the week's total. `value` (`{ mon, tue, … }`), `onChange`, `max?` a day (24), `error?`. Starts on the provider's `calendar` first day, or Monday. |
 | `EmptyState` | A list with no rows: `kind="firstRun"` (`glyph`, `title`, `hint`, `action?`, `onTour?`) or `kind="filtered"` (`query?` or `title?`, `hint`, `onClear`). |
 | `ErrorState` | Content that couldn't load: `kind="failed"`, `"gone"` or `"section"` — see below. |
 | `ScreenSkeleton` | A screen's first load: `preset` `rows`, `cards` or `detail`, and `count`. Use it with `useScreenLoading` — see below. Needs `react-native-svg` |
 | `ScreenNav` | The bar on its own; a new screen should use `Screen`. Navigation bar for modal push screens: back button (`backLabel` default `"Back"`) + centred title (truncates to one line) + optional action. Give a symbol action (`actionLabel="⋯"`) a spoken name with `actionAccessibilityLabel`. |
 | `Disclosure` | Collapsible section (rung 3 — disclosure ladder). Labelled toggle, 44px hit area, height animation. |
 | `Modal` | Centred dialog — native counterpart of web `Modal`. Title/description/body/footer, scrollable body, `dismissible={false}` for questions that must be answered. |
-| `ConfirmDialogProvider` / `useConfirm` | Promise-based yes/no dialog — same options as web `useConfirm`. Mount once inside `NativeThemeProvider`. |
+| `ConfirmDialogProvider` / `useConfirm` | Promise-based question, for what can't be undone. The web `useConfirm`'s options, and `onConfirm`, which keeps it open until that has worked — see below. Mount once inside `NativeThemeProvider`. |
 | `BottomSheet` + `SheetRow` | Slide-up overlay (rung 5). 2px ink top-rule, `inkDeep` scrim at 60%, square corners. `SheetRow` = 56px touch row with an optional glyph, detail, value, tick and danger tint. |
 | `AdaptivePanel` | Width-adaptive disclosure surface. A `BottomSheet` when narrow; a docked side column at ≥900pt, displacing content rather than covering it. Ships `useIsPanelDocked`. |
 | `BottomTabBar` | Root navigation bar (promotion ladder). ≤4 primary tabs; overflow into a "More" `BottomSheet`. 2px accent top stripe on active tab. Hidden while the keyboard is up. |
@@ -1314,6 +1326,10 @@ import { Screen, ScreenProvider, Section, ListRow } from 'achery-ui/native'
 <ScreenProvider
   onBack={() => router.back()}
   online={isConnected}
+  offline="edits"
+  appName="Hopper"
+  dateTimePicker={DateTimePicker}      // from @react-native-community/datetimepicker
+  calendar={getCalendars()[0]}         // from expo-localization
   onCopy={Clipboard.setStringAsync}
   help={{ onTopic: (topic) => openHelpPage(helpUrl(topic)), onAllTopics, onTakeTour, onContactSupport }}
 >
@@ -1331,8 +1347,9 @@ import { Screen, ScreenProvider, Section, ListRow } from 'achery-ui/native'
 |---|---|---|
 | `variant` | `'tab' \| 'pushed'` | A tab root, or a screen opened from another |
 | `title` | `string` | Names the screen, never its state. One line |
-| `banner` | `ReactNode` | One status banner under the header. It doesn't scroll |
-| `pinned` | `{ label, onPress, busy?, disabled?, tone? }` | One full-width button at the bottom. It rises with the keyboard. `tone`: `primary` or `danger` |
+| `banner` | `ReactNode` | One `StatusBanner` under the header. It doesn't scroll. Without one, a tab root shows the `OfflineBanner` if the provider has `offline` |
+| `top` | `ReactNode` | Stays put under the header while the content scrolls: a `QuickAdd` or a `SegmentedControl` |
+| `pinned` | `{ label, onPress, busy?, disabled?, tone?, error? }` | One full-width button at the bottom. It rises with the keyboard. `tone`: `primary` or `danger`. `error` is a `FormError` above it |
 | `body` | `'scroll' \| 'list' \| 'fixed'` | Default `scroll`. With `list`, the one child is a `FlatList` or `SectionList`; `Screen` gives it padding, pull to refresh and keyboard behaviour as props |
 | `onRefresh` | `() => Promise` | Pull to refresh. Leave it out on forms |
 | `helpTopic` | `string` | Shows the `?`, opening this topic first. Needs the provider's `help` |
@@ -1345,7 +1362,94 @@ import { Screen, ScreenProvider, Section, ListRow } from 'achery-ui/native'
 
 A `ScreenProvider` inside another adds to it. In development, a `Screen` warns when it has both `action` and `onSettings`, when it is pushed with no Back, and when it has a `helpTopic` but the app has no `help`.
 
-`ActionSheetItem` is `{ label, glyph, tone?: 'danger', disabled?: string, onPress }`, for `Screen`, `ListRow` and `ListCard`. `disabled` is the reason, shown under the label. Danger rows go last, below a line, and each action runs once the sheet has closed.
+`ActionSheetItem` is `{ label, shortLabel?, glyph, tone?: 'danger', disabled?: string, undoable?, onPress }`. Declare an item's actions once: `Screen`, `ListRow`, `ListCard`, `ActionSheet` and `SwipeableRow` all take the same list. `disabled` is the reason, shown under the label. Danger rows go last, below a line, and each action runs once the sheet has closed.
+
+### `StatusBanner`, `OfflineBanner` and `useOffline` (native)
+
+```tsx
+<Screen variant="tab" title="Tasks" banner={updateNeeded ? (
+  <StatusBanner level="stop" message="Update to keep syncing. Your changes are saved on this phone." action={{ label: 'Update', onPress: openStore }} />
+) : syncFailed && !bannerDue && (
+  <StatusBanner level="caution" message="Couldn’t sync. 3 changes are saved on this phone." action={{ label: 'Retry', onPress: sync, busy: syncing }}
+    details={{ title: 'Couldn’t sync', body: 'The server isn’t answering.', facts: [{ label: 'Last synced', value: 'Today, 9:12 am' }], technical: error.message }} />
+)}>…</Screen>
+```
+
+One at a time, the first that applies: update required, signed out, offline, sync failed, sync paused, a feature that is off, a notice. Pressing the text opens `details`, the only place a raw error shows. Each is read out once, not on every screen.
+
+The `ScreenProvider`'s `offline` says what the app does today without a connection: `edits` (changes are saved and sync later), `reads` (look only) or `none`. Tab roots then show the `OfflineBanner` by themselves after 5 seconds without one; give it to a pushed screen where being offline changes what can be done there. In a `none` app, a `failed` `ErrorState` says "You're offline".
+
+```tsx
+const { startChange, canChange, offline, bannerDue } = useOffline()          // useOffline('reads') for a feature that does less
+<Screen action={{ label: 'New list', onPress: () => startChange('Making a list', newList) }} … />
+```
+
+Without a connection that it needs, `startChange` starts nothing and says so: "You’re offline. Making a list needs a connection." Don't grey the button out.
+
+### `SwipeableRow` and `ReorderList` (native)
+
+```tsx
+const actions: ActionSheetItem[] = [
+  { label: 'Skip today', shortLabel: 'Skip', glyph: 'arrow-right', onPress: skip },
+  { label: 'Reorder tasks', glyph: 'drag', onPress: reorder },
+  { label: 'Delete', glyph: 'trash', tone: 'danger', undoable: true, onPress: trash },
+]
+<SwipeableRow actions={actions} swipe={['Skip today', 'Delete']}>
+  <ListRow title="Order brass screws" leading={{ checkbox: done, onToggle }} trailing={{ more: actions }} />
+</SwipeableRow>
+```
+
+Swiping is only a shortcut: pressing and holding the row opens the sheet with all of them, and each is a screen-reader action on the row. `swipe` names one or two by `label`; a danger one is always on the right edge. A long swipe does that one, if it's `undoable`. Inside a `Screen`, pressing elsewhere or scrolling closes an open row. A row that opens a screen has no `more`: wrap it, or give `ListRow` the same list as `actions`, and holding opens them early.
+
+```tsx
+<ReorderList title="Reorder tasks" groups={[{ title: 'Morning', items: morning }, { title: 'Afternoon', items: afternoon }]}
+  onMove={(id, { group, index }) => moveTask(id, group, index)} onDone={() => router.back()} />
+```
+
+It is the whole screen, so don't put it in a `Screen`. Items are `{ id, title, detail? }`. Pressing a handle offers Move up, Move down, Move to top and Move to bottom. Each move is saved as it lands; if `onMove` rejects, the row goes back and a toast says so. `acrossGroups={false}` keeps items in their group. Needs a `ToastProvider`.
+
+Neither needs a gesture library.
+
+### `QuickAdd` (native)
+
+```tsx
+<Screen variant="tab" title="Shopping list" body="list"
+  top={<QuickAdd placeholder="Add to the list" onAdd={async (name) => ({ id: (await addItem(name)).id, to: 'Dairy' })} />}>
+  <FlatList data={items} renderItem={({ item }) => <ListRow id={item.id} title={item.name} … />} />
+</Screen>
+```
+
+`onAdd` resolves `{ id, to? }` (`to` is the group, which screen readers hear) or `{ existing: id }` when it's already there. The row whose `ListRow` has that `id` is scrolled to and lit for two seconds. If it rejects, the text stays with `failedMessage` under it. Scrolling to a row in a `FlatList` or `SectionList` needs the item's `id`, or a `keyExtractor` that gives it.
+
+### Toasts and `useUndoToast` (native)
+
+| Option | Notes |
+|---|---|
+| `title`, `description?` | One line says most things |
+| `kind` | `done` goes by itself, with no ✕. `failed` stays 8 seconds and can be closed |
+| `action` | `{ label, onPress }` is a link on the right, and the toast stays 6 seconds, or with a screen reader on until it's dismissed. A node goes under the text instead, in `fg` |
+| `duration`, `dismissible`, `announce` | Override the above |
+
+```tsx
+const undoToast = useUndoToast()
+await trash(item.id)
+undoToast({ message: `“${item.name}” deleted`, onUndo: () => restore(item.id) })
+```
+
+If `onUndo` rejects, it says "Couldn’t put it back. It’s in the trash." (`failedMessage`). Never offer Undo for something that can't be put back: ask first, with `useConfirm`.
+
+### `useLeaveGuard` (native)
+
+Asks before someone leaves a form with unsaved changes: Save, Discard changes or Keep editing. It joins to Expo Router's `usePreventRemove`, which does the stopping. Needs a `ConfirmDialogProvider`.
+
+```tsx
+const guard = useLeaveGuard({ changed, message: 'You changed the name and the usual start.', onSave: save })
+usePreventRemove(guard.blocked, guard.onBlocked)
+// after Save on the form itself
+guard.leave(() => router.back())
+```
+
+`onSave` resolves `false` when a field needs fixing, and the person stays on the form. If it rejects, the dialog stays and says so.
 
 ### `ListRow` (native)
 
@@ -1364,7 +1468,7 @@ A `ScreenProvider` inside another adds to it. In development, a `Screen` warns w
 | `{ more }` | Opens the item, or its actions when there is no `onPress` |
 | left out | Acts now, or nothing without an `onPress` |
 
-Also `detail`, `value`, `badge` (`{ label, hue? }`), `done`, `disabled`, `tone="danger"`, `wrap` and `accessibilityLabel`. Screen readers hear one button (title, detail, value, badge), with the checkbox and `more` separate and named after the item.
+Also `actions` and `id` (see `SwipeableRow` and `QuickAdd`), `detail`, `value`, `badge` (`{ label, hue? }`), `done`, `disabled`, `tone="danger"`, `wrap` and `accessibilityLabel`. Screen readers hear one button (title, detail, value, badge), with the checkbox and `more` separate and named after the item.
 
 `ListRow` and `ListGroupHeader` run edge to edge, so their parent needs 16px of side padding, which `Screen` has. Every row draws a hairline except the last in a block: `Section` sees to that for rows put straight into it. Pass `last` yourself in a `FlatList`, or to a row wrapped in your own component.
 
@@ -1557,7 +1661,7 @@ Differs from web `Modal`: controlled only (`open` + `onClose` rather than `onOpe
 
 ### `ConfirmDialogProvider` / `useConfirm` (native)
 
-Same options and hook as the web `ConfirmDialog`. `confirm()` resolves `true` on confirm, `false` on cancel, scrim tap or back.
+The web `ConfirmDialog`'s options and hook, and more. `confirm()` resolves `true` on confirm, `false` on cancel, scrim tap or back. Use it when something can't be undone, affects other people, or takes several things at once; otherwise do it and use `useUndoToast`.
 
 ```tsx
 import { ConfirmDialogProvider, useConfirm } from 'achery-ui/native'
@@ -1566,22 +1670,28 @@ import { ConfirmDialogProvider, useConfirm } from 'achery-ui/native'
 <ConfirmDialogProvider><App /></ConfirmDialogProvider>
 
 const confirm = useConfirm()
-const ok = await confirm({
-  title: 'Delete task?',
-  message: "This can't be undone.",
-  confirmLabel: 'Delete',
+const deleted = await confirm({
+  title: 'Delete “Christmas”?',
+  message: ['All 4 items go, and Mia and Theo can’t see it any more.', 'This can’t be undone.'],
+  confirmLabel: 'Delete list',
   destructive: true,
+  onConfirm: () => deleteList(id),
 })
 ```
 
 | Option | Type | Default |
 |---|---|---|
 | `title` | `ReactNode` | — |
-| `message` | `ReactNode` | required |
+| `message` | `ReactNode \| string[]` | required. Strings in a list are a paragraph each |
 | `confirmLabel` | `string` | `'Confirm'` |
-| `confirmVariant` | `'accent' \| 'secondary' \| 'ghost'` | `'accent'` (ignored when `destructive`) |
+| `confirmVariant` | `'primary' \| 'accent' \| 'secondary' \| 'ghost'` | `'primary'` (ignored when `destructive`) |
 | `cancelLabel` | `string` | `'Cancel'` |
-| `destructive` | `boolean` | `false` — confirm button uses the `danger` variant |
+| `destructive` | `boolean` | `false` — the `danger` variant with the `trash` glyph |
+| `onConfirm` | `() => Promise` | — The dialog stays, busy, until it settles. If it rejects, it says so and offers "Try again" |
+| `failedMessage` | `string \| (error) => string` | "Couldn’t delete it. Nothing was deleted." when `destructive` |
+| `alternative` | `{ label, onPress, tone? }` | — A third way out. `confirm` resolves `false` |
+
+Cancel is on the left. Three buttons, or labels too long for half the width, stack with the safest first.
 
 ### `BottomSheet` + `SheetRow` (native)
 

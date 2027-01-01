@@ -11,25 +11,11 @@ const Demo = () => {
       <Button onPress={() => toast({ title: 'Three new things.', description: 'Imported from the field notes.' })}>
         With description
       </Button>
-      <Button
-        onPress={() =>
-          toast({
-            title: '“Iron-gall ink” deleted',
-            dismissible: false,
-            duration: 6000,
-            action: (
-              <Button variant="outline" size="sm" onPress={() => {}}>
-                Undo
-              </Button>
-            ),
-          })
-        }
-      >
-        With an action
+      <Button onPress={() => toast({ title: '“Oil the bench” added to tomorrow', action: { label: 'Open', onPress: () => {} } })}>
+        With a link
       </Button>
-      <Button onPress={() => toast({ title: 'Moved to Kitchen', dismissible: false, duration: 3000 })}>
-        Confirmation
-      </Button>
+      <Button onPress={() => toast({ title: 'Moved to Kitchen', kind: 'done' })}>Done</Button>
+      <Button onPress={() => toast({ title: 'Couldn’t move it. The server isn’t answering.', kind: 'failed' })}>Failed</Button>
     </View>
   )
 }
@@ -41,7 +27,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Toasts that float over the screen and dismiss themselves. Mount `ToastProvider` once at the navigation root, then call `useToast().toast()` anywhere below it. Each toast is announced to VoiceOver; `dismissible: false` drops the ✕ for a one-line confirmation. Over a tab bar, pass its height to `useToastInset()` and toasts sit just above it.',
+          'Toasts that float over the screen and dismiss themselves, one at a time. Mount `ToastProvider` once at the navigation root, then call `useToast().toast()` anywhere below it. Each toast is announced to VoiceOver; `kind` is `done` for a confirmation that goes by itself, or `failed` for one that stays longer. To undo something, use `useUndoToast`. Over a tab bar, pass its height to `useToastInset()` and toasts sit just above it.',
       },
     },
   },

@@ -9,7 +9,7 @@ import { ListRow } from './ListRow'
 import { Screen } from './Screen'
 import { ScreenProvider } from './ScreenProvider'
 import { Section } from './Section'
-import { Text } from './Text'
+import { StatusBanner } from './StatusBanner'
 
 const meta = {
   title: 'Native/Screen',
@@ -154,15 +154,6 @@ const JobDemo = () => {
 /** A pushed screen: Back, the title in the bar, `more`, and Save pinned. The fern shows because there is room for it. */
 export const Pushed: Story = { render: () => <JobDemo /> }
 
-const Banner = () => {
-  const { tokens } = useTheme()
-  return (
-    <View style={{ paddingVertical: 10, paddingHorizontal: 16, backgroundColor: tokens.bg2, borderBottomWidth: 1, borderBottomColor: tokens.border }}>
-      <Text size="md">You’re offline. Changes are saved on this phone.</Text>
-    </View>
-  )
-}
-
 /** A long title is cut, a banner pushes the content down, and with no actions the `?` takes the end of the bar. */
 export const BannerAndLongTitle: Story = {
   render: () => (
@@ -171,9 +162,7 @@ export const BannerAndLongTitle: Story = {
         variant="pushed"
         title="Everything for the house by the harbour"
         helpTopic="lists"
-        banner={
-          <Banner />
-        }
+        banner={<StatusBanner level="caution" message="Sync is paused by the administrator. Changes are saved on this phone." />}
       >
         <Section title="Items" count={2}>
           <ListRow title="Portable solar panel" detail="1 link · $100" trailing="chevron" onPress={nothing} />

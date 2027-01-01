@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native'
 import { shadows, spacing, type AccentColor } from 'achery-ui/tokens'
 import { useTheme } from '../theme/ThemeContext'
-import { useActionSheet, type ActionSheetItem } from './ActionSheet'
+import { useRowActions, type ActionSheetItem } from './ActionSheet'
 import { Badge } from './Badge'
 import { Card } from './Card'
 import { IconButton } from './IconButton'
@@ -15,7 +15,7 @@ export interface ListCardProps {
   image?: ImageSourcePropType
   /** Up to three, along the foot: words, or a badge. */
   facts?: (string | { badge: string; hue?: AccentColor })[]
-  /** Actions, in a sheet behind `more`. */
+  /** Actions, in a sheet behind `more`, or by pressing and holding the card. */
   more?: ActionSheetItem[]
   onPress: () => void
   /** The first under a section's label, which it sits closer to. A `Section` sets it on a card put straight into it. */
@@ -44,7 +44,7 @@ export const ListCard = ({
 }: ListCardProps) => {
   const { tokens, font } = useTheme()
   const [pressed, setPressed] = useState(false)
-  const actions = useActionSheet(title, more)
+  const actions = useRowActions(title, more, detail)
   const foot = facts.slice(0, MAX_FACTS)
   const label =
     accessibilityLabel ??
@@ -70,6 +70,8 @@ export const ListCard = ({
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
         <Pressable
+          ref={actions.rowRef}
+          {...actions.pressProps}
           onPress={onPress}
           onPressIn={() => setPressed(true)}
           onPressOut={() => setPressed(false)}

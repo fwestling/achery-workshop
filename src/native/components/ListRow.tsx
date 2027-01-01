@@ -3,11 +3,12 @@ import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-na
 import { spacing, type AccentColor } from 'achery-ui/tokens'
 import type { GlyphName } from '../../types/components'
 import { useTheme } from '../theme/ThemeContext'
-import { useActionSheet, type ActionSheetItem } from './ActionSheet'
+import { useRowActions, type ActionSheetItem } from './ActionSheet'
 import { Badge } from './Badge'
 import { Checkbox } from './Checkbox'
 import { Glyph } from './Glyph'
 import { IconButton } from './IconButton'
+import { useShownRow } from './shownRow'
 import { ToggleTrack } from './Toggle'
 
 export interface ListRowProps {
@@ -27,6 +28,13 @@ export interface ListRowProps {
    */
   trailing?: 'chevron' | 'check' | { toggle: boolean; onToggle: () => void } | { more: ActionSheetItem[] }
   onPress?: () => void
+  /**
+   * For a row that opens a screen: the actions in that screen's `more`, which pressing and holding the row opens
+   * early. A row in a `SwipeableRow` takes that one's, and a row with `more` uses those.
+   */
+  actions?: ActionSheetItem[]
+  /** In a list with a `QuickAdd`: the item's id, so a row just added is scrolled to and lit for two seconds. */
+  id?: string
   /** Struck through. */
   done?: boolean
   /** Can't be used now: let `detail` say why. */
@@ -59,7 +67,7 @@ const GUTTER = spacing.sp6
  * ```
  */
 export const ListRow = ({
-  title, detail, leading, value, badge, trailing, onPress, done = false, disabled = false, tone = 'default', wrap = false,
+  title, detail, leading, value, badge, trailing, onPress, actions: held, id, done = false, disabled = false, tone = 'default', wrap = false,
   last = false, accessibilityLabel, testID,
 }: ListRowProps) => {
   const { tokens, font } = useTheme()
@@ -68,7 +76,8 @@ export const ListRow = ({
   const more = typeof trailing === 'object' && 'more' in trailing ? trailing.more : undefined
   const toggle = typeof trailing === 'object' && 'toggle' in trailing ? trailing : undefined
   const checkbox = leading && 'checkbox' in leading ? leading : undefined
-  const actions = useActionSheet(title, more)
+  const actions = useRowActions(title, more ?? held, detail)
+  const { ref: shownRef, shown } = useShownRow(id)
   const press = toggle ? toggle.onToggle : (onPress ?? (more ? actions.open : undefined))
 
   const titleColor = disabled || done ? tokens.fg3 : danger ? tokens.danger : tokens.fg
@@ -131,13 +140,14 @@ export const ListRow = ({
 
   return (
     <View
+      ref={shownRef}
       testID={testID}
       style={{
         flexDirection: 'row',
         alignItems: 'stretch',
         minHeight: 56,
         marginHorizontal: -GUTTER,
-        backgroundColor: pressed ? tokens.surface2 : 'transparent',
+        backgroundColor: pressed || shown ? tokens.surface2 : 'transparent',
       }}
     >
       {checkbox && (
@@ -149,8 +159,10 @@ export const ListRow = ({
           style={{ paddingLeft: GUTTER, paddingRight: spacing.sp5 }}
         />
       )}
-      {press || disabled ? (
+      {press || disabled || actions.hasActions ? (
         <Pressable
+          ref={actions.rowRef}
+          {...actions.pressProps}
           onPress={press}
           disabled={disabled}
           onPressIn={() => setPressed(true)}

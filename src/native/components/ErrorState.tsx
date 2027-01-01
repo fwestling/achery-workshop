@@ -8,6 +8,7 @@ import { Button } from './Button'
 import { LinkButton } from './LinkButton'
 import { useScreenSettings } from './ScreenProvider'
 import { StateMessage } from './StateMessage'
+import { CopyButton, TechnicalText } from './TechnicalText'
 
 interface Retryable {
   /** Loads it again. The button shows it's busy until the promise settles. */
@@ -86,7 +87,8 @@ const useRetry = (onRetry: () => Promise<unknown>) => {
  * What a screen or section shows when its content couldn't be loaded: what failed, what happened to the person's
  * data, and what to press. Only when there is nothing older to show: a saved copy is better, under a banner.
  *
- * With a `ScreenProvider` that knows `online`, it retries by itself when the connection comes back.
+ * With a `ScreenProvider` that knows `online`, it retries by itself when the connection comes back. In an app whose
+ * `offline` is `none`, a `failed` one says "You’re offline" while there is no connection, whatever its title.
  *
  * @example
  * ```tsx
@@ -97,13 +99,17 @@ const useRetry = (onRetry: () => Promise<unknown>) => {
  * ```
  */
 export const ErrorState = (props: ErrorStateProps) => {
-  const hint = props.kind === 'section' ? undefined : props.hint
+  const { online, offline, appName = 'This app' } = useScreenSettings()
+  // An app that keeps nothing has one reason for every failure without a connection
+  const needsConnection = props.kind === 'failed' && offline === 'none' && online === false
+  const title = needsConnection ? 'You’re offline' : props.title
+  const hint = props.kind === 'section' ? undefined : needsConnection ? `${appName} needs a connection.` : props.hint
   useEffect(() => {
-    announce(hint ? `${props.title}.` : props.title, hint)
-  }, [props.title, hint])
+    announce(hint ? `${title}.` : title, hint)
+  }, [title, hint])
 
   if (props.kind === 'gone') return <Gone {...props} />
-  return props.kind === 'failed' ? <Failed {...props} /> : <SectionError {...props} />
+  return props.kind === 'failed' ? <Failed {...props} title={title} hint={hint ?? props.hint} /> : <SectionError {...props} />
 }
 
 const Gone = ({ title, hint, back }: GoneStateProps) => {
@@ -147,37 +153,15 @@ const SectionError = ({ title, onRetry, detail }: SectionErrorProps) => {
 }
 
 const Details = ({ detail }: { detail: string }) => {
-  const { tokens, font } = useTheme()
-  const { onCopy } = useScreenSettings()
   const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
   return (
     <>
-      <LinkButton label="Details" onPress={() => { setCopied(false); setOpen(true) }} />
+      <LinkButton label="Details" onPress={() => setOpen(true)} />
       {open && (
         <BottomSheet open onClose={() => setOpen(false)} title="Details" showClose>
           <View style={{ padding: spacing.sp6, gap: spacing.sp5 }}>
-            <Text
-              selectable
-              style={{
-                paddingVertical: 10,
-                paddingHorizontal: spacing.sp5,
-                fontSize: 12,
-                lineHeight: 18,
-                color: tokens.fg,
-                backgroundColor: tokens.bg2,
-                borderWidth: 1,
-                borderColor: tokens.borderMute,
-                ...font('mono'),
-              }}
-            >
-              {detail}
-            </Text>
-            {onCopy && (
-              <Button variant="outline" onPress={() => { onCopy(detail); setCopied(true); announce('Copied') }}>
-                {copied ? 'Copied' : 'Copy'}
-              </Button>
-            )}
+            <TechnicalText>{detail}</TechnicalText>
+            <CopyButton text={detail} label="Copy" />
           </View>
         </BottomSheet>
       )}

@@ -5,6 +5,7 @@ import { useTheme } from '../theme/ThemeContext'
 import { LinkButton } from './LinkButton'
 import { ListCard, type ListCardProps } from './ListCard'
 import { ListRow, type ListRowProps } from './ListRow'
+import { SwipeableRow, type SwipeableRowProps } from './SwipeableRow'
 
 export interface SectionProps {
   /** In sentence case: the style capitalises it, and screen readers hear it as written. */
@@ -25,7 +26,7 @@ export interface SectionProps {
  * subjects (Details, Usual week, People); to divide one collection into groups, use `ListGroupHeader`.
  *
  * Rows and cards put straight into it get the right edges: no hairline under the last `ListRow`, and a `ListCard`
- * close to the label. One wrapped in a component of your own needs its `last` or `first` passed on.
+ * close to the label, in a `SwipeableRow` or not. One wrapped in a component of your own needs its `last` or `first` passed on.
  *
  * @example
  * ```tsx
@@ -71,9 +72,13 @@ export const Section = ({ title, caption, count, action, first = false, children
 const markEnds = (children: ReactNode): ReactNode => {
   const all = Children.toArray(children)
   const end = all.length - 1
-  return all.map((child, i) => {
+  const mark = (child: ReactNode, i: number): ReactNode => {
+    if (isValidElement<SwipeableRowProps>(child) && child.type === SwipeableRow) {
+      return cloneElement(child, { children: mark(child.props.children, i) })
+    }
     if (i === 0 && isValidElement<ListCardProps>(child) && child.type === ListCard) return cloneElement(child, { first: true })
     if (i === end && isValidElement<ListRowProps>(child) && child.type === ListRow) return cloneElement(child, { last: true })
     return child
-  })
+  }
+  return all.map(mark)
 }

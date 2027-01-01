@@ -1,8 +1,10 @@
-import { type ReactNode } from 'react'
-import { ActivityIndicator, TouchableOpacity, Text, type AccessibilityState, type ViewStyle } from 'react-native'
+import type { ReactNode, Ref } from 'react'
+import { ActivityIndicator, TouchableOpacity, Text, type AccessibilityState, type View, type ViewStyle } from 'react-native'
 import { spacing } from 'achery-ui/tokens'
+import type { GlyphName } from '../../types/components'
 import { useTheme } from '../theme/ThemeContext'
 import type { SemanticTokens } from 'achery-ui/tokens'
+import { Glyph } from './Glyph'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'accent' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'
@@ -15,6 +17,8 @@ export interface ButtonProps {
   disabled?: boolean
   /** Its action is running: a spinner joins the label, and it can't be pressed again. Keeps its colours. */
   busy?: boolean
+  /** A 16px glyph before a text label. A delete button always has `trash`. */
+  glyph?: GlyphName
   style?: ViewStyle
   /** Name read by screen readers. Required when `children` is only an icon. */
   accessibilityLabel?: string
@@ -26,6 +30,7 @@ export interface ButtonProps {
    */
   accessibilityState?: Omit<AccessibilityState, 'disabled'>
   testID?: string
+  ref?: Ref<View>
 }
 
 // Native is always a coarse pointer: 14px sentence-case labels and a 44px minimum height at every size
@@ -52,7 +57,7 @@ function makeColors(variant: ButtonVariant, tokens: SemanticTokens) {
   }
 }
 
-export function Button({ variant = 'secondary', size = 'md', children, onPress, disabled, busy = false, style, accessibilityLabel, accessibilityHint, accessibilityState, testID }: ButtonProps) {
+export function Button({ variant = 'secondary', size = 'md', children, onPress, disabled, busy = false, glyph, style, accessibilityLabel, accessibilityHint, accessibilityState, testID, ref }: ButtonProps) {
   const { tokens, font } = useTheme()
   const colors = makeColors(variant, tokens)
   const textStyle = {
@@ -66,6 +71,7 @@ export function Button({ variant = 'secondary', size = 'md', children, onPress, 
 
   return (
     <TouchableOpacity
+      ref={ref}
       onPress={onPress}
       disabled={disabled || busy}
       accessibilityRole="button"
@@ -99,6 +105,7 @@ export function Button({ variant = 'secondary', size = 'md', children, onPress, 
       ]}
     >
       {busy && <ActivityIndicator size="small" color={colors.label} style={{ marginRight: spacing.sp2 }} />}
+      {glyph && !busy && <Glyph name={glyph} size={16} color={textStyle.color} style={{ marginRight: spacing.sp1 }} />}
       {isString ? (
         <Text style={textStyle}>{children}</Text>
       ) : (

@@ -7,13 +7,15 @@ interface LinkButtonProps {
   /** The heavier weight, where it is the one thing to press in a line of text. */
   strong?: boolean
   busy?: boolean
+  /** On a fill of its own, where `fg` and the accent don't show. */
+  color?: string
   /** Named more fully than its text, where that alone is vague ("Retry"). */
   accessibilityLabel?: string
   style?: ViewStyle
 }
 
 /** An action as underlined text, with a 44px target. Internal: a screen's own actions are `Button`s. */
-export const LinkButton = ({ label, onPress, strong = false, busy = false, accessibilityLabel, style }: LinkButtonProps) => {
+export const LinkButton = ({ label, onPress, strong = false, busy = false, color, accessibilityLabel, style }: LinkButtonProps) => {
   const { tokens, font } = useTheme()
   return (
     <TouchableOpacity
@@ -29,9 +31,10 @@ export const LinkButton = ({ label, onPress, strong = false, busy = false, acces
       <Text
         style={{
           fontSize: 14,
-          color: busy ? tokens.fg3 : tokens.fg,
+          color: color ?? (busy ? tokens.fg3 : tokens.fg),
           textDecorationLine: 'underline',
-          textDecorationColor: tokens.accent,
+          textDecorationColor: color ?? tokens.accent,
+          opacity: color && busy ? 0.6 : 1,
           ...font('body', strong ? 'semibold' : 'medium'),
         }}
       >
