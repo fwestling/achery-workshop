@@ -1251,6 +1251,8 @@ Native `Button` accessibility props:
 | `accessibilityState` | `{ selected?, checked?, busy?, expanded? }` | — (`disabled` follows the `disabled` prop) |
 | `testID` | `string` | — |
 
+`busy` adds a spinner while the button's action runs: it keeps its colours, can't be pressed again, and is announced as busy.
+
 Use `accessibilityState={{ selected }}` for one of a set of choices, such as colour swatches.
 
 A `Glyph` with an `accessibilityLabel` is announced as an image with that name; without one it is decorative. Label a glyph only when it carries meaning on its own — inside a labelled `Button`, the button's label is enough.
@@ -1265,7 +1267,7 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `Text` | Display/heading/body/mono/eyebrow/caption variants. `body` is 16px; `size="md"` is 14px, for detail |
 | `Button` | primary/secondary/outline/accent/ghost/danger variants; 14px sentence-case labels, 44px tall. Announced as a button (with disabled state); `accessibilityLabel` is required when the content is only a glyph — see below. |
 | `Card` | flat/stamp/occasion variants, optional header; occasion takes `title` and `footer` |
-| `Badge` | tone-based (neutral/saved/drafting/stopped/archived), solid/outline. Same colours as the web Badge (`badgeTones`): the label is `fg2`, the tone on the border and dot |
+| `Badge` | tone-based (neutral/saved/drafting/stopped/archived), solid/outline; `hue` takes an accent instead, for a label that isn't a status. Same colours as the web Badge (`badgeTones`): the label is `fg2`, the tone on the border and dot |
 | `Field` / `Input` | Label (14px, sentence case), error and hint (14px, the error first) around a 16px text input. A `Field`'s `error` gives the control inside a 2px danger border. The control inside a `Field` (`Input`, `Textarea`, `TagInput`) is named after its label for VoiceOver, with the error and hint as its hint; an explicit `accessibilityLabel` wins. Custom controls read the same with `useFieldControl(ownProps)`. |
 | `Glyph` | All 405 glyphs via react-native-svg-transformer. Requires setup above. |
 | `GlyphPicker` | Modal sheet with search + 8-column grid |
@@ -1280,17 +1282,111 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `Textarea` | Multi-line text input. `rows` prop controls min height. Wrap in `Field` for label. |
 | `StatusDot` | Small filled dot for compact status indicators. Same `tone` palette as `Badge`. |
 | `SegmentedControl` | Inline exclusive button group. `options` / `value` / `onChange`. Options are announced as tabs with their selected state; give a non-string `label` an `accessibilityLabel`. |
-| `ScreenNav` | Navigation bar for modal push screens: back button (`backLabel` default `"Back"`) + centred title (truncates to one line) + optional action. Give a symbol action (`actionLabel="⋯"`) a spoken name with `actionAccessibilityLabel`. |
+| `Screen` | The frame for every phone screen: `variant="tab"` or `"pushed"`. Safe areas, status bar, header, banner slot, scrolling, keyboard and pinned action — see below. |
+| `ScreenProvider` | What every `Screen` shares: Back, help, tab bar, online, copying text — see below. |
+| `Section` | Small-caps label with a hairline, then a `count` or one text `action`, and an optional `caption`. Announced as a heading. |
+| `ListRow` | The default row: 56px, borderless, on a hairline. `leading` checkbox, glyph or picture; `value`, `badge`; `trailing` says what pressing it does — see below. |
+| `ListGroupHeader` | 36px band naming a group in one list, for a `SectionList`'s sticky headers. Announced with its count. |
+| `ListCard` | Stamped card for an item with a picture, a status or three or more facts. `image`, `detail`, up to three `facts`, `more`. The whole card is pressed. |
+| `EmptyState` | A list with no rows: `kind="firstRun"` (`glyph`, `title`, `hint`, `action?`, `onTour?`) or `kind="filtered"` (`query?` or `title?`, `hint`, `onClear`). |
+| `ErrorState` | Content that couldn't load: `kind="failed"`, `"gone"` or `"section"` — see below. |
+| `ScreenSkeleton` | A screen's first load: `preset` `rows`, `cards` or `detail`, and `count`. Use it with `useScreenLoading` — see below. Needs `react-native-svg` |
+| `ScreenNav` | The bar on its own; a new screen should use `Screen`. Navigation bar for modal push screens: back button (`backLabel` default `"Back"`) + centred title (truncates to one line) + optional action. Give a symbol action (`actionLabel="⋯"`) a spoken name with `actionAccessibilityLabel`. |
 | `Disclosure` | Collapsible section (rung 3 — disclosure ladder). Labelled toggle, 44px hit area, height animation. |
 | `Modal` | Centred dialog — native counterpart of web `Modal`. Title/description/body/footer, scrollable body, `dismissible={false}` for questions that must be answered. |
 | `ConfirmDialogProvider` / `useConfirm` | Promise-based yes/no dialog — same options as web `useConfirm`. Mount once inside `NativeThemeProvider`. |
 | `BottomSheet` + `SheetRow` | Slide-up overlay (rung 5). 2px ink top-rule, `inkDeep` scrim at 60%, square corners. `SheetRow` = 56px touch row with an optional glyph, detail, value, tick and danger tint. |
 | `AdaptivePanel` | Width-adaptive disclosure surface. A `BottomSheet` when narrow; a docked side column at ≥900pt, displacing content rather than covering it. Ships `useIsPanelDocked`. |
-| `BottomTabBar` | Root navigation bar (promotion ladder). ≤4 primary tabs; overflow into a "More" `BottomSheet`. 2px accent top stripe on active tab. |
+| `BottomTabBar` | Root navigation bar (promotion ladder). ≤4 primary tabs; overflow into a "More" `BottomSheet`. 2px accent top stripe on active tab. Hidden while the keyboard is up. |
 | `Marginalia` | Decorative corner glyph (RN counterpart to web `Marginalia`). `corner`/`inset`/`opacity`/`accent`. Non-interactive. |
 | `TagInput` | Chips-in-input tag field with autocomplete. Comma/space/return confirm (`separators` to change), and pasted text splits at each separator; Backspace removes last. `tone="inverse"` for an ink ground (a camera HUD). |
 | `BarChart` | Native counterpart of web `BarChart` — same props, but `onPress` per bar instead of `href`/`onSelect`. Tapping a bar shows its values beneath the chart; with `onPress`, long-press does. |
 | `Sparkline` | Native counterpart of web `Sparkline` — same props, plus `accessibilityLabel` (without one it's decorative). Requires `react-native-svg`. |
+
+### `Screen` / `ScreenProvider` (native)
+
+Every phone screen goes in a `Screen`, which needs `react-native-safe-area-context`. The screen supplies content and sets no page padding, inset or title of its own.
+
+```tsx
+import { Screen, ScreenProvider, Section, ListRow } from 'achery-ui/native'
+
+// Root layout, inside NativeThemeProvider
+<ScreenProvider
+  onBack={() => router.back()}
+  online={isConnected}
+  onCopy={Clipboard.setStringAsync}
+  help={{ onTopic: (topic) => openHelpPage(helpUrl(topic)), onAllTopics, onTakeTour, onContactSupport }}
+>
+  <Stack screenOptions={{ headerShown: false }} />
+</ScreenProvider>
+
+// Tabs layout: the tab bar clears the phone's bottom edge, so the screens inside mustn't
+<ScreenProvider tabBar><Tabs … /></ScreenProvider>
+
+<Screen variant="tab" title="Lists" subtitle="2 shared" action={{ label: 'New list', onPress }} helpTopic="lists" onRefresh={refetch}>…</Screen>
+<Screen variant="pushed" title="Harbour Press" more={actions} pinned={{ label: 'Save changes', onPress: save, busy }}>…</Screen>
+```
+
+| Prop | Type | Notes |
+|---|---|---|
+| `variant` | `'tab' \| 'pushed'` | A tab root, or a screen opened from another |
+| `title` | `string` | Names the screen, never its state. One line |
+| `banner` | `ReactNode` | One status banner under the header. It doesn't scroll |
+| `pinned` | `{ label, onPress, busy?, disabled?, tone? }` | One full-width button at the bottom. It rises with the keyboard. `tone`: `primary` or `danger` |
+| `body` | `'scroll' \| 'list' \| 'fixed'` | Default `scroll`. With `list`, the one child is a `FlatList` or `SectionList`; `Screen` gives it padding, pull to refresh and keyboard behaviour as props |
+| `onRefresh` | `() => Promise` | Pull to refresh. Leave it out on forms |
+| `helpTopic` | `string` | Shows the `?`, opening this topic first. Needs the provider's `help` |
+| `marginalia` | `GlyphName` | Bottom-right, and only when the content leaves room |
+| `subtitle` | `string` | `tab`. State and context |
+| `action` | `{ label, onPress }` | `tab`, in an app with a tab bar. Without one, use `pinned` |
+| `onSettings` | `() => void` | `tab`, in an app without a tab bar: a gear |
+| `onBack` | `() => void` | `pushed`. Defaults to the provider's |
+| `more` | `ActionSheetItem[]` | `pushed`. A sheet behind `more`, which Help joins |
+
+A `ScreenProvider` inside another adds to it. In development, a `Screen` warns when it has both `action` and `onSettings`, when it is pushed with no Back, and when it has a `helpTopic` but the app has no `help`.
+
+`ActionSheetItem` is `{ label, glyph, tone?: 'danger', disabled?: string, onPress }`, for `Screen`, `ListRow` and `ListCard`. `disabled` is the reason, shown under the label. Danger rows go last, below a line, and each action runs once the sheet has closed.
+
+### `ListRow` (native)
+
+```tsx
+<Section title="Today" count={2}>
+  <ListRow title="Water the ferns" leading={{ checkbox: done, onToggle }} done={done} trailing={{ more: actions }} />
+  <ListRow title="Prices" value="AUD" trailing="chevron" onPress={openPrices} />
+</Section>
+```
+
+| `trailing` | Pressing the row |
+|---|---|
+| `'chevron'` | Opens a screen |
+| `'check'` | It is the one chosen from a set |
+| `{ toggle, onToggle }` | Flips the switch |
+| `{ more }` | Opens the item, or its actions when there is no `onPress` |
+| left out | Acts now, or nothing without an `onPress` |
+
+Also `detail`, `value`, `badge` (`{ label, hue? }`), `done`, `disabled`, `tone="danger"`, `wrap` and `accessibilityLabel`. Screen readers hear one button (title, detail, value, badge), with the checkbox and `more` separate and named after the item.
+
+`ListRow` and `ListGroupHeader` run edge to edge, so their parent needs 16px of side padding, which `Screen` has. Every row draws a hairline except the last in a block: `Section` sees to that for rows put straight into it. Pass `last` yourself in a `FlatList`, or to a row wrapped in your own component.
+
+### `ErrorState`, `ScreenSkeleton` and `useScreenLoading` (native)
+
+```tsx
+const { loading, timedOut } = useScreenLoading(lists.isPending)   // the first load, with nothing saved to show
+
+if (lists.isError || timedOut)
+  return <ErrorState kind="failed" title="Couldn’t load your lists" hint="The server isn’t answering. Nothing was changed." onRetry={lists.refetch} />
+if (loading) return <ScreenSkeleton preset="cards" />
+```
+
+| `kind` | Props | Shows |
+|---|---|---|
+| `failed` | `title`, `hint`, `onRetry`, `detail?` | The `plug` glyph and Retry |
+| `gone` | `title`, `hint`, `back` (`{ label, onPress }`) | The `compass` glyph and a way back. No Retry |
+| `section` | `title`, `onRetry`, `detail?` | One line and a Retry link, in a `Section` |
+
+`onRetry` returns a promise. The button is busy until it settles, and if the error is still on screen then, it says "Tried again just now." `detail` is the technical text: a "Details" link opens it in a sheet, with a Copy button when the provider has `onCopy`.
+
+The skeleton waits 300ms, so a fast load shows nothing in between. `useScreenLoading` keeps one that has appeared for at least 300ms, and sets `timedOut` after 30 seconds. Don't show either over content that is already on screen.
 
 ### `NativeThemeProvider` / `useTheme` (native)
 

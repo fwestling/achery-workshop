@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import { TouchableOpacity, View, Text, StyleSheet, type AccessibilityState, type ViewStyle } from 'react-native'
+import { ActivityIndicator, TouchableOpacity, Text, type AccessibilityState, type ViewStyle } from 'react-native'
 import { spacing } from 'achery-ui/tokens'
 import { useTheme } from '../theme/ThemeContext'
 import type { SemanticTokens } from 'achery-ui/tokens'
@@ -13,6 +13,8 @@ export interface ButtonProps {
   children: ReactNode
   onPress?: () => void
   disabled?: boolean
+  /** Its action is running: a spinner joins the label, and it can't be pressed again. Keeps its colours. */
+  busy?: boolean
   style?: ViewStyle
   /** Name read by screen readers. Required when `children` is only an icon. */
   accessibilityLabel?: string
@@ -50,7 +52,7 @@ function makeColors(variant: ButtonVariant, tokens: SemanticTokens) {
   }
 }
 
-export function Button({ variant = 'secondary', size = 'md', children, onPress, disabled, style, accessibilityLabel, accessibilityHint, accessibilityState, testID }: ButtonProps) {
+export function Button({ variant = 'secondary', size = 'md', children, onPress, disabled, busy = false, style, accessibilityLabel, accessibilityHint, accessibilityState, testID }: ButtonProps) {
   const { tokens, font } = useTheme()
   const colors = makeColors(variant, tokens)
   const textStyle = {
@@ -65,13 +67,13 @@ export function Button({ variant = 'secondary', size = 'md', children, onPress, 
   return (
     <TouchableOpacity
       onPress={onPress}
-      disabled={disabled}
+      disabled={disabled || busy}
       accessibilityRole="button"
-      accessibilityState={{ ...accessibilityState, disabled: !!disabled }}
+      accessibilityState={{ ...accessibilityState, ...(busy && { busy }), disabled: !!disabled || busy }}
       // The same state as aria-* too: React Native reads either, react-native-web (the docs site) only these
       aria-selected={accessibilityState?.selected}
       aria-checked={accessibilityState?.checked}
-      aria-busy={accessibilityState?.busy}
+      aria-busy={busy || accessibilityState?.busy}
       aria-expanded={accessibilityState?.expanded}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
@@ -96,6 +98,7 @@ export function Button({ variant = 'secondary', size = 'md', children, onPress, 
         style,
       ]}
     >
+      {busy && <ActivityIndicator size="small" color={colors.label} style={{ marginRight: spacing.sp2 }} />}
       {isString ? (
         <Text style={textStyle}>{children}</Text>
       ) : (

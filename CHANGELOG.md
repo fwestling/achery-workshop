@@ -11,6 +11,26 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.40.0] - 2027-01-01
+
+The frame and lists for phone screens, from the design system's mobile patterns 1 to 3. All native.
+
+### Added
+- Screen: the frame for every phone screen, `tab` or `pushed`. It owns the safe areas, status bar, header, banner slot, scrolling, pull to refresh, keyboard and pinned action
+- ScreenProvider: what an app's screens share: what Back does, what the `?` opens, whether there is a tab bar below, whether the phone is online, and how to copy text
+- Section, ListRow, ListGroupHeader, ListCard: titled blocks, the 56px row, the sticky group band and the stamped card
+- EmptyState, ErrorState: nothing yet or nothing matches; couldn't load, gone, or one section failed. `ErrorState` retries by itself when the connection comes back
+- ScreenSkeleton and `useScreenLoading`: the first load, without a flicker on a fast one, and giving up after 30 seconds
+- Button: `busy`, a spinner beside the label while its action runs
+- Badge: `hue`, an accent for the edge and dot of a label that isn't a status
+- ScreenNav: `topInset` draws the bar as the mobile patterns do (52px, a chevron and "Back"), and `trailing` takes an icon button. `Screen` uses both
+
+### Changed
+- BottomTabBar: hidden while the keyboard is up, so a pinned action can sit on the keyboard
+- SheetRow: a disabled row greys its label and glyph instead of fading whole, so a `detail` that says why stays readable
+
+---
+
 ## [0.39.0] - 2027-01-01
 
 ### Added
@@ -1016,7 +1036,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.39.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.40.0...HEAD
+[0.40.0]: https://github.com/fwestling/achery-workshop/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/fwestling/achery-workshop/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/fwestling/achery-workshop/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/fwestling/achery-workshop/compare/v0.36.0...v0.37.0

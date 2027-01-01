@@ -1,5 +1,5 @@
 import { View, Text, type ViewStyle } from 'react-native'
-import { badgeTones, spacing } from 'achery-ui/tokens'
+import { accentColors, badgeTones, spacing, type AccentColor } from 'achery-ui/tokens'
 import { useTheme } from '../theme/ThemeContext'
 
 export type BadgeTone = 'neutral' | 'saved' | 'drafting' | 'stopped' | 'archived'
@@ -10,6 +10,8 @@ export interface BadgeProps {
   tone?: BadgeTone
   variant?: BadgeVariant
   dot?: boolean
+  /** An accent for the edge and dot, for a label that isn't a status (a kind, a project). `outline` only. */
+  hue?: AccentColor
   size?: BadgeSize
   children: string
   style?: ViewStyle
@@ -17,7 +19,7 @@ export interface BadgeProps {
 
 const badgeFontSize: Record<BadgeSize, number> = { sm: 12, md: 12, lg: 13 }
 
-export function Badge({ tone = 'neutral', variant = 'outline', dot = false, size = 'md', children, style }: BadgeProps) {
+export function Badge({ tone = 'neutral', variant = 'outline', dot = false, hue, size = 'md', children, style }: BadgeProps) {
   const { tokens, dark, font } = useTheme()
   // The same tones as the web Badge (achery-ui/tokens badgeTones): the label is fg2, or onFill on a solid
   // fill, so it reads at 4.5:1 or better; the tone is carried by the border and dot
@@ -25,8 +27,9 @@ export function Badge({ tone = 'neutral', variant = 'outline', dot = false, size
   const solid = variant === 'solid'
   const bg = solid ? colors.fill : 'transparent'
   const fg = solid ? colors.onFill : tokens.fg2
-  const border = solid ? colors.fill : colors.edge
-  const dotColor = solid ? colors.onFill : colors.edge
+  const edge = hue ? accentColors[hue][dark ? 'light' : 'main'] : colors.edge
+  const border = solid ? colors.fill : edge
+  const dotColor = solid ? colors.onFill : edge
 
   return (
     <View
