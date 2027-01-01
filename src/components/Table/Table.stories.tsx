@@ -63,6 +63,17 @@ export const Default: Story = {
   ),
 }
 
+export const Dense: Story = {
+  render: () => (
+    <Table
+      columns={columns}
+      data={data}
+      rowKey={r => r.id}
+      dense
+    />
+  ),
+}
+
 export const WithSelection: Story = {
   render: () => {
     const [selected, setSelected] = useState<string[]>([])

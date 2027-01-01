@@ -11,6 +11,22 @@ const Demo = () => {
       <Button onPress={() => toast({ title: 'Three new things.', description: 'Imported from the field notes.' })}>
         With description
       </Button>
+      <Button
+        onPress={() =>
+          toast({
+            title: '“Iron-gall ink” deleted',
+            dismissible: false,
+            duration: 6000,
+            action: (
+              <Button variant="outline" size="sm" onPress={() => {}}>
+                Undo
+              </Button>
+            ),
+          })
+        }
+      >
+        With an action
+      </Button>
       <Button onPress={() => toast({ title: 'Moved to Kitchen', dismissible: false, duration: 3000 })}>
         Confirmation
       </Button>

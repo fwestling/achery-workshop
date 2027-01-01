@@ -39,9 +39,12 @@ export const textWrapper = style({
 })
 
 export const textWrapperError = style({
+  borderColor: vars.color.danger,
+  boxShadow: `inset 0 0 0 1px ${vars.color.danger}`,
   selectors: {
-    '&, &:focus-within': {
+    '&:focus-within': {
       borderColor: vars.color.danger,
+      boxShadow: 'none',
     },
   },
 })
@@ -64,6 +67,10 @@ export const textInput = style({
   background: 'transparent',
   color: vars.color.fg,
   outline: 'none',
+  '@media': {
+    // Touch: 16px, which also stops iOS zooming in on focus
+    '(pointer: coarse)': { fontSize: '16px' },
+  },
   selectors: {
     '&::placeholder': {
       color: vars.color.fg3,

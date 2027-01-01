@@ -22,8 +22,10 @@ export interface ToggleProps {
 const TRACK_WIDTH = 44
 const TRACK_HEIGHT = 24
 const THUMB_SIZE = 18
+const BORDER = 1
+// Measured inside the border
 const THUMB_OFF = 2
-const THUMB_ON = TRACK_WIDTH - THUMB_SIZE - 2
+const THUMB_ON = TRACK_WIDTH - BORDER * 2 - THUMB_SIZE - 2
 
 export const Toggle = ({
   value,
@@ -76,8 +78,10 @@ export const Toggle = ({
         style={{
           width: TRACK_WIDTH,
           height: TRACK_HEIGHT,
-          borderRadius: TRACK_HEIGHT / 2,
-          backgroundColor: isOn ? tokens.accent : tokens.border,
+          borderWidth: BORDER,
+          borderColor: tokens.border,
+          // Hollow when off
+          backgroundColor: isOn ? tokens.accent : tokens.bg,
           justifyContent: 'center',
         }}
       >
@@ -86,8 +90,7 @@ export const Toggle = ({
             position: 'absolute',
             width: THUMB_SIZE,
             height: THUMB_SIZE,
-            borderRadius: THUMB_SIZE / 2,
-            backgroundColor: tokens.bg,
+            backgroundColor: isOn ? tokens.accentFg : tokens.fg,
             transform: [{ translateX: thumbAnim }],
           }}
         />

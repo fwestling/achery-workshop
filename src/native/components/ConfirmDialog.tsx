@@ -57,7 +57,7 @@ export const ConfirmDialogProvider = ({ children }: { children: ReactNode }) => 
         showClose={false}
         footer={
           <>
-            <Button variant="ghost" size="sm" onPress={() => settle(false)}>
+            <Button variant="outline" size="sm" onPress={() => settle(false)}>
               {opts.cancelLabel ?? 'Cancel'}
             </Button>
             <Button

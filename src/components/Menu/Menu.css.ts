@@ -19,7 +19,7 @@ export const item = style({
   gap: vars.space.sp3,
   // The control type style: 13px / 600 / 0.01em, sentence case (14px on coarse pointers)
   ...controlLabel,
-  minHeight: '32px',
+  minHeight: '34px',
   padding: `0 ${vars.space.sp5}`,
   color: vars.color.fg,
   cursor: 'pointer',
@@ -27,8 +27,8 @@ export const item = style({
   userSelect: 'none',
   selectors: {
     '&[data-highlighted]': {
-      background: vars.color.surface2,
-      color: vars.color.fg,
+      background: vars.color.fg,
+      color: vars.color.bg,
     },
     '&[data-disabled]': {
       opacity: 0.4,
@@ -38,13 +38,9 @@ export const item = style({
   },
 })
 
+// Marked by its own colour at rest; under the pointer it fills like any other item
 export const itemDanger = style({
-  selectors: {
-    '&[data-highlighted]': {
-      background: vars.color.danger,
-      color: vars.color.onRust,
-    },
-  },
+  color: vars.color.danger,
 })
 
 export const separator = style({
@@ -56,4 +52,9 @@ export const separator = style({
 export const itemGlyph = style({
   flexShrink: 0,
   opacity: 0.6,
+  selectors: {
+    '[data-highlighted] > &': {
+      opacity: 1,
+    },
+  },
 })

@@ -3,6 +3,7 @@ import {
   isValidElement,
   useContext,
   useId,
+  type AriaAttributes,
   type InputHTMLAttributes,
   type TextareaHTMLAttributes,
   type SelectHTMLAttributes,
@@ -15,12 +16,12 @@ import * as styles from './Input.css'
 export interface FieldProps {
   /** Visible label rendered above the input. */
   label?: string
-  /** Helper text shown below the input when there is no error. */
+  /** Helper text shown below the input, and below the error when there is one. */
   hint?: string
   /**
-   * Error message. When present, replaces the hint and applies error styling
-   * to the field. Pass to {@link Input}, {@link Textarea}, or {@link Select}
-   * via their `error` boolean prop to also colour the input itself.
+   * What to do about a problem ("Enter a name."), shown between the control and the hint.
+   * {@link Input}, {@link Textarea}, {@link Select} and `TagInput` inside take the danger border from
+   * it; an explicit `error` on the control wins.
    */
   error?: string
   children: ReactNode
@@ -38,13 +39,13 @@ export interface FieldProps {
  * </Field>
  *
  * <Field label="Notes" error="Required">
- *   <Textarea error rows={4} />
+ *   <Textarea rows={4} />
  * </Field>
  * ```
  */
 /**
- * What a {@link Field} tells the control inside it: the id its label points at, and the id of its
- * hint or error text. Achery's own controls read it; read it with {@link useFieldControl} in your own.
+ * What a {@link Field} tells the control inside it: the id its label points at, and the ids of its
+ * error and hint. Achery's own controls read it; read it with {@link useFieldControl} in your own.
  */
 export interface FieldControl {
   id: string
@@ -56,7 +57,7 @@ const FieldContext = createContext<FieldControl | null>(null)
 
 /**
  * For custom controls inside a {@link Field}: the props that name it after the field's label and
- * describe it with its hint or error. An explicit `id` or `aria-describedby` on the control wins.
+ * describe it with its error and hint. An explicit `id` or `aria-describedby` on the control wins.
  */
 export function useFieldControl(own: { id?: string | undefined; 'aria-describedby'?: string | undefined } = {}) {
   const field = useContext(FieldContext)
@@ -73,19 +74,22 @@ export function Field({ label, hint, error, children, className }: FieldProps) {
   // so the label has to point at that id rather than the generated one
   const ownId = isValidElement<{ id?: unknown }>(children) && typeof children.props.id === 'string' ? children.props.id : undefined
   const id = ownId ?? generatedId
-  const noteId = `${generatedId}-note`
-  const note = error ?? hint
+  const errorId = error ? `${generatedId}-error` : undefined
+  const hintId = hint ? `${generatedId}-hint` : undefined
+  const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined
   return (
-    <FieldContext.Provider value={{ id, describedBy: note ? noteId : undefined, invalid: !!error }}>
+    <FieldContext.Provider value={{ id, describedBy, invalid: !!error }}>
       <div className={[styles.fieldRoot, className].filter(Boolean).join(' ')}>
         {label && <label className={styles.label} htmlFor={id}>{label}</label>}
         {children}
-        {error && <span id={noteId} className={styles.errorText}>{error}</span>}
-        {!error && hint && <span id={noteId} className={styles.hint}>{hint}</span>}
+        {error && <span id={errorId} className={styles.errorText}>{error}</span>}
+        {hint && <span id={hintId} className={styles.hint}>{hint}</span>}
       </div>
     </FieldContext.Provider>
   )
 }
+
+const isInvalid = (value: AriaAttributes['aria-invalid']) => !!value && value !== 'false'
 
 /**
  * Auto-save feedback state for inputs.
@@ -97,7 +101,7 @@ export type InputStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 /** Props for the {@link Input} component. */
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  /** When true, applies error border colouring. Pair with {@link Field} `error` prop. */
+  /** Applies the danger border. Inside a {@link Field}, follows its `error` unless given. */
   error?: boolean
   /**
    * Auto-save feedback state. When set to anything other than `'idle'`, a small
@@ -120,11 +124,12 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
  */
 export function Input({ error, status, className, ...rest }: InputProps) {
   const props = { ...rest, ...useFieldControl(rest) }
+  const invalid = error ?? isInvalid(props['aria-invalid'])
   const hasStatus = status && status !== 'idle'
   if (!hasStatus) {
     return (
       <input
-        className={[styles.inputBase, error && styles.inputError, className].filter(Boolean).join(' ')}
+        className={[styles.inputBase, invalid && styles.inputError, className].filter(Boolean).join(' ')}
         {...props}
       />
     )
@@ -132,7 +137,7 @@ export function Input({ error, status, className, ...rest }: InputProps) {
   return (
     <div className={[styles.inputWrapper, className].filter(Boolean).join(' ')}>
       <input
-        className={[styles.inputBase, styles.inputWithStatus, error && styles.inputError].filter(Boolean).join(' ')}
+        className={[styles.inputBase, styles.inputWithStatus, invalid && styles.inputError].filter(Boolean).join(' ')}
         {...props}
       />
       <span className={[styles.statusIcon, styles.statusIconVariants[status]].join(' ')} aria-hidden="true">
@@ -144,7 +149,7 @@ export function Input({ error, status, className, ...rest }: InputProps) {
 
 /** Props for the {@link Textarea} component. */
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
-  /** When true, applies error border colouring. Pair with {@link Field} `error` prop. */
+  /** Applies the danger border. Inside a {@link Field}, follows its `error` unless given. */
   error?: boolean
   /** Auto-save feedback state. When set to anything other than `'idle'`, a small icon appears at the top-right. */
   status?: InputStatus
@@ -164,11 +169,12 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
  */
 export function Textarea({ error, status, className, ...rest }: TextareaProps) {
   const props = { ...rest, ...useFieldControl(rest) }
+  const invalid = error ?? isInvalid(props['aria-invalid'])
   const hasStatus = status && status !== 'idle'
   if (!hasStatus) {
     return (
       <textarea
-        className={[styles.textarea, error && styles.inputError, className].filter(Boolean).join(' ')}
+        className={[styles.textarea, invalid && styles.inputError, className].filter(Boolean).join(' ')}
         {...props}
       />
     )
@@ -176,7 +182,7 @@ export function Textarea({ error, status, className, ...rest }: TextareaProps) {
   return (
     <div className={[styles.inputWrapper, className].filter(Boolean).join(' ')}>
       <textarea
-        className={[styles.textarea, styles.textareaWithStatus, error && styles.inputError].filter(Boolean).join(' ')}
+        className={[styles.textarea, styles.textareaWithStatus, invalid && styles.inputError].filter(Boolean).join(' ')}
         {...props}
       />
       <span className={[styles.statusIconTextarea, styles.statusIconVariants[status]].join(' ')} aria-hidden="true">
@@ -188,7 +194,7 @@ export function Textarea({ error, status, className, ...rest }: TextareaProps) {
 
 /** Props for the {@link Select} component. */
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
-  /** When true, applies error border colouring. Pair with {@link Field} `error` prop. */
+  /** Applies the danger border. Inside a {@link Field}, follows its `error` unless given. */
   error?: boolean
   /** Auto-save feedback state. When set to anything other than `'idle'`, a small icon appears at the trailing edge (beside the native chevron). */
   status?: InputStatus
@@ -215,11 +221,12 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
  */
 export function Select({ error, status, children, className, ...rest }: SelectProps) {
   const props = { ...rest, ...useFieldControl(rest) }
+  const invalid = error ?? isInvalid(props['aria-invalid'])
   const hasStatus = status && status !== 'idle'
   if (!hasStatus) {
     return (
       <select
-        className={[styles.selectInput, error && styles.inputError, className].filter(Boolean).join(' ')}
+        className={[styles.selectInput, invalid && styles.inputError, className].filter(Boolean).join(' ')}
         {...props}
       >
         {children}
@@ -229,7 +236,7 @@ export function Select({ error, status, children, className, ...rest }: SelectPr
   return (
     <div className={[styles.inputWrapper, className].filter(Boolean).join(' ')}>
       <select
-        className={[styles.selectInput, styles.selectWithStatus, error && styles.inputError].filter(Boolean).join(' ')}
+        className={[styles.selectInput, styles.selectWithStatus, invalid && styles.inputError].filter(Boolean).join(' ')}
         {...props}
       >
         {children}

@@ -24,6 +24,15 @@ export const field = style({
   },
 })
 
+export const fieldError = style({
+  boxShadow: `inset 0 0 0 1px ${vars.color.danger}`,
+  selectors: {
+    '&, &:focus-within': {
+      borderColor: vars.color.danger,
+    },
+  },
+})
+
 export const chip = style({
   display: 'inline-flex',
   alignItems: 'center',
@@ -66,6 +75,10 @@ export const input = style({
   fontFamily: vars.font.body,
   fontSize: '14px',
   padding: '2px 0',
+  '@media': {
+    // Touch: 16px, which also stops iOS zooming in on focus
+    '(pointer: coarse)': { fontSize: '16px' },
+  },
   '::placeholder': {
     color: vars.color.fg3,
   },

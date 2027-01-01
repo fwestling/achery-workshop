@@ -8,7 +8,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'A pulsing placeholder for content that is loading: lines of a given width, or a block.',
+        component: 'A placeholder for content that is loading, with a sweep of light: lines of a given width, or a block. With Reduce Motion it holds still.',
       },
     },
   },

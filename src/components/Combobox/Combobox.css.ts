@@ -26,6 +26,7 @@ export const trigger = style({
     },
     '&[data-error="true"]': {
       borderColor: vars.color.danger,
+      boxShadow: `inset 0 0 0 0.5px ${vars.color.danger}`,
     },
   },
 })
@@ -76,6 +77,10 @@ export const input = style({
   color: vars.color.fg,
   padding: 0,
   lineHeight: 1.4,
+  '@media': {
+    // Touch: 16px, which also stops iOS zooming in on focus
+    '(pointer: coarse)': { fontSize: '16px' },
+  },
 })
 
 export const placeholder = style({

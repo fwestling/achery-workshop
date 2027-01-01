@@ -11,6 +11,29 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.39.0] - 2027-01-01
+
+### Added
+- Table: `dense`, 13px text in 32px rows
+
+### Changed
+- Field, web and native: labels are sentence case, shown as written, at 13px (14px on touch and native). They were 12px capitals
+- Field, web and native: an error sits above the hint instead of replacing it, at 13px (14px on touch and native), and both are read out with the control
+- Field, web and native: `error` gives the `Input`, `Textarea`, `Select` or `TagInput` inside a 2px danger border, without passing `error` to it too. Error borders on DatePicker, Combobox and ColourInput are 2px as well
+- Input, Textarea, Select, SearchInput, DatePicker, Combobox, ColourInput, TagInput: 16px text on touch, which also stops iOS zooming in on focus
+- Native Text, Input, Textarea, TagInput: body and typed text is 16px, from 14px. `size="md"` is still 14px
+- Field on touch and native: hints are 14px in `fg2`, in the body font
+- Native SheetRow: 56px tall with a 16px label, from 44px and 14px
+- Toggle, web and native: square, and hollow when off. The web track is 36 × 18px, from 40 × 22px
+- Native Skeleton: the web's sweep of light instead of a pulse
+- Native Toast: `surface` with a `border` edge and 14px text, 16px from the sides and above a tab bar. An `action` coloured for the old ink fill (`bg` text) needs `fg` text now
+- Toast: no stamp shadow
+- Table: cells are 14px, from 13px
+- Menu: the item under the pointer fills with `fg` and takes `bg` text, and items are 34px tall. A `danger` item is in the danger colour at rest
+- ConfirmDialog, web and native: Cancel is an `outline` button, from `ghost`
+
+---
+
 ## [0.38.0] - 2027-01-01
 
 ### Breaking
@@ -993,7 +1016,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.38.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.39.0...HEAD
+[0.39.0]: https://github.com/fwestling/achery-workshop/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/fwestling/achery-workshop/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/fwestling/achery-workshop/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/fwestling/achery-workshop/releases/tag/v0.36.0

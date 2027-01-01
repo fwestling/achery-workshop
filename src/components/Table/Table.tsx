@@ -102,6 +102,11 @@ export interface TableProps<T extends { [K in string]: unknown }> {
    * doesn't jump when data arrives. Row count defaults to `pageSize` (or 10).
    */
   loading?: boolean
+  /**
+   * 13px text in 32px rows, instead of 14px in 40px. For long reference tables read at a desk.
+   * @default false
+   */
+  dense?: boolean
   className?: string
 }
 
@@ -173,6 +178,7 @@ export function Table<T extends { [K in string]: unknown }>({
   toolbar,
   emptyState,
   loading = false,
+  dense = false,
   className,
 }: TableProps<T>) {
   const [internalSortKey, setInternalSortKey] = useState<string | null>(defaultSortKey ?? null)
@@ -220,9 +226,9 @@ export function Table<T extends { [K in string]: unknown }>({
       {toolbar && <div className={styles.toolbar}>{toolbar}</div>}
       <div
         className={styles.tableScroll}
-        style={height ? { flex: 1, overflowY: 'auto', minHeight: 0 } : pageSize ? { minHeight: 37 + pageSize * 38 } : undefined}
+        style={height ? { flex: 1, overflowY: 'auto', minHeight: 0 } : pageSize ? { minHeight: 37 + pageSize * (dense ? 32 : 40) } : undefined}
       >
-      <table className={styles.table}>
+      <table className={dense ? `${styles.table} ${styles.tableDense}` : styles.table}>
         <thead className={styles.thead}>
           <tr>
             {columns.map(col => (

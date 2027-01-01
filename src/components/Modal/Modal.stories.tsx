@@ -27,7 +27,7 @@ export const Default: Story = {
       description="Add a recipe to the field guide."
       footer={
         <>
-          <Button variant="ghost">Cancel</Button>
+          <Button variant="outline">Cancel</Button>
           <Button variant="primary">Save</Button>
         </>
       }
@@ -60,7 +60,7 @@ export const SmallModal: Story = {
       title="Small modal"
       description="400px wide. Default size."
       trigger={<Button variant="accent">Open sm</Button>}
-      footer={<Button variant="ghost">Cancel</Button>}
+      footer={<Button variant="outline">Cancel</Button>}
     >
       <p style={{ fontSize: 13 }}>This is a small modal.</p>
     </Modal>
@@ -75,7 +75,7 @@ export const MediumModal: Story = {
       title="Medium modal"
       description="560px wide."
       trigger={<Button variant="accent">Open md</Button>}
-      footer={<Button variant="ghost">Cancel</Button>}
+      footer={<Button variant="outline">Cancel</Button>}
     >
       <p style={{ fontSize: 13 }}>This is a medium modal.</p>
     </Modal>
@@ -90,7 +90,7 @@ export const LargeModal: Story = {
       title="Large modal"
       description="760px wide."
       trigger={<Button variant="accent">Open lg</Button>}
-      footer={<Button variant="ghost">Cancel</Button>}
+      footer={<Button variant="outline">Cancel</Button>}
     >
       <p style={{ fontSize: 13 }}>This is a large modal.</p>
     </Modal>
@@ -104,7 +104,7 @@ export const FullWindow: Story = {
       size="full"
       title="Full window"
       trigger={<Button variant="accent">Open full</Button>}
-      footer={<Button variant="ghost">Close</Button>}
+      footer={<Button variant="outline">Close</Button>}
     >
       <div style={{ height: '100%', display: 'grid', placeItems: 'center', background: 'var(--achery-color-bg2)' }}>
         <p style={{ fontSize: 13 }}>The body fills the space between header and footer — an image viewer, say.</p>
@@ -122,7 +122,7 @@ export const ScrollableBody: Story = {
       title="Scrollable body"
       description="Content area is scrollable, capped at 70vh."
       trigger={<Button variant="accent">Open scrollable</Button>}
-      footer={<Button variant="ghost">Close</Button>}
+      footer={<Button variant="outline">Close</Button>}
     >
       {Array.from({ length: 20 }).map((_, i) => (
         <p key={i} style={{ fontSize: 13, margin: '8px 0' }}>

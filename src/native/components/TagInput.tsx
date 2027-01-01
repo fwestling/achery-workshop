@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { View, Pressable, TextInput, StyleSheet, type TextInputProps, type ViewStyle } from 'react-native'
 import { Text } from './Text'
 import { Glyph } from './Glyph'
-import { useFieldControl } from './Input'
+import { useFieldControl, useFieldInvalid } from './Input'
 import { useTheme } from '../theme/ThemeContext'
 import { addTags, splitTags } from '../../tags/splitTags'
 import { palette } from 'achery-ui/tokens'
@@ -79,6 +79,7 @@ export const TagInput = ({
   const [text, setText] = useState('')
   // Inside a Field, named after its label; otherwise by the placeholder
   const field = useFieldControl({ accessibilityLabel })
+  const invalid = useFieldInvalid()
 
   const inverse = tone === 'inverse'
   const chipBorder = inverse ? `${palette.paper}99` : tokens.border
@@ -110,7 +111,7 @@ export const TagInput = ({
 
   return (
     <View style={style}>
-      <View style={[styles.field, { borderColor: chipBorder }]}>
+      <View style={[styles.field, invalid ? { borderColor: tokens.danger, borderWidth: 2, padding: 7.5 } : { borderColor: chipBorder }]}>
         {value.map((tag) => (
           <Pressable
             key={tag}
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  input: { flex: 1, minWidth: 80, paddingVertical: 4, fontSize: 14 },
+  input: { flex: 1, minWidth: 80, paddingVertical: 4, fontSize: 16 },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
   suggestion: { borderWidth: 1, paddingHorizontal: 8, paddingVertical: 4 },
 })

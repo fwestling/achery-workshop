@@ -9,6 +9,7 @@ export interface ToastData {
   title: string
   description?: string
   duration?: number
+  /** E.g. an undo button, below the text. The toast is `surface`, so give it `fg` text. */
   action?: ReactNode
   /**
    * Show the ✕ dismiss button. Turn off for a one-line confirmation that
@@ -48,11 +49,13 @@ export const useToastInset = () => useContext(ToastContext).setBottomInset
 
 let idCounter = 0
 
+const PADDING_H = 14
+
 export interface ToastProviderProps {
   children: ReactNode
   /**
    * Distance from the bottom of the provider to the lowest toast. Defaults to
-   * 24, or 6 above a bar registered with `useToastInset`.
+   * 24, or 16 above a bar registered with `useToastInset`.
    */
   bottomOffset?: number
 }
@@ -97,9 +100,9 @@ export const ToastProvider = ({ children, bottomOffset }: ToastProviderProps) =>
         <View
           style={{
             position: 'absolute',
-            bottom: inset + (bottomOffset ?? (inset > 0 ? spacing.sp3 : spacing.sp8)),
-            left: spacing.sp5,
-            right: spacing.sp5,
+            bottom: inset + (bottomOffset ?? (inset > 0 ? spacing.sp6 : spacing.sp8)),
+            left: spacing.sp6,
+            right: spacing.sp6,
             gap: spacing.sp2,
           }}
           pointerEvents="box-none"
@@ -108,10 +111,11 @@ export const ToastProvider = ({ children, bottomOffset }: ToastProviderProps) =>
             <View
               key={t.id}
               style={{
-                backgroundColor: tokens.fg,
-                padding: spacing.sp4,
+                backgroundColor: tokens.surface,
+                paddingVertical: spacing.sp5,
+                paddingHorizontal: PADDING_H,
                 borderWidth: 1,
-                borderColor: tokens.border2,
+                borderColor: tokens.border,
                 flexDirection: 'row',
                 alignItems: 'flex-start',
                 gap: spacing.sp3,
@@ -120,15 +124,15 @@ export const ToastProvider = ({ children, bottomOffset }: ToastProviderProps) =>
               <View style={{ flex: 1, gap: spacing.sp1 }}>
                 <Text
                   style={{
-                    color: tokens.bg,
-                    fontSize: 13,
+                    color: tokens.fg,
+                    fontSize: 14,
                     ...font('body', 'semibold'),
                   }}
                 >
                   {t.title}
                 </Text>
                 {t.description && (
-                  <Text style={{ color: tokens.bg, fontSize: 12, opacity: 0.75, ...font('body') }}>
+                  <Text style={{ color: tokens.fg2, fontSize: 14, ...font('body') }}>
                     {t.description}
                   </Text>
                 )}
@@ -140,9 +144,9 @@ export const ToastProvider = ({ children, bottomOffset }: ToastProviderProps) =>
                   onPress={() => dismiss(t.id)}
                   accessibilityRole="button"
                   accessibilityLabel="Dismiss"
-                  style={{ width: 44, height: 44, margin: -spacing.sp4, alignItems: 'center', justifyContent: 'center' }}
+                  style={{ width: 44, height: 44, marginVertical: -spacing.sp5, marginRight: -PADDING_H, alignItems: 'center', justifyContent: 'center' }}
                 >
-                  <Glyph name="cross" size={12} color={tokens.bg} />
+                  <Glyph name="cross" size={12} color={tokens.fg2} />
                 </TouchableOpacity>
               )}
             </View>

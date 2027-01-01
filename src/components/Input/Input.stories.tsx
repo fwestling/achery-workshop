@@ -7,7 +7,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Form primitives: `Field` (label + hint/error wrapper), `Input` (single-line), `Textarea` (multi-line), `Select` (native dropdown), and `SearchInput` (search with compass icon). Compose `Field` around any input element to add accessible labels and validation text.',
+        component: 'Form primitives: `Field` (label, error and hint wrapper), `Input` (single-line), `Textarea` (multi-line), `Select` (native dropdown), and `SearchInput` (search with compass icon). Compose `Field` around any input element to add accessible labels and validation text.',
       },
     },
   },
@@ -41,8 +41,17 @@ export const AllInputTypes: Story = {
 export const WithError: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '400px' }}>
-      <Field label="Name" error="Something gave way — this field is required.">
-        <Input placeholder="e.g. Iron-gall ink" error />
+      <Field label="Name" error="Enter a name." hint="What do you call this batch?">
+        <Input placeholder="e.g. Iron-gall ink" />
+      </Field>
+      <Field label="Chapter" error="Choose a chapter.">
+        <Select>
+          <option value="">Select a chapter</option>
+          <option value="ink">Ink</option>
+        </Select>
+      </Field>
+      <Field label="Notes" error="Keep notes under 200 characters.">
+        <Textarea defaultValue="Left to cure for 48 hours." rows={3} />
       </Field>
     </div>
   ),
