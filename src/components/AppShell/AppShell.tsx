@@ -50,7 +50,7 @@ export interface AppShellProps {
   searchLabel?: string
   onHelp?: () => void
   account: AppShellAccount
-  /** One status banner, under the top bar. */
+  /** One `StatusBanner`, under the top bar. */
   banner?: ReactNode
   /**
    * How wide the content gets: `text` 720px for forms, settings and reading; `page` 960px; `wide` 1280px for tables

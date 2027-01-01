@@ -93,6 +93,10 @@ export type { EmptyStateProps } from './components/EmptyState/EmptyState'
 export { ErrorState } from './components/ErrorState/ErrorState'
 export type { ErrorStateProps } from './components/ErrorState/ErrorState'
 
+// StatusBanner
+export { StatusBanner } from './components/StatusBanner/StatusBanner'
+export type { StatusBannerProps } from './components/StatusBanner/StatusBanner'
+
 // SaveBar and FormError
 export { SaveBar } from './components/SaveBar/SaveBar'
 export type { SaveBarProps } from './components/SaveBar/SaveBar'

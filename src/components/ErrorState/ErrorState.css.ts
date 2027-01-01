@@ -21,13 +21,3 @@ export const section = style({
 })
 
 export const sectionText = style({ flex: 1, minWidth: 0 })
-
-export const technical = style({
-  margin: 0,
-  fontFamily: vars.font.mono,
-  fontSize: '12px',
-  lineHeight: 1.5,
-  whiteSpace: 'pre-wrap',
-  overflowWrap: 'anywhere',
-  color: vars.color.fg,
-})

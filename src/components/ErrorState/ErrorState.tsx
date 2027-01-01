@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { textButton } from '../../internal/parts.css'
 import { StateMessage } from '../../internal/StateMessage'
+import { CopyButton, TechnicalText } from '../../internal/Technical'
 import { Button } from '../Button/Button'
 import { Modal } from '../Modal/Modal'
 import * as styles from './ErrorState.css'
@@ -132,22 +133,11 @@ const SectionError = ({ title, onRetry, detail, className }: Extract<ErrorStateP
 
 const Details = ({ detail }: { detail: string }) => {
   const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const copy = () => {
-    navigator.clipboard?.writeText(detail).then(() => setCopied(true), () => {})
-  }
   return (
     <>
       <button type="button" className={`${textButton} ${styles.details}`} onClick={() => setOpen(true)}>Details</button>
-      <Modal
-        open={open}
-        onOpenChange={(next) => { setOpen(next); setCopied(false) }}
-        title="Details"
-        size="md"
-        scrollable
-        footer={<Button type="button" variant="outline" glyph={copied ? 'tick' : 'copy'} onClick={copy}>{copied ? 'Copied' : 'Copy'}</Button>}
-      >
-        <pre className={styles.technical}>{detail}</pre>
+      <Modal open={open} onOpenChange={setOpen} title="Details" size="md" footer={<CopyButton text={detail} />}>
+        <TechnicalText>{detail}</TechnicalText>
       </Modal>
     </>
   )

@@ -11,6 +11,33 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.44.0] - 2027-01-02
+
+Dialogs and status banners on the web, as the design system has them. All web.
+
+### Added
+- StatusBanner: one line under the top bar about a condition still going on, such as being offline, for `AppShell`'s `banner`. The same props as the native one
+- Modal: `submitLabel` draws a form's Cancel and action, `dirty` asks before closing, and `error` says in the footer why it wasn't saved
+- Modal: `onSubmit` can return a promise. The dialog waits for it, and says so if it rejects
+- Modal: `showClose={false}` when Cancel is the way out
+- ConfirmDialog: `onConfirm` keeps the dialog open until it has worked, and offers "Try again" when it fails, with `failedMessage`. Also `alternative`, a third button, and a list of strings as `message`, a paragraph each
+
+### Changed
+- Modal: below 600px it's a sheet from the bottom, with 44px buttons. An `alertdialog` stays in the middle
+- Modal: the title and footer stay put while the body scrolls. `scrollable` does nothing now, and is deprecated
+- Modal: `sm` is 440px wide, from 400px, and `md` is 600px, from 560px. The title is 20px, from 26px, and the close button has no border
+- Modal: focus starts in the first field, not on the close button
+- Modal: pressing outside one with `onSubmit` does nothing, so a slip can't lose work
+- Modal, ConfirmDialog: the page behind is dimmed by 60% and not blurred
+- ConfirmDialog: the confirm button is `primary`, from `accent`, and a `destructive` one has the `trash` glyph. Buttons are 36px tall, from 28px. There is no close button, and focus starts on Cancel
+- ConsentPrompt: an `alertdialog`, read out with its text
+
+### Fixed
+- Modal: closing one whose field has `autoFocus` gives focus back to what opened it
+- Modal: a dialog on top of another dims the one under it
+
+---
+
 ## [0.43.0] - 2027-01-02
 
 Whole pages on the web, from the design system's web patterns 1 to 7. All web.
@@ -1122,7 +1149,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.43.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/fwestling/achery-workshop/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/fwestling/achery-workshop/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/fwestling/achery-workshop/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/fwestling/achery-workshop/compare/v0.40.0...v0.41.0

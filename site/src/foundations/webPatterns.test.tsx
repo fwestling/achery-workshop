@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import {
   AccentPicker, AcheryProvider, AppShell, ConsentPrompt, ErrorState, FilterBar, ListRow, Menu, Modal, PageHeader, SaveBar, SidePanel, SignInPage,
-  Table, ThemeChoice, type AppShellProps, type ColumnDef, type Filter,
+  StatusBanner, Table, ThemeChoice, type AppShellProps, type ColumnDef, type Filter,
 } from 'achery-ui'
 import { useState, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -381,5 +381,60 @@ describe('SignInPage', () => {
     await act(async () => { fireEvent.click(button('Sign in')) })
     expect(screen.getByRole('alert').textContent).toContain('503')
     expect(button('Try again')).toBeTruthy()
+  })
+})
+
+describe('StatusBanner', () => {
+  // What has been read out is remembered between renders, so each test has a message of its own
+  it('is read out once, and not again on the next page', () => {
+    vi.useFakeTimers()
+    const banner = (n: number) => <StatusBanner level="caution" message={`Couldn’t sync. ${n} changes are saved.`} />
+    const first = render(banner(3))
+    expect(screen.getByRole('status').textContent).toBe('Couldn’t sync. 3 changes are saved.')
+    first.rerender(banner(4))
+    expect(screen.getByRole('status').textContent).toBe('Couldn’t sync. 3 changes are saved.')
+    act(() => vi.advanceTimersByTime(6000))
+    expect(screen.getByRole('status').textContent).toBe('')
+    first.unmount()
+    const second = render(banner(4))
+    expect(screen.getByRole('status').textContent).toBe('')
+    second.unmount()
+    act(() => vi.advanceTimersByTime(2000))
+    render(banner(5))
+    expect(screen.getByRole('status').textContent).toBe('Couldn’t sync. 5 changes are saved.')
+  })
+
+  it('interrupts when the app has to stop', () => {
+    render(<StatusBanner level="stop" message="Reload to keep syncing." action={{ label: 'Reload', onPress: () => {} }} />)
+    expect(screen.getByRole('alert').textContent).toBe('Reload to keep syncing.')
+  })
+
+  it('can only be closed when it’s a note', () => {
+    const onDismiss = vi.fn()
+    const { rerender } = render(<StatusBanner level="caution" message="Sync is paused." onDismiss={onDismiss} />)
+    expect(screen.queryByRole('button')).toBeNull()
+    rerender(<StatusBanner level="note" message="Down on Sunday." onDismiss={onDismiss} />)
+    fireEvent.click(button('Dismiss'))
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens its details, with the action in there too', async () => {
+    const onPress = vi.fn()
+    render(
+      <StatusBanner
+        level="caution"
+        message="Couldn’t sync just now."
+        action={{ label: 'Retry', onPress }}
+        details={{ title: 'Couldn’t sync', body: 'The server isn’t answering.', facts: [{ label: 'Last synced', value: '9:14 am' }], technical: '503' }}
+      />,
+    )
+    expect(screen.queryByText('503')).toBeNull()
+    fireEvent.click(button('Couldn’t sync just now.'))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Couldn’t sync' }))
+    expect(dialog.getByText('9:14 am')).toBeTruthy()
+    expect(dialog.getByText('503')).toBeTruthy()
+    fireEvent.click(dialog.getByRole('button', { name: 'Retry' }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 })

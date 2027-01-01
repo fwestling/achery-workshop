@@ -10,7 +10,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Accessible dialog built on Radix Dialog. Renders into a portal at `document.body` with a blurred backdrop. Includes focus trapping, `Escape` to close, and backdrop-click to dismiss. Pass a `trigger` element for uncontrolled usage, or control `open` externally.',
+        component: 'A dialog for one short job that doesn’t need a page of its own: making something with four fields or fewer, or changing one thing. Focus starts in the first field and goes back to what opened it. The title and footer stay put while the body scrolls, and below 600px it’s a sheet from the bottom. For a question use `useConfirm`, and for anything longer a page.',
       },
     },
   },
@@ -19,38 +19,54 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {
-  render: () => (
-    <Modal
-      trigger={<Button variant="accent" glyph="plus">New entry</Button>}
-      title="New recipe"
-      description="Add a recipe to the field guide."
-      footer={
-        <>
-          <Button variant="outline">Cancel</Button>
-          <Button variant="primary">Save</Button>
-        </>
-      }
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <Field label="Name">
-          <Input placeholder="e.g. Iron-gall ink" autoFocus />
-        </Field>
-        <Field label="Chapter">
-          <Select>
-            <option value="">Select a chapter</option>
-            <option value="ink">Ink</option>
-            <option value="pigment">Pigment</option>
-            <option value="binding">Binding</option>
-          </Select>
-        </Field>
-        <Field label="Notes">
-          <Textarea placeholder="Describe the process, proportions, notes from the bench…" rows={5} />
-        </Field>
-      </div>
-    </Modal>
-  ),
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+const LocationForm = ({ fails = false, startOpen = false }: { fails?: boolean; startOpen?: boolean }) => {
+  const [open, setOpen] = useState(startOpen)
+  const [name, setName] = useState('')
+  const [missing, setMissing] = useState(false)
+  const [added, setAdded] = useState<string>()
+  const show = () => { setName(''); setMissing(false); setOpen(true) }
+
+  const add = () => {
+    if (!name.trim()) return setMissing(true)
+    return wait(900).then(() => {
+      if (fails) throw new Error('503')
+      setAdded(name)
+      setOpen(false)
+    })
+  }
+
+  return (
+    <>
+      <Button variant="accent" glyph="plus" onClick={show}>New location</Button>
+      {added !== undefined && <p style={{ fontSize: 14 }}>Added “{added}”.</p>}
+      <Modal open={open} onOpenChange={setOpen} title="New location" submitLabel="Add location" dirty={name !== ''} onSubmit={add}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <Field label="Name" {...(missing && !name.trim() && { error: 'Enter a name.' })}>
+            <Input value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field label="Kind">
+            <Select defaultValue="ruin">
+              <option value="ruin">Ruin</option>
+              <option value="town">Town</option>
+              <option value="bridge">Bridge</option>
+            </Select>
+          </Field>
+          <Field label="Notes" hint="Enter adds a line. Ctrl Enter or ⌘ Enter adds the location.">
+            <Textarea rows={3} />
+          </Field>
+        </div>
+      </Modal>
+    </>
+  )
 }
+
+/** With `onSubmit` the dialog is a form, and `submitLabel` draws its buttons. Type something, then close it: it asks first. */
+export const Form: Story = { render: () => <LocationForm /> }
+
+/** The save fails: the dialog stays open and says so, with what was typed still there. */
+export const SaveFails: Story = { render: () => <LocationForm fails /> }
 
 export const SmallModal: Story = {
   render: () => (
@@ -58,7 +74,7 @@ export const SmallModal: Story = {
       defaultOpen
       size="sm"
       title="Small modal"
-      description="400px wide. Default size."
+      description="440px wide. Default size."
       trigger={<Button variant="accent">Open sm</Button>}
       footer={<Button variant="outline">Cancel</Button>}
     >
@@ -73,7 +89,7 @@ export const MediumModal: Story = {
       defaultOpen
       size="md"
       title="Medium modal"
-      description="560px wide."
+      description="600px wide."
       trigger={<Button variant="accent">Open md</Button>}
       footer={<Button variant="outline">Cancel</Button>}
     >
@@ -113,15 +129,14 @@ export const FullWindow: Story = {
   ),
 }
 
-export const ScrollableBody: Story = {
+export const LongBody: Story = {
   render: () => (
     <Modal
       defaultOpen
       size="md"
-      scrollable
-      title="Scrollable body"
-      description="Content area is scrollable, capped at 70vh."
-      trigger={<Button variant="accent">Open scrollable</Button>}
+      title="Long body"
+      description="The title and the buttons stay put."
+      trigger={<Button variant="accent">Open long</Button>}
       footer={<Button variant="outline">Close</Button>}
     >
       {Array.from({ length: 20 }).map((_, i) => (
@@ -132,41 +147,3 @@ export const ScrollableBody: Story = {
     </Modal>
   ),
 }
-
-const FormDemo = () => {
-  const [open, setOpen] = useState(false)
-  const [saved, setSaved] = useState<string>()
-  return (
-    <>
-      <Button variant="accent" glyph="plus" onClick={() => setOpen(true)}>New location</Button>
-      {saved !== undefined && <p style={{ fontSize: 14 }}>Added “{saved}”.</p>}
-      <Modal
-        open={open}
-        onOpenChange={setOpen}
-        title="New location for the autumn stores"
-        onSubmit={(event) => {
-          setSaved(String(new FormData(event.currentTarget).get('name')))
-          setOpen(false)
-        }}
-        footer={
-          <>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="primary">Add location</Button>
-          </>
-        }
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <Field label="Name">
-            <Input name="name" placeholder="e.g. Top shelf" required autoFocus />
-          </Field>
-          <Field label="Notes" hint="Enter adds a line. Ctrl Enter or ⌘ Enter adds the location.">
-            <Textarea name="notes" rows={3} />
-          </Field>
-        </div>
-      </Modal>
-    </>
-  )
-}
-
-/** With `onSubmit` the dialog is a form: Enter in a field submits it. */
-export const Form: Story = { render: () => <FormDemo /> }
