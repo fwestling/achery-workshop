@@ -7,6 +7,12 @@ import { storyIndexPlugin } from './plugins/storyIndex'
 const src = (path: string) => fileURLToPath(new URL(`../src/${path}`, import.meta.url))
 const site = (path: string) => fileURLToPath(new URL(`./src/${path}`, import.meta.url))
 
+// react-native-web's convention: a `.web` file wins over its native sibling (react-native-svg ships both)
+const extensions = [
+  '.web.tsx', '.web.ts', '.web.mjs', '.web.js',
+  '.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json',
+]
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
@@ -30,11 +36,18 @@ export default defineConfig(({ mode }) => ({
       // …except the native glyph loader, which require()s .svg files for Metro (see src/native/nativeGlyphs.tsx)
       { find: /^(\.\.\/)+glyphs\/nativeLookup$/, replacement: site('native/nativeGlyphs.tsx') },
     ],
-    // react-native-web's convention: a `.web` file wins over its native sibling (react-native-svg ships both)
-    extensions: ['.web.tsx', '.web.ts', '.web.mjs', '.web.js', '.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'],
+    extensions,
     // Resolved from the site, whoever imports them: ../src would otherwise find the root package's copies
     // (or, for react-native-web, nothing), and React must be one instance
     dedupe: ['react', 'react-dom', 'react-native-web', 'react-native-svg', 'react-native-safe-area-context'],
+  },
+  optimizeDeps: {
+    // The dev server's pre-bundling leaves a package's relative imports to esbuild, which ignores
+    // `resolve.extensions`. Without this it bundles react-native-svg's native files and fails on an empty cache
+    esbuildOptions: { resolveExtensions: extensions },
+    // vanilla-extract adds this import to compiled recipes, so Vite's scan misses it, then re-bundles and
+    // reloads the first page part-way through. The library depends on it, not the site, hence the `>`
+    include: ['achery-ui > @vanilla-extract/recipes/createRuntimeFn'],
   },
   define: {
     // React Native libraries read this global; Metro defines it, Vite doesn't

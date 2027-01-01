@@ -11,6 +11,13 @@ merges (`.github/workflows/release.yml`); `v<version>` is the library's tag.
 
 ---
 
+## [0.10.3] - 2027-01-01
+
+### Fixed
+- Dev server: starts from an empty dependency cache again; pre-bundling now picks react-native-svg's `.web` files, as the build does
+
+---
+
 ## [0.10.2] - 2027-01-01
 
 ### Added
@@ -207,7 +214,8 @@ merges (`.github/workflows/release.yml`); `v<version>` is the library's tag.
 - Home page: version, links to npm and GitHub, and `src/docs/GettingStarted.mdx` rendered as the page body
 - Docker image (nginx), `checks.yml` and `site-deploy.yml` workflows, compose block and `DEPLOY.md`
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.2...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.3...HEAD
+[0.10.3]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.2...site-v0.10.3
 [0.10.2]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.1...site-v0.10.2
 [0.10.1]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.0...site-v0.10.1
 [0.6.6]: https://github.com/fwestling/achery-workshop/compare/site-v0.6.5...site-v0.6.6
