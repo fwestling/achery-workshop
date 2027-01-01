@@ -322,7 +322,7 @@ When a web view is too dense for a phone, climb this ladder in order and **stop 
 | 3 | **Collapse** — supporting content folds to a `Disclosure` (scratchpad, activity, links) | Content is secondary, read occasionally |
 | 4 | **Tab** — peer sections → `Tabs` segmented strip | Sections don't need co-visibility |
 | 5 | **Sheet** — action clusters + short edits → `BottomSheet` (row overflow, filters, quick-add) | A cluster of actions crowds a row or header |
-| 6 | **Drill** — sub-entity gets its own pushed screen (`ScreenNav`) | Content is too heavy for a sheet |
+| 6 | **Drill** — sub-entity gets its own pushed screen (`Screen`) | Content is too heavy for a sheet |
 | 7 | **Defer authoring** — last resort; the gesture goes read-only, artifact stays viewable | Nothing above resolves it |
 
 ### The promotion ladder (native-first)

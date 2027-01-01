@@ -299,6 +299,7 @@ export interface SheetRowProps {
   danger?: boolean
   /** Render a right-side accessory, after `value` and the tick. */
   accessory?: React.ReactNode
+  /** Can't be used now: let `detail` say why. */
   disabled?: boolean
 }
 
@@ -306,11 +307,13 @@ export const SheetRow = ({
   label, onPress, glyph, detail, value, checked, danger = false, accessory, disabled = false,
 }: SheetRowProps) => {
   const { tokens, font } = useTheme()
-  const color = danger ? tokens.danger : tokens.fg
+  // Disabled greys the label only: `detail` is where the reason goes, so it has to stay readable
+  const color = disabled ? tokens.fg3 : danger ? tokens.danger : tokens.fg
   return (
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
+      accessibilityState={{ disabled }}
       activeOpacity={0.7}
       accessibilityRole={checked === undefined ? 'button' : 'radio'}
       // aria-checked rather than accessibilityState: React Native reads both, react-native-web only this
@@ -324,7 +327,6 @@ export const SheetRow = ({
         paddingVertical: spacing.sp4,
         borderBottomWidth: 1,
         borderBottomColor: tokens.borderMute,
-        opacity: disabled ? 0.4 : 1,
       }}
     >
       {glyph && <Glyph name={glyph} size={20} color={color} />}

@@ -45,6 +45,8 @@ export const Checkbox = ({
       activeOpacity={0.75}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="checkbox"
+      // aria-checked too: React Native reads both, react-native-web only this
+      aria-checked={isIndeterminate ? 'mixed' : isChecked}
       accessibilityState={{ checked: isIndeterminate ? 'mixed' : isChecked, disabled }}
       style={[{ flexDirection: 'row', alignItems: 'center', gap: spacing.sp3, opacity: disabled ? 0.5 : 1 }, style]}
     >

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { View, TouchableOpacity, Text, type ViewStyle } from 'react-native'
 import { spacing } from 'achery-ui/tokens'
 import type { GlyphName } from '../../types/components'
+import { useKeyboardVisible } from '../hooks/useKeyboardVisible'
 import { useTheme } from '../theme/ThemeContext'
 import { Glyph } from './Glyph'
 import { BottomSheet, SheetRow } from './BottomSheet'
@@ -49,6 +50,7 @@ const MAX_VISIBLE = 4
  * - Active tab: accent 2px top stripe + accent glyph + accent label
  * - Inactive: muted fg
  * - Square — no rounded pill on the active indicator
+ * - Hidden while the keyboard is up, so a screen's pinned action can sit on the keyboard
  *
  * Intended to be positioned at the bottom of the screen, typically inside
  * an Expo Router layout's `<Tabs>` replacement or a manual `position: absolute` wrapper.
@@ -75,6 +77,7 @@ export const BottomTabBar = ({
 }: BottomTabBarProps) => {
   const { tokens, font } = useTheme()
   const [moreOpen, setMoreOpen] = useState(false)
+  const keyboardVisible = useKeyboardVisible()
 
   const visibleItems = items.slice(0, MAX_VISIBLE)
   const overflowItems = items.slice(MAX_VISIBLE)
@@ -89,6 +92,8 @@ export const BottomTabBar = ({
   }
 
   const overflowActive = overflowItems.some(item => item.value === value)
+
+  if (keyboardVisible) return null
 
   return (
     <>

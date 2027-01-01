@@ -3,13 +3,10 @@ import { TouchableOpacity, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeContext'
 import { BottomSheet, SheetRow } from './BottomSheet'
 import { Glyph } from './Glyph'
+import { SHEET_CLOSE_MS } from './sheetTiming'
 
-/**
- * How long the sheet takes to slide away (its animation is ≤320ms). iOS won't
- * present a modal — a `Tour`, a browser sheet — while another is still
- * animating out, so row actions wait this long.
- */
-export const HELP_SHEET_CLOSE_MS = 400
+/** How long the help sheet takes to slide away, which its row actions wait for. */
+export const HELP_SHEET_CLOSE_MS = SHEET_CLOSE_MS
 
 export interface HelpButtonProps {
   /** Opens the help topic for the screen the button is on. Omit to leave the row out. */
@@ -38,6 +35,32 @@ const DEFAULT_LABELS = {
   contactSupport: 'Contact support',
 }
 
+/** The sheet on its own: `HelpButton` opens it, and so does the Help row in a `Screen`'s `more` sheet. */
+export const HelpSheet = ({
+  open, onClose, onHelpWithScreen, onAllTopics, onTakeTour, onContactSupport, labels, children,
+}: Omit<HelpButtonProps, 'color' | 'style' | 'testID'> & { open: boolean; onClose: () => void }) => {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const l = { ...DEFAULT_LABELS, ...labels }
+
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+
+  const then = (action: () => void) => () => {
+    onClose()
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(action, HELP_SHEET_CLOSE_MS)
+  }
+
+  return (
+    <BottomSheet open={open} onClose={onClose} title={l.title} showClose>
+      {onHelpWithScreen && <SheetRow label={l.helpWithScreen} onPress={then(onHelpWithScreen)} />}
+      {onAllTopics && <SheetRow label={l.allTopics} onPress={then(onAllTopics)} />}
+      {onTakeTour && <SheetRow label={l.takeTour} onPress={then(onTakeTour)} />}
+      {onContactSupport && <SheetRow label={l.contactSupport} onPress={then(onContactSupport)} />}
+      {children}
+    </BottomSheet>
+  )
+}
+
 /**
  * HelpButton — the `?` for a screen's header, and the help sheet it opens.
  *
@@ -57,40 +80,22 @@ const DEFAULT_LABELS = {
  * />
  * ```
  */
-export const HelpButton = ({
-  onHelpWithScreen, onAllTopics, onTakeTour, onContactSupport, labels, children, color, style, testID,
-}: HelpButtonProps) => {
+export const HelpButton = ({ color, style, testID, ...sheet }: HelpButtonProps) => {
   const { tokens } = useTheme()
   const [open, setOpen] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const l = { ...DEFAULT_LABELS, ...labels }
-
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
-
-  const then = (action: () => void) => () => {
-    setOpen(false)
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(action, HELP_SHEET_CLOSE_MS)
-  }
 
   return (
     <>
       <TouchableOpacity
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel={l.title}
+        accessibilityLabel={sheet.labels?.title ?? DEFAULT_LABELS.title}
         testID={testID}
         style={[{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, style]}
       >
         <Glyph name="help" size={20} color={color ?? tokens.fg} />
       </TouchableOpacity>
-      <BottomSheet open={open} onClose={() => setOpen(false)} title={l.title} showClose>
-        {onHelpWithScreen && <SheetRow label={l.helpWithScreen} onPress={then(onHelpWithScreen)} />}
-        {onAllTopics && <SheetRow label={l.allTopics} onPress={then(onAllTopics)} />}
-        {onTakeTour && <SheetRow label={l.takeTour} onPress={then(onTakeTour)} />}
-        {onContactSupport && <SheetRow label={l.contactSupport} onPress={then(onContactSupport)} />}
-        {children}
-      </BottomSheet>
+      <HelpSheet {...sheet} open={open} onClose={() => setOpen(false)} />
     </>
   )
 }
