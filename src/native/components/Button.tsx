@@ -39,7 +39,7 @@ function makeColors(variant: ButtonVariant, tokens: SemanticTokens) {
     case 'accent':
       return { bg: tokens.accent, label: tokens.accentFg, border: tokens.accent }
     case 'danger':
-      return { bg: tokens.danger, label: tokens.onRust, border: tokens.danger }
+      return { bg: tokens.dangerFill, label: tokens.onDanger, border: tokens.border }
     case 'outline':
       return { bg: 'transparent', label: tokens.fg, border: tokens.border2 }
     // Icon and toolbar buttons only (give it an accessibilityLabel)

@@ -13,7 +13,7 @@ import {
   type SidebarLinkProps,
   type ThemeMode,
 } from 'achery-ui'
-import { accentColorNames } from 'achery-ui/tokens'
+import { accentColorNames, pickableAccents } from 'achery-ui/tokens'
 import { version } from '../../../package.json'
 import { NAV_GROUPS } from '../pages'
 import { AcheryMark } from './AcheryMark'
@@ -47,6 +47,10 @@ const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 // AppBar hides its theme toggle and accent swatches below 768px; on a phone they live in the sidebar footer
 const MobileThemeControls = () => {
   const { mode, setTheme, accent, setAccent } = useTheme()
+  // Someone who already has an accent that's no longer offered keeps it, and sees it here
+  const offered: readonly AccentColor[] = (pickableAccents as readonly AccentColor[]).includes(accent)
+    ? pickableAccents
+    : [accent, ...pickableAccents]
   return (
     <div className="theme-controls">
       <div role="group" aria-label="Colour mode">
@@ -60,7 +64,7 @@ const MobileThemeControls = () => {
       </div>
       <Field label="Accent">
         <Select value={accent} onChange={(e) => isAccent(e.target.value) && setAccent(e.target.value)}>
-          {accentColorNames.map((name) => (
+          {offered.map((name) => (
             <option key={name} value={name}>
               {capitalise(name)}
             </option>

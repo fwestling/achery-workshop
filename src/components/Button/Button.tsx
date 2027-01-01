@@ -16,7 +16,7 @@ export interface ButtonStyleOptions {
    * - `accent` — accent-colour fill with `accentFg` text; use for the single primary CTA per view
    * - `ghost` — icon and toolbar buttons only (give it an `aria-label`): transparent at rest, filled and
    *   edged on hover and focus
-   * - `danger` — destructive actions: `danger` fill with `onRust` text
+   * - `danger` — destructive actions: `dangerFill` with `onDanger` text and a `border` edge
    * @default 'secondary'
    */
   variant?: ButtonVariants['variant']

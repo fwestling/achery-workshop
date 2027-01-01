@@ -60,7 +60,7 @@ function RecipeCard({ recipe }) {
 | Import | Contents | React Native safe? |
 |---|---|---|
 | `achery-ui` | All components + theme | No (DOM + CSS) |
-| `achery-ui/style.css` | Component styles | No |
+| `achery-ui/style.css` | Component styles and the three brand fonts | No |
 | `achery-ui/tokens` | Design tokens as TypeScript values | **Yes** |
 | `achery-ui/native` | React Native components + `NativeThemeProvider` | **Yes** |
 

@@ -360,26 +360,6 @@
         "usage": "Text and icons on a `mauve` fill (light, 7.3:1) and on `mauve-light` (dark, 4.5:1). Set `accent-fg` to this when a project's accent is mauve."
       },
       {
-        "name": "leather",
-        "value": "#6b3a26",
-        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Deep cordovan. Material signature `leather` (with gold metal); only inside contained objects (modals, a featured card, receipts)."
-      },
-      {
-        "name": "leather-deep",
-        "value": "#4a2418",
-        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Deep leather, the darkest bookbinding brown (the value the source's materials card showed): material shadows and spines."
-      },
-      {
-        "name": "leather-mid",
-        "value": "#8a4e34",
-        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Mid leather for material gradients and panels."
-      },
-      {
-        "name": "leather-light",
-        "value": "#a86a48",
-        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Light leather highlight."
-      },
-      {
         "name": "copper",
         "value": "#b8742a",
         "usage": "Copper metal for hairlines and marks on dark grounds (4.9:1 on `ink-deep`); dark-theme value of the copper metal. Never text or fills."
@@ -395,11 +375,6 @@
         "usage": "Bright copper for very small marks on dark grounds."
       },
       {
-        "name": "copper-patina",
-        "value": "#5a7a6a",
-        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Aged copper green: the copper signature's metal."
-      },
-      {
         "name": "silver",
         "value": "#a8a098",
         "usage": "Pewter metal for hairlines and marks on dark grounds (7.2:1 on `ink-deep`); dark-theme value of the silver metal. Never text or fills."
@@ -413,21 +388,6 @@
         "name": "silver-light",
         "value": "#c8c0b6",
         "usage": "Polished silver for very small marks on dark grounds."
-      },
-      {
-        "name": "wood",
-        "value": "#7a5a3a",
-        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Walnut. Material signature `wood` (with silver metal)."
-      },
-      {
-        "name": "wood-light",
-        "value": "#a88660",
-        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Oak / pine."
-      },
-      {
-        "name": "wood-deep",
-        "value": "#4a3422",
-        "usage": "Deprecated (materials retired, Dec 2026); kept so existing pages and the game kit still render. Do not use in new work. Ebony / dark walnut."
       },
       {
         "name": "gold",
@@ -605,6 +565,19 @@
           "dark": "{rust-light}"
         },
         "usage": "Danger / stopped state and error text, always with a word or icon. Light: `rust`, 7.5:1 on `bg`. Dark: `rust-light`, 6.1:1 on `bg` and 4.7:1 on `surface-2`."
+      },
+      {
+        "name": "danger-fill",
+        "value": "{rust}",
+        "usage": "Fill of a danger button, the same deep red in both themes so it can't be mistaken for a coral accent. Always with a `border` edge, and the `trash` glyph when it deletes."
+      },
+      {
+        "name": "on-danger",
+        "value": {
+          "light": "{paper}",
+          "dark": "{cream}"
+        },
+        "usage": "Text and icons on `danger-fill`. 7.5:1 in light, 6.0:1 in dark."
       },
       {
         "name": "info",

@@ -9,7 +9,7 @@ export const themeTokens: Record<Theme, Tokens> = { light: lightTokens, dark: da
 /**
  * How a semantic colour is used decides which contrast the page reports for it:
  * - `text`   — read on the page: against `bg` and `surface`
- * - `ground` — text sits on it: `fg` against it
+ * - `ground` — text sits on it: `fg` (or the fill's own text token) against it
  * - `edge`   — a line or mark: 3:1 against `bg` (non-text)
  * - `on`     — text on a partner fill (`accentFg` on `accent`)
  * - `onAccent` — text on an accent family's fill (`onMoss` on moss in light, on moss-light in dark)
@@ -69,7 +69,11 @@ export const SEMANTIC_GROUPS: ColourGroup[] = [
   },
   {
     title: 'Status',
-    tokens: ['success', 'warn', 'danger', 'info'].map((key) => ({ key, role: text })),
+    tokens: [
+      ...['success', 'warn', 'danger', 'info'].map((key) => ({ key, role: text })),
+      { key: 'dangerFill', role: ground },
+      { key: 'onDanger', role: { kind: 'on', fill: 'dangerFill' } },
+    ],
   },
   {
     title: 'Selection',
@@ -79,6 +83,9 @@ export const SEMANTIC_GROUPS: ColourGroup[] = [
     ],
   },
 ]
+
+/** Fills with a text token of their own; the rest take `fg`. */
+const GROUND_TEXT: Record<string, string> = { selectionBg: 'selectionFg', dangerFill: 'onDanger' }
 
 export interface ContrastCheck {
   /** What the ratio is measured against, e.g. "on bg" */
@@ -98,9 +105,9 @@ export const checks = (key: string, role: Role, theme: Theme): ContrastCheck[] =
         return { against: `on ${g}`, ratio, rating: rateText(ratio) }
       })
     case 'ground': {
-      const fg = key === 'selectionBg' ? t['selectionFg']! : t['fg']!
-      const ratio = contrast(fg, value)
-      return [{ against: key === 'selectionBg' ? 'selectionFg on it' : 'fg on it', ratio, rating: rateText(ratio) }]
+      const textKey = GROUND_TEXT[key] ?? 'fg'
+      const ratio = contrast(t[textKey]!, value)
+      return [{ against: `${textKey} on it`, ratio, rating: rateText(ratio) }]
     }
     case 'edge': {
       const ratio = contrast(value, t['bg']!)

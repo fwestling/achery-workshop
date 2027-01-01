@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Animated, TouchableOpacity, View, Text, type ViewStyle, type LayoutChangeEvent } from 'react-native'
 import { spacing } from 'achery-ui/tokens'
+import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useTheme } from '../theme/ThemeContext'
 
 export interface DisclosureProps {
@@ -46,6 +47,7 @@ export const Disclosure = ({
   style,
 }: DisclosureProps) => {
   const { tokens, font } = useTheme()
+  const reduceMotion = useReduceMotion()
   const isControlled = open !== undefined
   const [internal, setInternal] = useState(defaultOpen)
   const isOpen = isControlled ? open! : internal
@@ -60,6 +62,11 @@ export const Disclosure = ({
     const next = !isOpen
     if (!isControlled) setInternal(next)
     onOpenChange?.(next)
+    if (reduceMotion) {
+      heightAnim.setValue(next ? 1 : 0)
+      opacityAnim.setValue(next ? 1 : 0)
+      return
+    }
     Animated.parallel([
       Animated.timing(heightAnim, {
         toValue: next ? 1 : 0,

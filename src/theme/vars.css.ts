@@ -22,6 +22,9 @@ export const vars = createThemeContract({
     success: null,
     warn: null,
     danger: null,
+    // A danger button's fill, and the text on it
+    dangerFill: null,
+    onDanger: null,
     info: null,
     selectionBg: null,
     selectionFg: null,

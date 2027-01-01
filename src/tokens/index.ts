@@ -1,7 +1,7 @@
 export { palette } from './palette'
 export type { PaletteKey } from './palette'
 
-export { accentColors, accentColorNames, accentMetal, metalColors, metalNames } from './accents'
+export { accentColors, accentColorNames, pickableAccents, accentMetal, metalColors, metalNames } from './accents'
 export type { AccentColor, Metal } from './accents'
 
 export { spacing, spacingScale, px } from './spacing'

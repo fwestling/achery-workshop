@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Animated, TouchableOpacity, View, Text } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { spacing } from 'achery-ui/tokens'
+import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useTheme } from '../theme/ThemeContext'
 
 export interface ToggleProps {
@@ -38,15 +39,21 @@ export const Toggle = ({
   const [internal, setInternal] = useState(defaultValue)
   const isOn = isControlled ? value! : internal
 
+  const reduceMotion = useReduceMotion()
   const thumbAnim = useRef(new Animated.Value(isOn ? THUMB_ON : THUMB_OFF)).current
 
   useEffect(() => {
+    const toValue = isOn ? THUMB_ON : THUMB_OFF
+    if (reduceMotion) {
+      thumbAnim.setValue(toValue)
+      return
+    }
     Animated.timing(thumbAnim, {
-      toValue: isOn ? THUMB_ON : THUMB_OFF,
+      toValue,
       duration: 150,
       useNativeDriver: true,
     }).start()
-  }, [isOn, thumbAnim])
+  }, [isOn, thumbAnim, reduceMotion])
 
   const toggle = () => {
     if (disabled) return

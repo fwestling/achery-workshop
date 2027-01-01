@@ -7,6 +7,8 @@ export default defineConfig((env) =>
   mergeConfig(
     viteConfig(env),
     defineConfig({
+      // The same for tests in jsdom, which resolve as the browser does: vite.config.ts sets this for SSR only
+      resolve: { mainFields: ['module', 'jsnext:main', 'jsnext'] },
       test: {
         name: 'site',
         environment: 'node',

@@ -122,15 +122,15 @@ export const button = recipe({
           },
         },
       },
-      // onRust: paper on rust in light, ink-deep on rust-light in dark
+      // dangerFill: the same deep red in both themes, with a border edge so it stands off a dark page
       danger: {
-        background: vars.color.danger,
-        color: vars.color.onRust,
-        borderColor: vars.color.danger,
+        background: vars.color.dangerFill,
+        color: vars.color.onDanger,
+        borderColor: vars.color.border,
         boxShadow: vars.shadow.stamp,
         selectors: {
           '&:hover:not(:disabled)': {
-            background: `color-mix(in srgb, ${vars.color.danger} 86%, ${vars.color.bg})`,
+            background: `color-mix(in srgb, ${vars.color.dangerFill} 86%, ${vars.color.bg})`,
           },
           '&:active:not(:disabled)': {
             transform: 'translate(2px, 2px)',

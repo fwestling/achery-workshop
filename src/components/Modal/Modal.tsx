@@ -1,5 +1,5 @@
 import * as RadixDialog from '@radix-ui/react-dialog'
-import { useRef, type ReactNode } from 'react'
+import { useRef, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Glyph } from '../../glyphs/Glyph'
 import * as styles from './Modal.css'
 
@@ -59,7 +59,32 @@ export interface ModalProps {
    * @default false
    */
   scrollable?: boolean
+  /**
+   * Makes the dialog a form: the body and footer are wrapped in a `<form>`, so Enter in a field submits.
+   * In a text area Enter adds a line, and Ctrl Enter or ⌘ Enter submits. The page never reloads
+   * (`preventDefault` is called for you) and the dialog stays open until you close it.
+   *
+   * A `<button>` in a form submits unless it says otherwise, so give the action `type="submit"` and every
+   * other button, Cancel included, `type="button"`.
+   */
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void
   className?: string
+}
+
+/** Ctrl Enter or ⌘ Enter in a text area, where plain Enter adds a line, submits as Enter does elsewhere. */
+function submitFromTextArea(event: KeyboardEvent<HTMLFormElement>) {
+  if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.defaultPrevented) return
+  const form = event.currentTarget
+  // React events also bubble here from portals, such as another dialog opened from this one
+  if (!(event.target instanceof HTMLTextAreaElement) || event.target.form !== form) return
+  event.preventDefault()
+  // As Enter does in a field: press the form's first submit button, which does nothing while it's disabled
+  const submit = Array.from(form.elements).find(
+    (el): el is HTMLButtonElement | HTMLInputElement =>
+      (el instanceof HTMLButtonElement || el instanceof HTMLInputElement) && el.type === 'submit',
+  )
+  if (submit) submit.click()
+  else form.requestSubmit()
 }
 
 /**
@@ -83,6 +108,17 @@ export interface ModalProps {
  *   <Field label="Name"><Input autoFocus /></Field>
  * </Modal>
  *
+ * // A form: Enter submits
+ * <Modal
+ *   open={isOpen}
+ *   onOpenChange={setIsOpen}
+ *   title="New location"
+ *   onSubmit={save}
+ *   footer={<><Button type="button" variant="outline" onClick={close}>Cancel</Button><Button type="submit" variant="primary">Add location</Button></>}
+ * >
+ *   <Field label="Name"><Input autoFocus /></Field>
+ * </Modal>
+ *
  * // Controlled + scrollable
  * <Modal open={isOpen} onOpenChange={setIsOpen} title="Confirm" scrollable>…</Modal>
  * ```
@@ -98,6 +134,7 @@ export function Modal({
   trigger,
   size = 'sm',
   scrollable = false,
+  onSubmit,
   role = 'dialog',
   'aria-describedby': describedBy,
   className,
@@ -105,6 +142,16 @@ export function Modal({
   // Radix gives focus back to its Trigger on close, and a controlled Modal has none, so focus fell to
   // <body>. Without a trigger, focus goes back to whatever had it when the dialog opened.
   const opener = useRef<HTMLElement | null>(null)
+
+  const content = (
+    <>
+      <div className={size === 'full' ? styles.bodyFull : scrollable ? styles.bodyScrollable : styles.body}>
+        {children}
+      </div>
+      {footer && <div className={styles.footer}>{footer}</div>}
+    </>
+  )
+
   return (
     <RadixDialog.Root
       {...(open !== undefined ? { open } : {})}
@@ -131,7 +178,7 @@ export function Modal({
           {...(description ? {} : { 'aria-describedby': describedBy })}
         >
           <div className={styles.header}>
-            <div>
+            <div className={styles.heading}>
               {title && (
                 <RadixDialog.Title className={styles.title}>{title}</RadixDialog.Title>
               )}
@@ -145,10 +192,22 @@ export function Modal({
               <Glyph name="cross" size={14} aria-hidden="true" />
             </RadixDialog.Close>
           </div>
-          <div className={size === 'full' ? styles.bodyFull : scrollable ? styles.bodyScrollable : styles.body}>
-            {children}
-          </div>
-          {footer && <div className={styles.footer}>{footer}</div>}
+          {onSubmit ? (
+            <form
+              className={size === 'full' ? styles.formFull : undefined}
+              onSubmit={(event) => {
+                event.preventDefault()
+                // A portal's events still bubble through React: don't submit a form this dialog was opened from
+                event.stopPropagation()
+                onSubmit(event)
+              }}
+              onKeyDown={submitFromTextArea}
+            >
+              {content}
+            </form>
+          ) : (
+            content
+          )}
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

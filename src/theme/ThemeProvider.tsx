@@ -3,6 +3,7 @@ import type { ThemeContextValue, ThemeMode, ResolvedTheme, AccentColor, AccentDi
 import { accentColors, accentMetal } from '../tokens/accents'
 import { AppBarSearchProvider } from '../context/AppBarSearchContext'
 
+import './fonts.css'
 import './light.css'
 import './dark.css'
 import './accents.css'
@@ -137,20 +138,21 @@ export function AcheryProvider({
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(readStoredMode(defaultTheme)))
 
   // The `default*` props are INITIAL values only — the persisted / user-set value
-  // wins. These effects sync genuine *prop changes* (e.g. Storybook toolbar) but
-  // must NOT clobber the stored preference on mount, so they skip the first run.
-  const mounted = useRef(false)
+  // wins. This effect syncs genuine *prop changes* (e.g. Storybook toolbar) but
+  // must NOT clobber the stored preference on mount. It compares with the previous
+  // props rather than skipping its first run: StrictMode runs effects twice on mount.
+  const previous = useRef({ defaultTheme, defaultAccent, defaultDial })
   useEffect(() => {
-    if (!mounted.current) { mounted.current = true; return }
+    const was = previous.current
+    previous.current = { defaultTheme, defaultAccent, defaultDial }
     // 'system' is excluded — an explicit system default shouldn't override a
     // user's stored light/dark choice.
-    if (defaultTheme === 'light' || defaultTheme === 'dark') {
+    if (defaultTheme !== was.defaultTheme && defaultTheme !== 'system') {
       setModeState(defaultTheme)
       setResolvedTheme(resolveTheme(defaultTheme))
     }
-    setAccentState(defaultAccent)
-    setDialState(defaultDial)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (defaultAccent !== was.defaultAccent) setAccentState(defaultAccent)
+    if (defaultDial !== was.defaultDial) setDialState(defaultDial)
   }, [defaultTheme, defaultAccent, defaultDial])
 
   const setTheme = useCallback((next: ThemeMode) => {

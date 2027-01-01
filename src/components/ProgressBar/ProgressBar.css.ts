@@ -16,6 +16,9 @@ export const trackSize = styleVariants({
 export const fill = style({
   height: '100%',
   transition: 'width 0.2s ease',
+  '@media': {
+    '(prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
   borderRadius: 'inherit',
 })
 

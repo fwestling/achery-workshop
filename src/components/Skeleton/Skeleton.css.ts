@@ -18,6 +18,13 @@ export const skeleton = style({
   )`,
   backgroundSize: '200% 100%',
   animation: `${shimmer} 1.4s ease-in-out infinite`,
+  '@media': {
+    // A still block, in the band's own colour so it shows on any ground
+    '(prefers-reduced-motion: reduce)': {
+      animation: 'none',
+      background: vars.color.surface2,
+    },
+  },
 })
 
 export const line = style([skeleton, {

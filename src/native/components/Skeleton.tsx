@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Animated, View } from 'react-native'
 import type { DimensionValue, ViewStyle } from 'react-native'
+import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useTheme } from '../theme/ThemeContext'
 
 const isPercent = (value: string): value is `${number}%` => /^-?\d*\.?\d+%$/.test(value)
@@ -34,9 +35,15 @@ const DEFAULT_LINE_WIDTHS = ['100%', '85%', '70%', '90%', '60%']
 
 export const Skeleton = ({ lines = 3, width, block = false, height = 80, style }: SkeletonProps) => {
   const { tokens } = useTheme()
+  const reduceMotion = useReduceMotion()
   const opacity = useRef(new Animated.Value(0.4)).current
 
   useEffect(() => {
+    // With Reduce Motion the blocks hold still, halfway through the pulse
+    if (reduceMotion) {
+      opacity.setValue(0.6)
+      return
+    }
     const anim = Animated.loop(
       Animated.sequence([
         Animated.timing(opacity, { toValue: 0.8, duration: 700, useNativeDriver: true }),
@@ -45,7 +52,7 @@ export const Skeleton = ({ lines = 3, width, block = false, height = 80, style }
     )
     anim.start()
     return () => anim.stop()
-  }, [opacity])
+  }, [opacity, reduceMotion])
 
   const baseStyle: ViewStyle = {
     backgroundColor: tokens.surface2,

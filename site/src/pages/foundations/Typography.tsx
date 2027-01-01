@@ -123,9 +123,8 @@ export const Typography = () => (
     <PageIntro title="Typography">
       <p>
         Three families: a heavy slab for display, a grotesk for the working UI and a mono for figures and
-        code. The base size is a compact 14px. Load the fonts yourself: <code>googleFontsUrl</code> from{' '}
-        <code>achery-ui/tokens</code> is the Google Fonts link, or self-host them (this site uses
-        Fontsource).
+        code. The base size is a compact 14px. On the web <code>achery-ui/style.css</code> brings the fonts
+        with it. A React Native app loads its own and passes them to <code>NativeThemeProvider</code>.
       </p>
     </PageIntro>
 

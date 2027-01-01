@@ -122,8 +122,8 @@ Used for code, IDs, measurements, and numeric data, with tabular figures.
 
 | Token | Size | Use |
 |---|---|---|
-| `xs` | 11px | Labels and eyebrows |
-| `sm` | 12px | Small print, buttons, mono |
+| `xs` | 12px | Eyebrows and captions |
+| `sm` | 12px | Small print, mono |
 | `md` | 14px | Body default |
 | `lg` | 16px | Lead paragraphs |
 | `xl` | 20px | H4 |
@@ -133,7 +133,7 @@ Used for code, IDs, measurements, and numeric data, with tabular figures.
 | `5xl` | 64px | Between H1 and display |
 | `6xl` | 88px | Display |
 
-Letter-spacing is **negative** on display sizes (−0.02em on display and H1, −0.01em on H2), pulling the heavy slab tighter, and **wide** on small caps (0.04em on H5, 0.18em on eyebrows).
+Letter-spacing is **negative** on display sizes (−0.02em on display and H1, −0.01em on H2), pulling the heavy slab tighter, and **wide** on small caps (0.04em on H5, 0.06em on eyebrows).
 
 Every style, measured from the components: [workshop.achery.dev/typography](https://workshop.achery.dev/typography).
 
