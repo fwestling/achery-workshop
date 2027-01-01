@@ -1,7 +1,8 @@
-import { style } from '@vanilla-extract/css'
-import { PHONE } from '../../theme/breakpoints'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '../../theme/vars.css'
 
-export const dialog = style({ selectors: { '&&': { maxWidth: '440px' } } })
 export const text = style({ display: 'grid', gap: vars.space.sp5 })
-export const answer = style({ minWidth: '116px', '@media': { [PHONE]: { flex: 1 } } })
+globalStyle(`${text} > p`, { margin: 0 })
+
+/** The same width for both, so neither stands out. */
+export const answer = style({ minWidth: '116px' })

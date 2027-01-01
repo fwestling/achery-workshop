@@ -9,6 +9,7 @@ import { Menu } from '../Menu/Menu'
 import { PageHeader } from '../PageHeader/PageHeader'
 import { Section } from '../Section/Section'
 import { SidePanel } from '../SidePanel/SidePanel'
+import { StatusBanner } from '../StatusBanner/StatusBanner'
 import { Table } from '../Table/Table'
 import { AppShell, type AppShellProps } from './AppShell'
 
@@ -268,6 +269,26 @@ export const UnsavedChanges: Story = {
                 <Field label="Also known as" hint="Found by search too."><Input value={draft.also} onChange={(e) => setDraft({ ...draft, also: e.target.value })} /></Field>
               </div>
             </Section>
+          </AppShell>
+        </Frame>
+      </div>
+    )
+  },
+}
+
+/** `banner` takes one `StatusBanner`, under the top bar on every page while the condition lasts. */
+export const WithBanner: Story = {
+  render: () => {
+    const [path, onClick] = useExamplePath('/people')
+    return (
+      <div onClick={onClick}>
+        <Frame height={360}>
+          <AppShell
+            {...atlas}
+            current={path}
+            banner={<StatusBanner level="caution" message="Couldn’t sync. 3 changes are saved in this browser." action={{ label: 'Retry', onPress: nothing }} />}
+          >
+            <PageHeader title="People" action={{ label: 'New person', onPress: nothing }} />
           </AppShell>
         </Frame>
       </div>

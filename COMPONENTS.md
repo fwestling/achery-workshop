@@ -248,41 +248,47 @@ Decorative botanical/alchemical glyph for corner ornamentation. `aria-hidden`, p
 ---
 
 ### Modal
-Accessible dialog, portaled to `document.body`.
+A dialog for one short job that doesn't need a page of its own: making something with four fields or fewer, or changing one thing. For a question use `useConfirm`, and for anything longer a page. Portaled to `document.body`.
 
 ```tsx
 <Modal
-  open={open}                    // boolean — controlled
-  onOpenChange={setOpen}         // (boolean) => void
-  title="Edit Recipe"            // ReactNode
-  description="…"               // ReactNode
-  footer={<><Button>Cancel</Button><Button variant="accent">Save</Button></>}
-  trigger={<Button>Open</Button>}// ReactNode — alternative to controlled open
-  size="md"                      // 'sm' (400px, default) | 'md' (560px) | 'lg' (760px) | 'full' (the whole window)
-  scrollable                     // boolean — body overflow-y: auto, max-height: 70vh
-  onSubmit={save}                // (FormEvent) => void — wraps body and footer in a <form>, so Enter submits
-  role="alertdialog"             // 'dialog' (default) | 'alertdialog' — interrupts to ask for a decision
-  aria-describedby={messageId}   // string — id of body text that describes it, when there's no `description`
-  dismissible={false}            // boolean (default true) — false: no close button, and pressing outside does nothing. Escape still asks to close
+  open={open} onOpenChange={setOpen} title="New location"
+  submitLabel="Add location"
+  dirty={name !== ''}
+  onSubmit={async () => { await add(name); setOpen(false) }}
 >
-  {/* body content */}
+  <Field label="Name"><Input value={name} onChange={…} /></Field>
 </Modal>
 ```
 
-Closing gives focus back to the trigger or, for a controlled Modal with no `trigger`, to whatever had focus when it opened. `size="full"` fills the window with no border, for an image viewer or a full-screen editor: the body takes the space between header and footer and scrolls if it must.
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `open`, `onOpenChange` | `boolean`, `(open) => void` | — | Controlled. Or pass `trigger` (and `defaultOpen`) |
+| `title`, `description` | `ReactNode` | — | The title names the job as its button does |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'full'` | `'sm'` | 440px, 600px, 760px (a table or a picture), or the whole window with no border |
+| `footer` | `ReactNode` | — | The buttons, at the right: Cancel (`outline`), then the action (`primary`) |
+| `onSubmit` | `(FormEvent) => unknown` | — | Makes the dialog a form. Return a promise and it waits for it |
+| `submitLabel` | `string` | — | The form's action. Draws the footer: Cancel, then this |
+| `dirty` | `boolean` | `false` | Something was typed, so closing asks first |
+| `error` | `string` | — | Why it wasn't saved, in the footer. A rejected `onSubmit` says "Couldn’t save. What you typed is still here." by itself |
+| `dismissible` | `boolean` | `true` | `false`: no close button, and pressing outside does nothing. Escape still asks to close |
+| `showClose` | `boolean` | `dismissible` | `false` when Cancel is the way out |
+| `role` | `'dialog' \| 'alertdialog'` | `'dialog'` | `alertdialog` interrupts to ask for a decision |
+| `aria-describedby` | `string` | — | The id of body text that describes it, when there's no `description` |
 
-With `onSubmit`, Enter in a field submits. In a text area Enter adds a line, and Ctrl Enter or ⌘ Enter submits. `preventDefault` is called for you, and the dialog stays open until you close it. A button in a form submits unless it says otherwise, so mark each one:
+- The title and footer stay put, and the body scrolls when the window is short. (`scrollable` does nothing now, and is deprecated.)
+- Below 600px it's a sheet across the bottom of the window, with 44px buttons. An `alertdialog` stays in the middle, and `full` fills the window.
+- Focus starts in the first field, or wherever `autoFocus` is. Closing gives it back to the trigger or, for a controlled Modal, to whatever had it when the dialog opened.
+
+With `onSubmit`, Enter in a field submits. In a text area Enter adds a line, and Ctrl Enter or ⌘ Enter submits. `preventDefault` is called for you, and the dialog stays open until you close it. Pressing outside a form does nothing. While the promise is pending the dialog can't be changed, submitted again or closed.
+
+With a `footer` of your own, a button in a form submits unless it says otherwise, so mark each one. That Cancel also closes without asking, whatever `dirty` says:
 
 ```tsx
-<Modal
-  open={open} onOpenChange={setOpen} title="New location" onSubmit={save}
-  footer={<>
-    <Button type="button" variant="outline" onClick={close}>Cancel</Button>
-    <Button type="submit" variant="primary">Add location</Button>
-  </>}
->
-  <Field label="Name"><Input autoFocus /></Field>
-</Modal>
+footer={<>
+  <Button type="button" variant="outline" onClick={close}>Cancel</Button>
+  <Button type="submit" variant="primary">Add location</Button>
+</>}
 ```
 
 ---
@@ -1104,7 +1110,7 @@ Also available as a native component via `achery-ui/native`.
 
 ## ConfirmDialog
 
-Promise-based yes/no dialog. Mount `ConfirmDialogProvider` once, then `await confirm({...})` anywhere below it: `true` on confirm, `false` on cancel or dismiss. Built on `Modal`.
+A short question that has to be answered before something can happen: a delete that can't be undone or affects other people, or leaving unsaved changes. If it can be put back, do it and show a toast with Undo. Mount `ConfirmDialogProvider` once, then `await confirm({...})` anywhere below it: `true` on confirm, `false` on cancel, Escape or pressing outside. The same options as the native one.
 
 ```tsx
 import { ConfirmDialogProvider, useConfirm } from 'achery-ui'
@@ -1114,21 +1120,29 @@ import { ConfirmDialogProvider, useConfirm } from 'achery-ui'
 </ConfirmDialogProvider>
 
 const confirm = useConfirm()
-if (await confirm({ title: 'Delete task?', message: "This can't be undone.", confirmLabel: 'Delete', destructive: true })) {
-  await deleteTask(id)
-}
+const deleted = await confirm({
+  title: 'Delete “Christmas”?',
+  message: ['All 4 items go, and Mia and Theo can’t see it any more.', 'This can’t be undone.'],
+  confirmLabel: 'Delete list',
+  destructive: true,
+  onConfirm: () => deleteList(id),
+})
+if (deleted) navigate('/lists')
 ```
 
 | Option | Type | Default | Notes |
 |---|---|---|---|
-| `message` | `ReactNode` | — | Required. The body text |
-| `title` | `ReactNode` | — | |
-| `confirmLabel` | `string` | `'Confirm'` | |
+| `message` | `ReactNode` | — | Required. What goes, what stays, then "This can’t be undone." A list of strings is a paragraph each |
+| `title` | `ReactNode` | — | The question, naming the thing |
+| `confirmLabel` | `string` | `'Confirm'` | The verb and the thing |
 | `cancelLabel` | `string` | `'Cancel'` | |
-| `confirmVariant` | `'accent' \| 'secondary' \| 'ghost'` | `'accent'` | Ignored when `destructive` |
-| `destructive` | `boolean` | `false` | Confirm uses Button's `danger` variant |
+| `confirmVariant` | `'primary' \| 'accent' \| 'secondary' \| 'ghost'` | `'primary'` | Ignored when `destructive` |
+| `destructive` | `boolean` | `false` | The confirm button is `danger`, with the `trash` glyph |
+| `onConfirm` | `() => Promise<unknown>` | — | Does it with the dialog open and busy. If it rejects, the dialog stays, says so, and offers "Try again" |
+| `failedMessage` | `string \| (error) => string` | "Couldn’t delete it. Nothing was deleted." when `destructive`, else "That didn’t work." | |
+| `alternative` | `{ label, onPress, tone? }` | — | A third way out, such as "Discard changes". The three are stacked, and `confirm` resolves `false` |
 
-It's an `alertdialog` (it interrupts to ask for a decision), and the message describes it (`aria-describedby`), so a screen reader announces it with the title when it opens. `useConfirm()` throws outside a `ConfirmDialogProvider`.
+Focus starts on Cancel. It's an `alertdialog`, and the message describes it, so a screen reader announces it with the title when it opens. `useConfirm()` throws outside a `ConfirmDialogProvider`.
 
 ---
 
@@ -1233,7 +1247,7 @@ import { AppShell } from 'achery-ui'
 | `switcher` | `ReactNode` | — | Chooses the project or family. In the drawer below 900px |
 | `onSearch`, `searchLabel` | `() => void`, `string` | — | Opens search across the app; Ctrl K and ⌘K do too |
 | `onHelp` | `() => void` | — | |
-| `banner` | `ReactNode` | — | One status banner, under the top bar |
+| `banner` | `ReactNode` | — | One `StatusBanner`, under the top bar |
 | `width` | `'text' \| 'page' \| 'wide' \| 'full'` | `'page'` | 720px, 960px, 1280px, or all of it |
 | `pinned` | `SaveBarProps` | — | The bar for unsaved changes, while there are any |
 | `panel` | `ReactNode` | — | A `SidePanel`, while one is open |
@@ -1402,6 +1416,29 @@ What a page, list or section shows when its content couldn't be loaded. It retri
 ```
 
 `onRetry` returns a promise: its button waits for it, and stays where it is. `detail` is the technical message, behind a button.
+
+---
+
+## StatusBanner
+
+One line under the top bar about a condition that is still going on, such as being offline. It goes in `AppShell`'s `banner`, one at a time. For the result of something just done use a toast.
+
+```tsx
+<AppShell banner={syncFailed && (
+  <StatusBanner level="caution" message="Couldn’t sync. 3 changes are saved in this browser."
+    action={{ label: 'Retry', onPress: sync, busy: syncing }} />
+)}>…</AppShell>
+```
+
+| Prop | Type | Notes |
+|---|---|---|
+| `level` | `'stop' \| 'caution' \| 'note'` | required; can't carry on until they act, something isn't working, or worth knowing |
+| `message` | `string` | required; what is going on and what happened to their data. Two lines at most, and never a raw error |
+| `action` | `{ label, onPress, busy? }` | Retry, Sign in or Update |
+| `onDismiss` | `() => void` | For a `note` without an `action`. Hides that notice for good |
+| `details` | `{ title, body, facts?, technical? }` | What pressing the text opens. `technical` is the raw error, with a Copy button |
+
+When several apply, show the first of: update required, signed out, offline, sync failed, sync paused, a feature that is off, a notice from the administrator. Wait 5 seconds before saying someone is offline. Each is read out once, not on every page; `stop` interrupts.
 
 ---
 

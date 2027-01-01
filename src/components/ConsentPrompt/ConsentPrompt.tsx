@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Button } from '../Button/Button'
 import { Modal } from '../Modal/Modal'
-import { Body } from '../Typography/Typography'
 import * as styles from './ConsentPrompt.css'
 
 /** Props for the {@link ConsentPrompt} component. */
@@ -44,6 +43,7 @@ export interface ConsentPromptProps {
 export function ConsentPrompt({ appName, covers, neverSent, onChoose }: ConsentPromptProps) {
   const [open, setOpen] = useState(true)
   const answered = useRef(false)
+  const textId = useId()
   const choose = (share: boolean) => {
     if (answered.current) return
     answered.current = true
@@ -56,8 +56,8 @@ export function ConsentPrompt({ appName, covers, neverSent, onChoose }: ConsentP
       dismissible={false}
       onOpenChange={(next) => { if (!next) choose(false) }}
       title="Share usage and crash data?"
-      size="md"
-      className={styles.dialog}
+      role="alertdialog"
+      aria-describedby={textId}
       footer={
         // The same button twice: neither answer is made to stand out
         <>
@@ -66,10 +66,10 @@ export function ConsentPrompt({ appName, covers, neverSent, onChoose }: ConsentP
         </>
       }
     >
-      <div className={styles.text}>
-        <Body variant="small">{`It helps improve ${appName}, and covers ${covers}.`}</Body>
-        <Body variant="small">{neverSent}</Body>
-        <Body variant="small">You can change this in Settings.</Body>
+      <div id={textId} className={styles.text}>
+        <p>{`It helps improve ${appName}, and covers ${covers}.`}</p>
+        <p>{neverSent}</p>
+        <p>You can change this in Settings.</p>
       </div>
     </Modal>
   )

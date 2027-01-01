@@ -113,10 +113,11 @@ export function SaveBar({ label = 'Save changes', onSave, onDiscard, changes = 2
         open={asking}
         onOpenChange={setAsking}
         role="alertdialog"
+        showClose={false}
         title="Discard your changes?"
         footer={
           <>
-            <Button type="button" variant="outline" onClick={() => setAsking(false)}>Keep editing</Button>
+            <Button type="button" variant="outline" autoFocus onClick={() => setAsking(false)}>Keep editing</Button>
             <Button type="button" variant="danger" onClick={() => { setAsking(false); onDiscard() }}>Discard</Button>
           </>
         }
