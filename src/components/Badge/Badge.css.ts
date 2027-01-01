@@ -83,6 +83,20 @@ export const badge = recipe({
         color: vars.color.fg2,
         vars: { [dotColour]: edge },
       },
+      // A status in a table or a row: its square and a word, with no edge. The word is never in the hue.
+      plain: {
+        gap: '7px',
+        padding: 0,
+        border: 'none',
+        background: 'transparent',
+        fontSize: 'inherit',
+        fontWeight: 400,
+        letterSpacing: 0,
+        lineHeight: 'inherit',
+        textTransform: 'none',
+        color: vars.color.fg,
+        vars: { [dotColour]: edge },
+      },
     },
   },
   defaultVariants: {
@@ -95,6 +109,15 @@ export const dot = style({
   width: '6px',
   height: '6px',
   borderRadius: '50%',
+  background: dotColour,
+  flexShrink: 0,
+})
+
+/** A `plain` badge's: a 10px square outlined in `border`, which a pale hue needs to be seen. */
+export const square = style({
+  width: '10px',
+  height: '10px',
+  border: `1px solid ${vars.color.border}`,
   background: dotColour,
   flexShrink: 0,
 })

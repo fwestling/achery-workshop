@@ -12,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The container for every detail rail and side panel. One header: a slab title and a close icon button labelled "Close <title>". Escape closes it and focus goes back to what opened it. 320px wide by default; under 720px it is a full-width sheet.',
+          'The container for every detail rail and side panel. One header: a slab title and a close icon button that says what it closes. Escape closes it and focus goes back to what opened it. 320px wide by default. From 900px it sits beside the content, from 600px it is over it, and below that it fills the window.',
       },
     },
   },
@@ -62,4 +62,25 @@ export const WithFooter: Story = {
       </SidePanel>
     </div>
   ),
+}
+
+/** Opened from a list: Previous and Next step through it. At either end the button that has nowhere to go is off. */
+export const FromAList: Story = {
+  render: (args) => {
+    const names = ['Kell crossing', 'Low Fen', 'The Salt Stair']
+    const [at, setAt] = useState(0)
+    return (
+      <div style={{ display: 'flex', height: 420, justifyContent: 'flex-end' }}>
+        <SidePanel
+          {...args}
+          title={names[at]!}
+          onClose={() => {}}
+          {...(at > 0 && { onPrevious: () => setAt(at - 1) })}
+          {...(at < names.length - 1 && { onNext: () => setAt(at + 1) })}
+        >
+          <Body>Facts go one under another, each label above its value.</Body>
+        </SidePanel>
+      </div>
+    )
+  },
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, type ComponentType, type ReactNode } from 'react'
 import { Glyph } from '../../glyphs/Glyph'
 import type { GlyphName } from '../../types/components'
 import { useAppBarSearch } from '../../context/AppBarSearchContext'
+import { Button } from '../Button/Button'
 import * as styles from './Sidebar.css'
 
 /** Props passed to the custom link renderer supplied via {@link SidebarProps.renderLink}. */
@@ -93,6 +94,16 @@ export interface SidebarProps {
    * ```
    */
   footer?: ReactNode
+  /** One more item, held at the foot above a hairline: Settings. Its `id` can be the `activeId` too. */
+  settings?: NavItemDef
+  /** Names the navigation for screen readers, for a page that has more than one. */
+  'aria-label'?: string
+  /** In overlay mode, a heading at the top of the panel with a close button beside it: the app's name. */
+  mobileTitle?: string
+  /** In overlay mode, anything that goes between the heading and the items. */
+  mobileHeader?: ReactNode
+  /** Rendered in place of `groups`, for navigation that is a tree of pages. */
+  children?: ReactNode
   /**
    * When `true`, the sidebar collapses to icon-only mode (52px wide).
    * Labels, counts, and group headings are hidden; glyphs remain.
@@ -108,12 +119,12 @@ export interface SidebarProps {
    * sidebar to overlay mode: a fixed panel that slides in from the left. Pass it
    * only on narrow viewports — see `useIsDesktop`.
    *
-   * While open, Escape closes it (via `onMobileOpenChange`), focus moves into the
-   * panel and returns where it was on close. While closed, the panel is `inert`:
+   * While open, Escape and choosing a link close it (via `onMobileOpenChange`). Focus moves into the
+   * panel, stays in it, and returns where it was on close. While closed, the panel is `inert`:
    * its links can't be tabbed to or read out.
    */
   mobileOpen?: boolean
-  /** Called when the backdrop is clicked or Escape is pressed while the overlay is open. */
+  /** Called with `false` by Escape, the backdrop, the close button and choosing a link, while the overlay is open. */
   onMobileOpenChange?: (open: boolean) => void
   /**
    * @deprecated Has no effect. Overlay mode is on whenever `mobileOpen` is passed;
@@ -157,6 +168,11 @@ export function Sidebar({
   onItemClick,
   renderLink,
   footer,
+  settings,
+  'aria-label': ariaLabel,
+  mobileTitle,
+  mobileHeader,
+  children,
   collapsed,
   onCollapsedChange,
   mobileOpen,
@@ -185,7 +201,9 @@ export function Sidebar({
     target?.focus()
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onMobileOpenChangeRef.current?.(false)
+      // A menu opened from the panel takes its own Escape
+      if (e.key === 'Escape' && !e.defaultPrevented) onMobileOpenChangeRef.current?.(false)
+      if (e.key === 'Tab' && nav?.contains(e.target as Node)) keepTabInside(e, nav)
     }
     document.addEventListener('keydown', onKeyDown)
     return () => {
@@ -206,6 +224,12 @@ export function Sidebar({
       ref={navRef}
       data-collapsed={collapsed ?? false}
       data-mobile-open={isMobileMode ? String(mobileOpen) : undefined}
+      aria-label={ariaLabel}
+      onClick={(e) => {
+        // Choosing a link closes the overlay, unless it opens somewhere else
+        if (!isMobileMode || e.ctrlKey || e.metaKey || e.shiftKey) return
+        if ((e.target as HTMLElement).closest('a[href]')) onMobileOpenChange?.(false)
+      }}
       // A closed overlay is only moved offscreen; inert keeps its links out of the tab order and the a11y tree
       inert={isMobileMode && !mobileOpen ? true : undefined}
     >
@@ -219,7 +243,14 @@ export function Sidebar({
           {collapsed ? '›' : '‹'}
         </button>
       )}
-      {groups.map((group, i) => (
+      {isMobileMode && mobileTitle && (
+        <div className={styles.mobileHead}>
+          <span className={styles.mobileTitle}>{mobileTitle}</span>
+          <Button variant="ghost" size="lg" glyph="close" aria-label="Close menu" onClick={() => onMobileOpenChange?.(false)} />
+        </div>
+      )}
+      {isMobileMode && mobileHeader}
+      {children ?? groups.map((group, i) => (
         <NavGroup
           key={i}
           label={group.label}
@@ -248,6 +279,17 @@ export function Sidebar({
           </div>
         )}
         {footer && <div className={styles.footer}>{footer}</div>}
+        {settings && (
+          <div className={styles.settings}>
+            <NavItem
+              item={settings}
+              active={settings.id === activeId}
+              onClick={() => onItemClick?.(settings.id)}
+              renderLink={renderLink}
+              collapsed={collapsed ?? false}
+            />
+          </div>
+        )}
       </div>
     </nav>
   )
@@ -268,6 +310,19 @@ export function Sidebar({
   }
 
   return nav
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex="0"]'
+
+/** Tab past the last thing in the panel goes to the first, and back. */
+function keepTabInside(e: KeyboardEvent, panel: HTMLElement) {
+  const all = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE))
+  const first = all[0]
+  const last = all.at(-1)
+  const [from, to] = e.shiftKey ? [first, last] : [last, first]
+  if (document.activeElement !== from) return
+  e.preventDefault()
+  to?.focus()
 }
 
 interface NavGroupProps {
@@ -312,6 +367,7 @@ function NavItem({ item, active, onClick, renderLink, collapsed }: NavItemProps)
     <Glyph
       name={item.glyph}
       size={14}
+      className={styles.navGlyph}
       aria-hidden="true"
       {...(item.iconColor ? { style: { color: item.iconColor } } : {})}
     />

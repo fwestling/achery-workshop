@@ -1,8 +1,17 @@
-import { useState, useMemo } from 'react'
+import { Fragment, useState, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import type { SortDirection } from '../../types/components'
 import { Glyph } from '../../glyphs/Glyph'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { followLink } from '../../internal/followLink'
+import { useLinkComponent, type LinkComponent } from '../../internal/link'
+import { PHONE } from '../../theme/breakpoints'
+import { Button } from '../Button/Button'
+import { Checkbox } from '../Checkbox/Checkbox'
+import { ListRow } from '../ListRow/ListRow'
+import { Menu, type MenuItem } from '../Menu/Menu'
 import { Skeleton } from '../Skeleton/Skeleton'
+import { hidden } from '../../internal/parts.css'
 import * as styles from './Table.css'
 
 /** Column definition for the {@link Table} component. */
@@ -11,7 +20,7 @@ export interface ColumnDef<T> {
   key: string
   /** Column header label. */
   label: string
-  /** When true, the column header is clickable and cycles asc → desc → unsorted. */
+  /** The column header is a button that cycles asc → desc → unsorted. In a table that starts sorted it never unsorts. */
   sortable?: boolean
   /** Render cell content in monospace — useful for IDs, codes, and measurements. */
   mono?: boolean
@@ -22,23 +31,47 @@ export interface ColumnDef<T> {
   render?: (row: T) => ReactNode
   /** CSS width value applied to the column (e.g. `'120px'`, `'20%'`). */
   width?: string
+  /** `'end'` lines numbers up on the right. */
+  align?: 'end'
+  /**
+   * Below 600px, each row becomes a `ListRow` when any column has a priority: `1` is its title, `2` its detail (the
+   * first two), and `3`, or none, is left out. With no priorities the table scrolls sideways, which is only right when
+   * columns are compared with each other.
+   */
+  priority?: 1 | 2 | 3
 }
 
 /** Props for the {@link Table} component. */
 export interface TableProps<T extends { [K in string]: unknown }> {
   /** Column configuration array — order determines display order. */
   columns: ColumnDef<T>[]
-  /** Array of row data objects. */
-  data: T[]
+  /** Array of row data objects. `undefined` while they load, as `loading`. */
+  data: T[] | undefined
   /** Returns a stable unique string key for a row — used as the React key and for selection. */
   rowKey: (row: T) => string
+  /**
+   * The page a row opens. The first cell becomes a real link to it, which is how the keyboard and screen readers reach
+   * the row, and pressing anywhere else on the row follows the same link. Selecting text doesn't.
+   */
+  rowHref?: (row: T) => string
+  /** A router's link for `rowHref`. Inside `AppShell` it's the shell's. */
+  renderLink?: LinkComponent
+  /** What can be done to a row, in a menu behind `more` at its end. */
+  rowActions?: (row: T) => MenuItem[]
+  /** What a row is called, in "More actions for …" and "Select …". @default the first column's value */
+  rowLabel?: (row: T) => string
+  /**
+   * Adds a column of checkboxes, for when something can be done to several rows at once. Called with the keys that are
+   * then selected; the box in the header selects all that are showing.
+   */
+  onSelectedKeysChange?: (keys: string[]) => void
   /**
    * Set of row keys that are currently selected. Selected rows receive a
    * left accent-coloured rule.
    */
   selectedKeys?: string[]
   /**
-   * Called when a row is clicked. Receives the row's key and the full row object.
+   * Called when a row is clicked. Only the mouse can do that: for a row that opens something, use `rowHref`. Receives the row's key and the full row object.
    * When provided, rows become clickable (pointer cursor).
    */
   onRowClick?: (key: string, row: T) => void
@@ -94,8 +127,10 @@ export interface TableProps<T extends { [K in string]: unknown }> {
   height?: string
   /** Content rendered above the table in a toolbar strip. */
   toolbar?: ReactNode
-  /** Rendered when `data` is empty, in place of the table body. @default "No data." */
+  /** Rendered when `data` is empty, in place of the table body: an `EmptyState` of kind `filtered`. @default "No data." */
   emptyState?: ReactNode
+  /** Rendered in place of the table body when the rows couldn't be loaded: an `ErrorState`. Comes before the rest. */
+  error?: ReactNode
   /**
    * When true, the table body renders skeleton placeholder rows instead of data.
    * The header, toolbar, and pagination controls remain visible so the layout
@@ -138,7 +173,8 @@ function buildPageWindow(current: number, total: number, window: number): (numbe
  * - Uncontrolled: provide `defaultSortKey`/`defaultSortDir`; table manages state internally.
  * - Controlled: provide `sortKey` + `sortDir` + `onSortChange`; caller owns state.
  *
- * Sorting cycles through asc → desc → unsorted on repeated clicks of the same column.
+ * Sorting cycles through asc → desc → unsorted on repeated clicks of the same column, and only between asc and desc
+ * with a `defaultSortKey` and `defaultSortDir`, so there is always a visible order.
  * Sort is performed client-side via `String.localeCompare` with `numeric: true`.
  *
  * @example
@@ -152,14 +188,20 @@ function buildPageWindow(current: number, total: number, window: number): (numbe
  *   data={recipes}
  *   rowKey={r => r.id}
  *   defaultSortKey="name"
- *   onRowClick={(key, row) => navigate(`/recipes/${key}`)}
+ *   rowHref={r => `/recipes/${r.id}`}
+ *   rowActions={r => [{ label: 'Rename', glyph: 'pencil', onPress: () => rename(r) }]}
  * />
  * ```
  */
 export function Table<T extends { [K in string]: unknown }>({
   columns,
-  data,
+  data: given,
   rowKey,
+  rowHref,
+  renderLink,
+  rowActions,
+  rowLabel,
+  onSelectedKeysChange,
   selectedKeys,
   onRowClick,
   sortKey: controlledSortKey,
@@ -177,10 +219,15 @@ export function Table<T extends { [K in string]: unknown }>({
   height,
   toolbar,
   emptyState,
-  loading = false,
+  error,
+  loading: loadingProp = false,
   dense = false,
   className,
 }: TableProps<T>) {
+  const phone = useMediaQuery(PHONE)
+  const Link = useLinkComponent(renderLink)
+  const data = useMemo(() => given ?? [], [given])
+  const loading = loadingProp || given === undefined
   const [internalSortKey, setInternalSortKey] = useState<string | null>(defaultSortKey ?? null)
   const [internalSortDir, setInternalSortDir] = useState<SortDirection>(defaultSortDir)
 
@@ -188,10 +235,12 @@ export function Table<T extends { [K in string]: unknown }>({
   const activeSortKey = isControlled ? (controlledSortKey ?? null) : internalSortKey
   const activeSortDir = isControlled ? (controlledSortDir ?? null) : internalSortDir
 
+  const startsSorted = defaultSortKey !== undefined && defaultSortDir !== null
+
   const handleSort = (key: string) => {
     let nextDir: SortDirection
     if (activeSortKey === key) {
-      nextDir = activeSortDir === 'asc' ? 'desc' : activeSortDir === 'desc' ? null : 'asc'
+      nextDir = activeSortDir === 'asc' ? 'desc' : activeSortDir === 'desc' && !startsSorted ? null : 'asc'
     } else {
       nextDir = 'asc'
     }
@@ -218,88 +267,177 @@ export function Table<T extends { [K in string]: unknown }>({
   const isFirstPage = pageIndex === 0
   const isLastPage = totalPages !== null ? pageIndex >= totalPages - 1 : true
 
+  const selected = new Set(selectedKeys)
+  const showing = data.map(rowKey)
+  const ticked = showing.filter((key) => selected.has(key)).length
+  const selectable = onSelectedKeysChange !== undefined
+  const toggle = (key: string) => {
+    onSelectedKeysChange?.(selected.has(key) ? [...selected].filter((each) => each !== key) : [...selected, key])
+  }
+  const toggleAll = () => {
+    const shown = new Set(showing)
+    onSelectedKeysChange?.(ticked === showing.length ? [...selected].filter((key) => !shown.has(key)) : [...new Set([...selected, ...showing])])
+  }
+  const labelOf = (row: T) => rowLabel?.(row) ?? String(row[columns[0]?.key ?? ''] ?? '')
+  const cellOf = (col: ColumnDef<T>, row: T) => (col.render ? col.render(row) : String(row[col.key] ?? ''))
+  const columnCount = columns.length + (selectable ? 1 : 0) + (rowActions ? 1 : 0)
+  const cellClass = (col: ColumnDef<T>) => [col.mono ? styles.tdMono : styles.td, col.align === 'end' ? styles.end : undefined].filter(Boolean).join(' ')
+
+  const message = error ? (
+    <div className={styles.message} role="presentation">{error}</div>
+  ) : !loading && data.length === 0 ? (
+    emptyState === undefined || typeof emptyState === 'string'
+      ? <div className={styles.emptyState}>{emptyState ?? 'No data.'}</div>
+      : <div className={styles.message}>{emptyState}</div>
+  ) : undefined
+
+  const asRows = phone && columns.some((col) => col.priority !== undefined)
+  const titleColumn = columns.find((col) => col.priority === 1)
+  const detailColumns = columns.filter((col) => col.priority === 2).slice(0, 2)
+  const rows = asRows && (message ?? (
+    <div className={styles.rows}>
+      {loading
+        ? Array.from({ length: pageSize ?? 6 }, (_, i) => (
+            <div key={i} className={styles.skeletonRow} aria-hidden="true">
+              <Skeleton width={['45%', '70%']} lines={2} />
+            </div>
+          ))
+        : sortedData.map((row) => {
+            const key = rowKey(row)
+            const name = labelOf(row)
+            return (
+              <ListRow
+                key={key}
+                title={titleColumn && !titleColumn.render ? String(row[titleColumn.key] ?? '') : name}
+                detail={detailColumns.map((col, i) => <Fragment key={col.key}>{i > 0 && ' · '}{cellOf(col, row)}</Fragment>)}
+                selected={selected.has(key)}
+                {...(selectable && { leading: <Checkbox checked={selected.has(key)} onChange={() => toggle(key)} aria-label={`Select ${name}`} /> })}
+                {...(rowHref ? { href: rowHref(row) } : onRowClick ? { onPress: () => onRowClick(key, row) } : {})}
+                {...(rowActions && { more: rowActions(row) })}
+                {...(renderLink && { renderLink })}
+              />
+            )
+          })}
+    </div>
+  ))
+
   return (
     <div
-      className={[styles.tableWrapper, className].filter(Boolean).join(' ')}
+      className={[asRows ? styles.rowsWrapper : styles.tableWrapper, className].filter(Boolean).join(' ')}
       style={height ? { height, display: 'flex', flexDirection: 'column' } : undefined}
     >
       {toolbar && <div className={styles.toolbar}>{toolbar}</div>}
-      <div
+      {rows || <div
         className={styles.tableScroll}
-        style={height ? { flex: 1, overflowY: 'auto', minHeight: 0 } : pageSize ? { minHeight: 37 + pageSize * (dense ? 32 : 40) } : undefined}
+        style={height ? { flex: 1, overflowY: 'auto', minHeight: 0 } : pageSize && !message ? { minHeight: 37 + pageSize * (dense ? 32 : 40) } : undefined}
       >
       <table className={dense ? `${styles.table} ${styles.tableDense}` : styles.table}>
         <thead className={styles.thead}>
           <tr>
+            {selectable && (
+              <th className={styles.thSelect} scope="col">
+                <Checkbox
+                  checked={ticked === 0 ? false : ticked === showing.length ? true : 'indeterminate'}
+                  disabled={showing.length === 0}
+                  onChange={toggleAll}
+                  aria-label="Select all"
+                />
+              </th>
+            )}
             {columns.map(col => (
               <th
                 key={col.key}
-                className={col.sortable ? styles.thSortable : styles.th}
+                scope="col"
+                className={[styles.th, col.align === 'end' ? styles.end : undefined].filter(Boolean).join(' ')}
                 style={col.width ? { width: col.width } : undefined}
-                onClick={col.sortable ? () => handleSort(col.key) : undefined}
                 aria-sort={
                   activeSortKey === col.key
                     ? activeSortDir === 'asc' ? 'ascending' : 'descending'
                     : undefined
                 }
               >
-                {col.label}
-                {col.sortable && activeSortKey === col.key && activeSortDir && (
-                  <span className={styles.sortIndicator} aria-hidden="true">
-                    <Glyph name={activeSortDir === 'asc' ? 'arrow-up' : 'arrow-right'} size={10} />
-                  </span>
+                {col.sortable ? (
+                  <button
+                    type="button"
+                    className={styles.sortButton}
+                    data-active={(activeSortKey === col.key && activeSortDir !== null) || undefined}
+                    onClick={() => handleSort(col.key)}
+                  >
+                    {col.label}
+                    {activeSortKey === col.key && activeSortDir && (
+                      <Glyph name={activeSortDir === 'asc' ? 'chevron-up' : 'chevron-down'} size={14} aria-hidden="true" />
+                    )}
+                  </button>
+                ) : (
+                  col.label
                 )}
               </th>
             ))}
+            {rowActions && <th className={styles.thActions} scope="col"><span className={hidden}>Actions</span></th>}
           </tr>
         </thead>
         <tbody>
-          {loading ? (
+          {message ? (
+            <tr>
+              <td colSpan={columnCount} className={styles.messageCell}>{message}</td>
+            </tr>
+          ) : loading ? (
             Array.from({ length: pageSize ?? 10 }, (_, i) => (
               <tr key={i} className={styles.tr} aria-hidden="true">
+                {selectable && <td className={styles.tdSelect} />}
                 {columns.map(col => (
-                  <td key={col.key} className={col.mono ? styles.tdMono : styles.td}>
+                  <td key={col.key} className={cellClass(col)}>
                     <Skeleton width={col.width ? '80%' : skeletonWidths[i % skeletonWidths.length]!} />
                   </td>
                 ))}
+                {rowActions && <td className={styles.tdActions} />}
               </tr>
             ))
-          ) : data.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length}>
-                <div className={styles.emptyState}>
-                  {emptyState ?? 'No data.'}
-                </div>
-              </td>
-            </tr>
           ) : (
             sortedData.map(row => {
               const key = rowKey(row)
-              const isSelected = selectedKeys?.includes(key) ?? false
+              const isSelected = selected.has(key)
+              const name = selectable || rowActions ? labelOf(row) : ''
               return (
                 <tr
                   key={key}
                   className={styles.tr}
                   data-selected={isSelected}
-                  onClick={onRowClick ? (e) => {
+                  onClick={rowHref ? followLink : onRowClick ? (e) => {
                     const target = e.target as HTMLElement
                     if (target.closest('a, button, input, select, textarea, [role="checkbox"], [role="button"]')) return
                     onRowClick(key, row)
                   } : undefined}
-                  style={onRowClick ? { cursor: 'pointer' } : undefined}
+                  style={onRowClick || rowHref ? { cursor: 'pointer' } : undefined}
                 >
-                  {columns.map(col => (
-                    <td key={col.key} className={col.mono ? styles.tdMono : styles.td}>
-                      {col.render ? col.render(row) : String(row[col.key] ?? '')}
+                  {selectable && (
+                    <td className={styles.tdSelect}>
+                      <Checkbox checked={isSelected} onChange={() => toggle(key)} aria-label={`Select ${name}`} />
+                    </td>
+                  )}
+                  {columns.map((col, i) => (
+                    <td key={col.key} className={cellClass(col)}>
+                      {rowHref && i === 0
+                        ? <span data-row-link=""><Link href={rowHref(row)} className={styles.link}>{cellOf(col, row)}</Link></span>
+                        : cellOf(col, row)}
                     </td>
                   ))}
+                  {rowActions && (
+                    <td className={styles.tdActions}>
+                      <Menu
+                        title={name}
+                        items={rowActions(row)}
+                        trigger={<Button type="button" variant="ghost" size="sm" glyph="more" aria-label={`More actions for ${name}`} />}
+                      />
+                    </td>
+                  )}
                 </tr>
               )
             })
           )}
         </tbody>
       </table>
-      </div>
+      </div>}
       {pageSize && totalPages !== null && (
         <div className={styles.pagination}>
           {pageSizeOptions && (

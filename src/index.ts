@@ -64,6 +64,51 @@ export type { TooltipProps } from './components/Tooltip/Tooltip'
 export { Sidebar } from './components/Sidebar/Sidebar'
 export type { SidebarProps, SidebarLinkProps, NavGroupDef, NavItemDef } from './components/Sidebar/Sidebar'
 
+// AppShell, and the link that it and the parts inside it can take
+export type { LinkComponent } from './internal/link'
+export { AppShell } from './components/AppShell/AppShell'
+export type { AppShellProps, AppShellAccount, NavItem } from './components/AppShell/AppShell'
+
+// PageHeader
+export { PageHeader } from './components/PageHeader/PageHeader'
+export type { PageHeaderProps } from './components/PageHeader/PageHeader'
+
+// FilterBar
+export { FilterBar } from './components/FilterBar/FilterBar'
+export type { FilterBarProps, Filter } from './components/FilterBar/FilterBar'
+
+// Section, ListRow, ListCard and CardGrid
+export { Section } from './components/Section/Section'
+export type { SectionProps } from './components/Section/Section'
+export { ListRow } from './components/ListRow/ListRow'
+export type { ListRowProps } from './components/ListRow/ListRow'
+export { ListCard } from './components/ListCard/ListCard'
+export type { ListCardProps } from './components/ListCard/ListCard'
+export { CardGrid, PhotoTile } from './components/CardGrid/CardGrid'
+export type { CardGridProps, PhotoTileProps } from './components/CardGrid/CardGrid'
+
+// EmptyState and ErrorState
+export { EmptyState } from './components/EmptyState/EmptyState'
+export type { EmptyStateProps } from './components/EmptyState/EmptyState'
+export { ErrorState } from './components/ErrorState/ErrorState'
+export type { ErrorStateProps } from './components/ErrorState/ErrorState'
+
+// SaveBar and FormError
+export { SaveBar } from './components/SaveBar/SaveBar'
+export type { SaveBarProps } from './components/SaveBar/SaveBar'
+export { FormError } from './components/FormError/FormError'
+export type { FormErrorProps } from './components/FormError/FormError'
+
+// Settings and signing in
+export { ThemeChoice } from './components/ThemeChoice/ThemeChoice'
+export type { ThemeChoiceProps } from './components/ThemeChoice/ThemeChoice'
+export { AccentPicker } from './components/AccentPicker/AccentPicker'
+export type { AccentPickerProps } from './components/AccentPicker/AccentPicker'
+export { ConsentPrompt } from './components/ConsentPrompt/ConsentPrompt'
+export type { ConsentPromptProps } from './components/ConsentPrompt/ConsentPrompt'
+export { SignInPage } from './components/SignInPage/SignInPage'
+export type { SignInPageProps } from './components/SignInPage/SignInPage'
+
 // ProgressBar
 export { ProgressBar } from './components/ProgressBar/ProgressBar'
 export type { ProgressBarProps } from './components/ProgressBar/ProgressBar'
@@ -94,7 +139,7 @@ export type { CheckboxProps } from './components/Checkbox/Checkbox'
 
 // Menu
 export { Menu } from './components/Menu/Menu'
-export type { MenuProps, MenuItemDef, MenuSeparator } from './components/Menu/Menu'
+export type { MenuProps, MenuItem, MenuAction, MenuGroup, MenuItemDef, MenuSeparator } from './components/Menu/Menu'
 
 // DatePicker
 export { DatePicker } from './components/DatePicker/DatePicker'

@@ -7,6 +7,7 @@ import './fonts.css'
 import './light.css'
 import './dark.css'
 import './accents.css'
+import './hues.css'
 import './dial.css'
 import './global.css'
 

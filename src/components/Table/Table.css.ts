@@ -41,21 +41,34 @@ export const th = style({
   userSelect: 'none',
 })
 
-export const thSortable = style([th, {
-  cursor: 'pointer',
-  selectors: {
-    '&:hover': {
-      color: vars.color.fg,
-    },
-  },
-}])
-
-export const sortIndicator = style({
+export const sortButton = style({
   display: 'inline-flex',
-  marginLeft: vars.space.sp2,
-  opacity: 0.5,
-  verticalAlign: 'middle',
+  alignItems: 'center',
+  gap: vars.space.sp2,
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  font: 'inherit',
+  letterSpacing: 'inherit',
+  textTransform: 'inherit',
+  color: 'inherit',
+  cursor: 'pointer',
+  outline: 'none',
+  selectors: {
+    '&:hover, &[data-active]': { color: vars.color.fg },
+    '&:focus-visible': { outline: `2px solid ${vars.color.accent}`, outlineOffset: '2px' },
+    // The header keeps its height on a touch screen; the target fills its padding
+    '[data-achery-root] &': { '@media': { '(pointer: coarse)': { margin: '-9px 0' } } },
+  },
 })
+
+/** A column of numbers: on the right, so their digits line up. */
+export const end = style({ selectors: { '&&': { textAlign: 'right' } } })
+
+export const thSelect = style({ width: '38px', padding: `0 0 0 ${vars.space.sp6}`, verticalAlign: 'middle', lineHeight: 0 })
+export const tdSelect = style({ width: '38px', padding: `0 0 0 ${vars.space.sp6}`, verticalAlign: 'middle', lineHeight: 0 })
+export const thActions = style({ width: '44px', padding: 0 })
+export const tdActions = style({ width: '44px', padding: `0 ${vars.space.sp4} 0 0`, textAlign: 'right' })
 
 export const tr = style({
   borderBottom: `1px solid ${vars.color.borderMute}`,
@@ -68,9 +81,19 @@ export const tr = style({
       borderBottom: 'none',
     },
     '&[data-selected="true"]': {
-      background: vars.color.bg2,
+      background: vars.color.surface2,
       boxShadow: `inset 3px 0 0 ${vars.color.accent}`,
     },
+  },
+})
+
+export const link = style({
+  fontWeight: 600,
+  outline: 'none',
+  selectors: {
+    '[data-achery-root] &&': { color: 'inherit', textDecoration: 'none' },
+    [`[data-achery-root] ${tr}:hover &&`]: { textDecoration: 'underline', textDecorationThickness: '1px', textDecorationColor: vars.color.accent, textUnderlineOffset: '3px' },
+    '&:focus-visible': { outline: `2px solid ${vars.color.accent}`, outlineOffset: '2px' },
   },
 })
 
@@ -114,6 +137,23 @@ export const emptyState = style({
   fontFamily: vars.font.body,
   fontSize: '13px',
   color: vars.color.fg3,
+})
+
+/** An `EmptyState` or `ErrorState`, which is laid out from the left. */
+export const message = style({ padding: `0 ${vars.space.sp6} ${vars.space.sp7}` })
+export const messageCell = style({ padding: 0 })
+
+// ─── As rows, on a phone ──────────────────────────────────────────────────────
+
+export const rowsWrapper = style({ width: '100%' })
+export const rows = style({})
+export const skeletonRow = style({
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  minHeight: '56px',
+  borderBottom: `1px solid ${vars.color.borderMute}`,
+  selectors: { '&:last-child': { borderBottom: 'none' } },
 })
 
 export const pagination = style({

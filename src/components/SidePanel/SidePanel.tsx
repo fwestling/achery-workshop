@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type HTMLAttributes, type ReactNode } from 'react'
+import { BELOW_WIDE } from '../../theme/breakpoints'
 import { Button } from '../Button/Button'
 import * as styles from './SidePanel.css'
 
@@ -11,10 +12,16 @@ export interface SidePanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title
    * Escape does nothing).
    */
   onClose?: () => void
+  /**
+   * For a panel opened from a list: shows the item before, or after, this one. Passing either adds both buttons; leave
+   * out the one there is nothing for, and it can't be pressed. Mark the open item in the list.
+   */
+  onPrevious?: () => void
+  onNext?: () => void
   /** Optional footer row (actions) under a hairline. */
   footer?: ReactNode
   /**
-   * Width in px on screens 720px and wider. Below that the panel is a full-width sheet over the content.
+   * Width in px, 400 at most. Below 600px the panel fills the window.
    * @default 320
    */
   width?: number
@@ -31,9 +38,12 @@ export interface SidePanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title
 /**
  * The container for every detail rail and side panel, with one header: a slab title and a close icon
  * button labelled "Close <title>". Escape closes it, and closing gives focus back to whatever had it when
- * the panel opened (usually the toolbar button that opened it). Under 720px it opens as a full-width sheet.
+ * the panel opened (usually the toolbar button that opened it).
  *
- * It's a layout element, not an overlay: place it beside the content (a flex row) and render it while open.
+ * From 900px it sits beside the content, which gets narrower. From 600 to 899px it is over the content, and below 600px
+ * it fills the window; either way focus moves into it, since what opened it may be covered.
+ *
+ * It's a layout element: place it beside the content (a flex row, or `AppShell`'s `panel`) and render it while open.
  *
  * @example
  * ```tsx
@@ -48,6 +58,8 @@ export interface SidePanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title
 export function SidePanel({
   title,
   onClose,
+  onPrevious,
+  onNext,
   footer,
   width = 320,
   side = 'right',
@@ -66,6 +78,7 @@ export function SidePanel({
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const panel = ref.current
+    if (panel && !panel.contains(opener) && window.matchMedia?.(BELOW_WIDE).matches) panel.focus()
     return () => {
       const active = document.activeElement
       const focusLost = !active || active === document.body || (panel?.contains(active) ?? false)
@@ -77,6 +90,7 @@ export function SidePanel({
     <aside
       ref={ref}
       aria-labelledby={titleId}
+      tabIndex={-1}
       className={[styles.panel, side === 'left' ? styles.panelLeft : undefined, className].filter(Boolean).join(' ')}
       style={{ width, flex: `0 0 ${width}px`, ...style }}
       onKeyDown={(e) => {
@@ -92,8 +106,14 @@ export function SidePanel({
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
+        {(onPrevious || onNext) && (
+          <>
+            <Button className={styles.headButton} variant="ghost" size="sm" glyph="chevron-up" aria-label="Previous" disabled={!onPrevious} onClick={onPrevious} />
+            <Button className={styles.headButton} variant="ghost" size="sm" glyph="chevron-down" aria-label="Next" disabled={!onNext} onClick={onNext} />
+          </>
+        )}
         {onClose && (
-          <Button variant="ghost" size="sm" glyph="close" aria-label={`Close ${title}`} onClick={onClose} />
+          <Button className={styles.headButton} variant="ghost" size="sm" glyph="close" aria-label={`Close ${title}`} onClick={onClose} />
         )}
       </div>
       <div className={[styles.body, flush ? styles.bodyFlush : undefined].filter(Boolean).join(' ')}>{children}</div>

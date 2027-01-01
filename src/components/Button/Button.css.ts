@@ -66,6 +66,11 @@ export const button = recipe({
         color: vars.color.fg,
         borderColor: vars.color.border2,
         selectors: {
+          // Stays filled while its menu is open
+          '&[aria-haspopup="menu"][data-state="open"]': {
+            background: vars.color.surface2,
+            borderColor: vars.color.border,
+          },
           '&:hover:not(:disabled)': {
             borderColor: vars.color.fg,
           },
@@ -81,6 +86,11 @@ export const button = recipe({
         color: vars.color.fg,
         borderColor: dialVar('outlineBorder', vars.color.accent),
         selectors: {
+          // Stays filled while its menu is open
+          '&[aria-haspopup="menu"][data-state="open"]': {
+            background: vars.color.surface2,
+            borderColor: vars.color.border,
+          },
           '&:hover:not(:disabled)': {
             background: vars.color.bg2,
             boxShadow: `inset 0 0 0 1px ${dialVar('outlineBorder', vars.color.accent)}`,
@@ -113,6 +123,11 @@ export const button = recipe({
         color: vars.color.fg,
         borderColor: 'transparent',
         selectors: {
+          // Stays filled while its menu is open
+          '&[aria-haspopup="menu"][data-state="open"]': {
+            background: vars.color.surface2,
+            borderColor: vars.color.border,
+          },
           '&:hover:not(:disabled), &:focus-visible': {
             background: vars.color.surface2,
             borderColor: vars.color.border2,

@@ -13,7 +13,8 @@ const slideOut = keyframes({
 
 export const viewport = style({
   position: 'fixed',
-  bottom: vars.space.sp8,
+  // Above AppShell's pinned bar, while there is one
+  bottom: `calc(${vars.space.sp8} + var(--achery-toast-inset, 0px))`,
   right: vars.space.sp8,
   display: 'flex',
   flexDirection: 'column',

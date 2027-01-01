@@ -138,7 +138,7 @@ export function Button({
       <a
         {...elementProps}
         className={classes}
-        aria-busy={loading || undefined}
+        aria-busy={loading || elementProps['aria-busy']}
         aria-disabled={loading || elementProps['aria-disabled'] || undefined}
       >
         {content}
@@ -151,7 +151,7 @@ export function Button({
       {...elementProps}
       className={classes}
       disabled={loading || elementProps.disabled}
-      aria-busy={loading || undefined}
+      aria-busy={loading || elementProps['aria-busy']}
     >
       {content}
     </button>
