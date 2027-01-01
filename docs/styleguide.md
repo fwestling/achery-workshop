@@ -190,7 +190,7 @@ No blur. No spread. A hard 2px or 4px offset — as if the element were pressed 
 **All corners are square by default.** `border-radius: 0` unless there is a specific reason for rounding.
 
 Exceptions:
-- `radius.pill` (`999px`) — toggle track, avatar circle, pill badges, counts. Never buttons
+- `radius.pill` (`999px`) — avatar circle, pill badges, counts. Never buttons or switches
 - `radius.sm` (`2px`) and `radius.hairline` (`1px`) — slight softenings on a few small surfaces (menus, pickers, skeletons, checkboxes)
 
 Borders use `border` (`--achery-color-border`) at full ink weight for primary interactive elements (inputs, focused buttons) and `borderMute` (`--achery-color-borderMute`) for inner dividers. `borderMute` reads at about 2:1, so it is never the only edge of a control.

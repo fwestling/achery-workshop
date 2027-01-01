@@ -57,7 +57,7 @@ export interface BottomSheetProps {
  * - Scrim: `palette.inkDeep` at 60%, in both themes
  * - Slide animation ≤320ms; with Reduce Motion it appears in place
  * - Square corners — never iOS soft-corner card
- * - Content rows should use the 44px touch floor (callers' responsibility)
+ * - Content rows are 56px tall; `SheetRow` is. Your own rows need the 44px touch floor at least
  *
  * @example
  * ```tsx
@@ -270,7 +270,7 @@ export const BottomSheet = ({
 }
 
 /**
- * A single row inside a BottomSheet — 44px touch target, hairline divider. Optionally a glyph, a line of
+ * A single row inside a BottomSheet — 56px tall, hairline divider. Optionally a glyph, a line of
  * detail, a value, and a tick for the one chosen from a set.
  *
  * @example
@@ -319,9 +319,9 @@ export const SheetRow = ({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.sp5,
-        minHeight: 44,
+        minHeight: 56,
         paddingHorizontal: spacing.sp6,
-        paddingVertical: spacing.sp3,
+        paddingVertical: spacing.sp4,
         borderBottomWidth: 1,
         borderBottomColor: tokens.borderMute,
         opacity: disabled ? 0.4 : 1,
@@ -329,9 +329,9 @@ export const SheetRow = ({
     >
       {glyph && <Glyph name={glyph} size={20} color={color} />}
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 14, color, ...font('body', danger ? 'semibold' : 'regular') }}>{label}</Text>
+        <Text style={{ fontSize: 16, color, ...font('body', danger ? 'semibold' : 'medium') }}>{label}</Text>
         {detail && (
-          <Text numberOfLines={1} style={{ fontSize: 13, color: tokens.fg2, ...font('body') }}>
+          <Text numberOfLines={1} style={{ fontSize: 14, color: tokens.fg2, ...font('body') }}>
             {detail}
           </Text>
         )}

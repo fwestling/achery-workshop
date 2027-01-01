@@ -109,7 +109,7 @@ export function TagInput({
 
   return (
     <div className={[styles.wrap, className].filter(Boolean).join(' ')}>
-      <div className={styles.field}>
+      <div className={[styles.field, field['aria-invalid'] && styles.fieldError].filter(Boolean).join(' ')}>
         {value.map((tag, i) => (
           <span key={`${tag}-${i}`} className={styles.chip}>
             {tag}

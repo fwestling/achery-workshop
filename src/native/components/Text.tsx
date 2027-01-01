@@ -23,7 +23,7 @@ const variantDefaults: Record<
 > = {
   display: { size: '3xl', role: 'display', weight: 'black' },
   heading: { size: 'xl', role: 'display', weight: 'bold' },
-  body: { size: 'md', role: 'body', weight: 'regular' },
+  body: { size: 'lg', role: 'body', weight: 'regular' },
   mono: { size: 'sm', role: 'mono', weight: 'regular' },
   eyebrow: { size: 'xs', role: 'body', weight: 'semibold', letterSpacing: 0.06 * 12, textTransform: 'uppercase' },
   caption: { size: 'xs', role: 'body', weight: 'regular' },

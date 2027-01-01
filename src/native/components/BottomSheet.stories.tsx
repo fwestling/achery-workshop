@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A sheet that slides up over the screen: rung 5 of the disclosure ladder. `SheetRow` is its 44px touch row, with an optional glyph, detail, value, tick and danger tint.',
+          'A sheet that slides up over the screen: rung 5 of the disclosure ladder. `SheetRow` is its 56px touch row, with an optional glyph, detail, value, tick and danger tint.',
       },
     },
   },

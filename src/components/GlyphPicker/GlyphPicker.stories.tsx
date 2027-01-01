@@ -73,7 +73,7 @@ export const InsideModal: Story = {
           title="Edit task"
           footer={
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', width: '100%' }}>
-              <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button variant="outline" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
               <Button variant="accent" size="sm" onClick={() => setOpen(false)}>Save</Button>
             </div>
           }

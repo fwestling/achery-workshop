@@ -29,7 +29,6 @@ export const viewport = style({
 export const toast = style({
   background: vars.color.surface,
   border: `1px solid ${vars.color.border}`,
-  boxShadow: vars.shadow.stamp,
   padding: `${vars.space.sp5} ${vars.space.sp6}`,
   display: 'grid',
   gridTemplateColumns: '1fr auto',

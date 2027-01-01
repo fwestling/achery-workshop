@@ -7,23 +7,22 @@ const spin = keyframes({
   to: { transform: 'rotate(360deg)' },
 })
 
-// 40 × 22px track; its hit area reaches 24px (44px on coarse pointers)
-export const track = style([hitArea(40, 22), {
+// 36 × 18px track, square, hollow when off; its hit area reaches 24px (44px on coarse pointers)
+export const track = style([hitArea(36, 18), {
   display: 'inline-flex',
   alignItems: 'center',
-  width: '40px',
-  height: '22px',
-  borderRadius: vars.radius.pill,
+  width: '36px',
+  height: '18px',
+  borderRadius: vars.radius.none,
   border: `1px solid ${vars.color.border}`,
-  background: vars.color.surface,
+  background: vars.color.bg,
   cursor: 'pointer',
-  padding: '2px',
-  transition: `background ${vars.duration.fast} ${vars.ease.out}, border-color ${vars.duration.fast} ${vars.ease.out}`,
+  padding: '0 1px',
+  transition: `background ${vars.duration.fast} ${vars.ease.out}`,
   flexShrink: 0,
   selectors: {
     '&[data-state="on"]': {
       background: vars.color.accent,
-      borderColor: vars.color.accent,
     },
     '&:focus-visible': {
       outline: `2px solid ${vars.color.accent}`,
@@ -37,9 +36,8 @@ export const track = style([hitArea(40, 22), {
 }])
 
 export const thumb = style({
-  width: '16px',
-  height: '16px',
-  borderRadius: '50%',
+  width: '14px',
+  height: '14px',
   background: vars.color.fg,
   transition: `transform ${vars.duration.base} ${vars.ease.snap}`,
   selectors: {

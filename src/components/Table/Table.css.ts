@@ -17,6 +17,9 @@ export const table = style({
   fontVariantNumeric: 'tabular-nums',
 })
 
+// 32px rows at 13px, rather than 40px at 14px
+export const tableDense = style({})
+
 export const thead = style({
   background: vars.color.bg2,
   borderBottom: `1px solid ${vars.color.border}`,
@@ -73,16 +76,28 @@ export const tr = style({
 
 export const td = style({
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: '14px',
   color: vars.color.fg,
-  padding: `10px ${vars.space.sp6}`,
+  padding: `9px ${vars.space.sp6}`,
   verticalAlign: 'middle',
+  selectors: {
+    [`${tableDense} &`]: {
+      fontSize: '13px',
+      paddingTop: '6px',
+      paddingBottom: '6px',
+    },
+  },
 })
 
 export const tdMono = style([td, {
   fontFamily: vars.font.mono,
   fontSize: '12px',
   color: vars.color.fg2,
+  selectors: {
+    [`${tableDense} &`]: {
+      fontSize: '12px',
+    },
+  },
 }])
 
 export const toolbar = style({

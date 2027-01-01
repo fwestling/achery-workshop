@@ -66,7 +66,7 @@ const widths: Record<NonNullable<ModalProps['size']>, number> = { sm: 400, md: 5
  *   open={open}
  *   onClose={() => setOpen(false)}
  *   title="Rename list"
- *   footer={<><Button variant="ghost" onPress={close}>Cancel</Button><Button variant="accent" onPress={save}>Save</Button></>}
+ *   footer={<><Button variant="outline" onPress={close}>Cancel</Button><Button variant="accent" onPress={save}>Save</Button></>}
  * >
  *   <Field label="Name"><Input value={name} onChangeText={setName} /></Field>
  * </Modal>

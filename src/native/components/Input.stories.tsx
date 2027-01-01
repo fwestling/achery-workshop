@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '`Field` wraps a control with a label, a hint and an error; `Input` and `Textarea` are themed `TextInput`s that take every `TextInput` prop, plus `error`.',
+          '`Field` wraps a control with a label, a hint and an error; `Input` and `Textarea` are themed `TextInput`s that take every `TextInput` prop. Inside a `Field` with an `error` they show the danger border.',
       },
     },
   },
@@ -40,8 +40,8 @@ export const Default: Story = {
 export const WithError: Story = {
   render: () => (
     <View style={{ maxWidth: 360 }}>
-      <Field label="Quantity" error="Enter a number">
-        <Input defaultValue="a few" error />
+      <Field label="Quantity" error="Enter a number." hint="In millilitres">
+        <Input defaultValue="a few" />
       </Field>
     </View>
   ),

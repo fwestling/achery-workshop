@@ -24,6 +24,24 @@ describe('Field (native) names its control', () => {
   })
 })
 
+describe('Field (native) errors', () => {
+  it('keeps the hint, below the error', () => {
+    const html = renderToStaticMarkup(<Field label="Name" error="Enter a name." hint="As on the jar"><Input /></Field>)
+    expect(html.indexOf('Enter a name.')).toBeGreaterThan(-1)
+    expect(html.indexOf('Enter a name.')).toBeLessThan(html.indexOf('As on the jar'))
+  })
+
+  it('gives the control its error border, unless the control says otherwise', () => {
+    const styleOf = (control: React.ReactElement) => /style="([^"]+)"/.exec(inputTag(renderToStaticMarkup(control)))![1]
+    const plain = styleOf(<Input />)
+    expect(styleOf(<Input error />)).toContain('border-top-width:2px')
+    expect(plain).not.toContain('border-top-width:2px')
+    expect(styleOf(<Field error="Fix this."><Input /></Field>)).toBe(styleOf(<Input error />))
+    expect(styleOf(<Field error="Fix this."><Textarea /></Field>)).toBe(styleOf(<Textarea error />))
+    expect(styleOf(<Field error="Fix this."><Input error={false} /></Field>)).toBe(plain)
+  })
+})
+
 describe('ScreenNav (native)', () => {
   it('gives a symbol action a spoken name', () => {
     const html = renderToStaticMarkup(

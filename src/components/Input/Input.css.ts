@@ -14,23 +14,31 @@ export const fieldRoot = style({
 
 export const label = style({
   fontFamily: vars.font.body,
-  fontSize: '12px',
+  fontSize: '13px',
   fontWeight: 600,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: vars.color.fg2,
+  color: vars.color.fg,
+  '@media': {
+    '(pointer: coarse)': { fontSize: '14px', marginBottom: '2px' },
+  },
 })
 
 export const hint = style({
   fontFamily: vars.font.mono,
   fontSize: '12px',
   color: vars.color.fg3,
+  '@media': {
+    '(pointer: coarse)': { fontFamily: vars.font.body, fontSize: '14px', color: vars.color.fg2 },
+  },
 })
 
 export const errorText = style({
-  fontFamily: vars.font.mono,
-  fontSize: '12px',
+  fontFamily: vars.font.body,
+  fontSize: '13px',
+  fontWeight: 500,
   color: vars.color.danger,
+  '@media': {
+    '(pointer: coarse)': { fontSize: '14px' },
+  },
 })
 
 export const inputBase = style({
@@ -44,6 +52,10 @@ export const inputBase = style({
   width: '100%',
   outline: 'none',
   transition: `border-color ${vars.duration.fast} ${vars.ease.out}`,
+  '@media': {
+    // Touch: 16px, which also stops iOS zooming in on focus
+    '(pointer: coarse)': { fontSize: '16px' },
+  },
   selectors: {
     '&::placeholder': {
       color: vars.color.fg3,
@@ -60,10 +72,14 @@ export const inputBase = style({
   },
 })
 
+// 2px of danger. At rest the second pixel is an inset shadow, so the text doesn't move; focus widens the border itself.
 export const inputError = style({
+  borderColor: vars.color.danger,
+  boxShadow: `inset 0 0 0 1px ${vars.color.danger}`,
   selectors: {
-    '&, &:focus': {
+    '&:focus': {
       borderColor: vars.color.danger,
+      boxShadow: 'none',
     },
   },
 })

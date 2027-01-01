@@ -17,6 +17,10 @@ export const input = style({
   width: '100%',
   boxSizing: 'border-box',
   transition: `border-color ${vars.duration.fast} ${vars.ease.out}`,
+  '@media': {
+    // Touch: 16px, which also stops iOS zooming in on focus
+    '(pointer: coarse)': { fontSize: '16px' },
+  },
   selectors: {
     '&:focus': {
       outline: 'none',
@@ -28,6 +32,7 @@ export const input = style({
     },
     '&[data-error="true"]': {
       borderColor: vars.color.danger,
+      boxShadow: `inset 0 0 0 0.5px ${vars.color.danger}`,
     },
     '&[data-has-status="true"]': {
       paddingRight: '28px',

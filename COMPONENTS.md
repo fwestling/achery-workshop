@@ -144,12 +144,12 @@ Layout wrapper + four input primitives. Compose `Field` with any input child.
 ```tsx
 import { Field, Input, Textarea, Select, SearchInput } from 'achery-ui'
 
-<Field label="Name" hint="e.g. Iron-Gall" error="Required">
-  <Input value={…} onChange={…} error={!!error} />
+<Field label="Name" hint="e.g. Iron-Gall" error="Enter a name.">
+  <Input value={…} onChange={…} />
 </Field>
 
 <Field label="Notes">
-  <Textarea rows={4} error={false} />
+  <Textarea rows={4} />
 </Field>
 
 <Field label="Status">
@@ -161,7 +161,11 @@ import { Field, Input, Textarea, Select, SearchInput } from 'achery-ui'
 <SearchInput placeholder="Search…" value={…} onChange={…} />
 ```
 
-A `Field`'s label names the control inside it and its hint/error describes it — automatic for
+Labels are sentence case, shown as you write them. An `error` sits above the hint, which stays, and gives
+`Input`, `Textarea`, `Select` and `TagInput` inside a 2px danger border; `error` on `Input`, `Textarea` or
+`Select` overrides that. Say what to do: "Enter a name."
+
+A `Field`'s label names the control inside it and its error and hint describe it — automatic for
 `Input`, `Textarea`, `Select` and `TagInput`. A control given its own `id` keeps it, and the label
 points at that id. A custom control spreads `useFieldControl()`:
 
@@ -339,6 +343,7 @@ const columns: ColumnDef<Row>[] = [
   sortKey={sortKey}                // controlled sort column
   sortDir={sortDir}                // 'asc' | 'desc' | null
   onSortChange={(key, dir) => {}}
+  dense                            // 13px text in 32px rows, for long reference tables (default: 14px in 40px)
   toolbar={<SearchInput … />}      // ReactNode — rendered above table with bottom border
   emptyState={<span>No rows.</span>} // ReactNode — shown when data is empty
   pageIndex={page}                 // number (0-based) — enables pagination row
@@ -392,7 +397,7 @@ toast({ title: 'Error', description: 'Detail', duration: 0, action: <Button>Retr
 ---
 
 ### Toggle
-Binary on/off switch.
+Binary on/off switch: a square track, hollow when off and filled with the accent when on.
 
 ```tsx
 <Toggle
@@ -518,6 +523,8 @@ import type { MenuItemDef, MenuSeparator } from 'achery-ui'
 | `className` | `string` | — | Applied to content panel |
 
 **`MenuItemDef`:** `id`, `label`, `onSelect`, `glyph?`, `disabled?`, `danger?`
+
+The item under the pointer or keyboard fills with `fg` and takes `bg` text. A `danger` item is in the danger colour until then; put it last, after a separator.
 
 **`MenuSeparator`:** `{ type: 'separator', id }`
 
@@ -1255,19 +1262,19 @@ These also make components findable in tests by role and name (`getByRole('butto
 | Component | Notes |
 |---|---|
 | `NativeThemeProvider` / `useTheme` | Theme + accent + dial + metal context. Three-way colour mode (`light`/`dark`/`system`) + opt-in persistence — see below. |
-| `Text` | Display/heading/body/mono/eyebrow/caption variants |
+| `Text` | Display/heading/body/mono/eyebrow/caption variants. `body` is 16px; `size="md"` is 14px, for detail |
 | `Button` | primary/secondary/outline/accent/ghost/danger variants; 14px sentence-case labels, 44px tall. Announced as a button (with disabled state); `accessibilityLabel` is required when the content is only a glyph — see below. |
 | `Card` | flat/stamp/occasion variants, optional header; occasion takes `title` and `footer` |
 | `Badge` | tone-based (neutral/saved/drafting/stopped/archived), solid/outline. Same colours as the web Badge (`badgeTones`): the label is `fg2`, the tone on the border and dot |
-| `Field` / `Input` | Label + hint + error wrapper + text input. The control inside a `Field` (`Input`, `Textarea`, `TagInput`) is named after its label for VoiceOver, with the error or hint as its hint; an explicit `accessibilityLabel` wins. Custom controls read the same with `useFieldControl(ownProps)`. |
+| `Field` / `Input` | Label (14px, sentence case), error and hint (14px, the error first) around a 16px text input. A `Field`'s `error` gives the control inside a 2px danger border. The control inside a `Field` (`Input`, `Textarea`, `TagInput`) is named after its label for VoiceOver, with the error and hint as its hint; an explicit `accessibilityLabel` wins. Custom controls read the same with `useFieldControl(ownProps)`. |
 | `Glyph` | All 405 glyphs via react-native-svg-transformer. Requires setup above. |
 | `GlyphPicker` | Modal sheet with search + 8-column grid |
-| `Skeleton` | Animated opacity-pulse placeholder (lines or block) |
+| `Skeleton` | Placeholder (lines or block) with the same sweep of light as the web `Skeleton`. Needs `react-native-svg` |
 | `ProgressBar` | 0–100 `value`, sm/md, neutral/accent tone. Announced as a progress bar with its value; name it with `accessibilityLabel`. `indeterminate` (instead of `value`) slides a segment along the track for work of unknown size, a slow pulse with Reduce Motion on, and is announced as busy |
 | `Checkbox` | Controlled/uncontrolled, indeterminate, optional label |
-| `Toggle` | Animated pill switch (`value`/`onChange` — note: differs from web's `pressed`/`onPressedChange`) |
+| `Toggle` | Animated square switch, hollow when off (`value`/`onChange` — note: differs from web's `pressed`/`onPressedChange`) |
 | `Tabs` | Horizontal scrollable tab bar with active underline. Announced as tabs with their selected state. |
-| `ToastProvider` / `useToast` | Absolute overlay toasts, auto-dismiss. Mount at nav root. Each toast is announced to VoiceOver (`announce: false` to opt out); `dismissible: false` drops the 44pt ✕ for a one-line confirmation. `useToastInset()` returns a setter for a tab bar's height so toasts sit just above it; `bottomOffset` on the provider overrides the gap. |
+| `ToastProvider` / `useToast` | Absolute overlay toasts, auto-dismiss: `surface` with a `border` edge, so give an `action` `fg` text (an `outline` Button has it). Mount at nav root. Each toast is announced to VoiceOver (`announce: false` to opt out); `dismissible: false` drops the 44pt ✕ for a one-line confirmation. `useToastInset()` returns a setter for a tab bar's height so toasts sit just above it; `bottomOffset` on the provider overrides the gap. |
 | `HelpButton` | The `?` for a main screen's header (44pt, read as "Help") and the help sheet it opens: `onHelpWithScreen`, `onAllTopics`, `onTakeTour`, `onContactSupport` (a row per handler given), `labels`, extra `SheetRow` children. Row actions run once the sheet has closed (`HELP_SHEET_CLOSE_MS`), so they can open a `Tour` or a browser sheet. |
 | `Tour` | First-run product tour: `cards` (`title`, `body`, `glyph?`, `art?`, `artLabel?`) on a non-dismissible `Modal`. Position and **Skip tour** on every card, **Back** from the second, **Get started** on the last; `onSkip(cardIndex)`, `onComplete`, `onStepChange`. Opening it starts at card 1. The app decides when it opens and stores that it was seen. |
 | `Textarea` | Multi-line text input. `rows` prop controls min height. Wrap in `Field` for label. |
@@ -1277,7 +1284,7 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `Disclosure` | Collapsible section (rung 3 — disclosure ladder). Labelled toggle, 44px hit area, height animation. |
 | `Modal` | Centred dialog — native counterpart of web `Modal`. Title/description/body/footer, scrollable body, `dismissible={false}` for questions that must be answered. |
 | `ConfirmDialogProvider` / `useConfirm` | Promise-based yes/no dialog — same options as web `useConfirm`. Mount once inside `NativeThemeProvider`. |
-| `BottomSheet` + `SheetRow` | Slide-up overlay (rung 5). 2px ink top-rule, `inkDeep` scrim at 60%, square corners. `SheetRow` = 44px touch row with an optional glyph, detail, value, tick and danger tint. |
+| `BottomSheet` + `SheetRow` | Slide-up overlay (rung 5). 2px ink top-rule, `inkDeep` scrim at 60%, square corners. `SheetRow` = 56px touch row with an optional glyph, detail, value, tick and danger tint. |
 | `AdaptivePanel` | Width-adaptive disclosure surface. A `BottomSheet` when narrow; a docked side column at ≥900pt, displacing content rather than covering it. Ships `useIsPanelDocked`. |
 | `BottomTabBar` | Root navigation bar (promotion ladder). ≤4 primary tabs; overflow into a "More" `BottomSheet`. 2px accent top stripe on active tab. |
 | `Marginalia` | Decorative corner glyph (RN counterpart to web `Marginalia`). `corner`/`inset`/`opacity`/`accent`. Non-interactive. |
@@ -1423,7 +1430,7 @@ import { Modal, Button } from 'achery-ui/native'
   title="Rename list"
   footer={
     <>
-      <Button variant="ghost" size="sm" onPress={() => setOpen(false)}>Cancel</Button>
+      <Button variant="outline" size="sm" onPress={() => setOpen(false)}>Cancel</Button>
       <Button variant="accent" size="sm" onPress={save}>Save</Button>
     </>
   }

@@ -103,7 +103,7 @@ function submitFromTextArea(event: KeyboardEvent<HTMLFormElement>) {
  *   trigger={<Button variant="accent" glyph="plus">New recipe</Button>}
  *   title="New recipe"
  *   size="md"
- *   footer={<><Button variant="ghost">Cancel</Button><Button variant="primary">Save</Button></>}
+ *   footer={<><Button variant="outline">Cancel</Button><Button variant="primary">Save</Button></>}
  * >
  *   <Field label="Name"><Input autoFocus /></Field>
  * </Modal>

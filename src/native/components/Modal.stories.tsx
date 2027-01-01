@@ -37,7 +37,7 @@ const Demo = ({ dismissible = true }: { dismissible?: boolean }) => {
         description="Seal the ledger and file it to the archive."
         footer={
           <>
-            <Button variant="ghost" onPress={close}>
+            <Button variant="outline" onPress={close}>
               Not yet
             </Button>
             <Button variant="primary" onPress={close}>
