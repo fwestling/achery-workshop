@@ -46,6 +46,17 @@ export const InsideAnother: Story = {
   },
 }
 
+/** An action that opens a page has an `href`, and is a link. It still is in the menu, where the second goes on a phone. */
+export const LinkedActions: Story = {
+  args: {
+    title: 'Christmas',
+    back: { label: 'Lists', href: '#lists' },
+    action: { label: 'New item', glyph: 'plus', href: '#new-item' },
+    secondary: [{ label: 'Edit list', href: '#edit' }, { label: 'Share', href: '#share' }],
+    more: [{ label: 'Delete…', glyph: 'trash', tone: 'danger', onPress: nothing }],
+  },
+}
+
 /** A long title wraps. It is never cut off, and never under a button. */
 export const LongTitle: Story = {
   args: {

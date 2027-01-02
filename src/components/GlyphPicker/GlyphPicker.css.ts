@@ -31,6 +31,10 @@ export const trigger = style({
     '&[data-state="open"]': {
       borderColor: vars.color.accent,
     },
+    '&[data-error="true"]': {
+      borderColor: vars.color.danger,
+      boxShadow: `inset 0 0 0 0.5px ${vars.color.danger}`,
+    },
   },
 })
 

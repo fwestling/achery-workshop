@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, useId } from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import type { GlyphName } from '../../types/components'
 import { Glyph } from '../../glyphs/Glyph'
 import { GlyphCategories, GlyphAliases, searchGlyphs, glyphLabel } from '../../glyphs/glyphMeta'
+import { useFieldControl, useFieldLabel } from '../Input/Input'
 import * as styles from './GlyphPicker.css'
 
 const ALL_NAMES = Object.values(GlyphCategories).flat() as GlyphName[]
@@ -29,6 +30,10 @@ export const GlyphPicker = ({
   clearable = true,
   className,
 }: GlyphPickerProps) => {
+  const ownId = useId()
+  const field = useFieldControl()
+  const labelId = useFieldLabel()
+  const id = field.id ?? ownId
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -65,7 +70,12 @@ export const GlyphPicker = ({
             type="button"
             className={styles.trigger}
             disabled={disabled}
+            id={id}
+            aria-describedby={field['aria-describedby']}
+            data-error={field['aria-invalid']}
             aria-label={value ? `Selected glyph: ${glyphLabel(value)}` : placeholder}
+            // The field's label, then the glyph that's chosen
+            aria-labelledby={labelId && `${labelId} ${id}`}
           >
             {value ? (
               <Glyph name={value} size={16} />

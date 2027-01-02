@@ -9,10 +9,10 @@ import { PHONE } from '../../theme/breakpoints'
 import { Button } from '../Button/Button'
 import { Checkbox } from '../Checkbox/Checkbox'
 import { ListRow } from '../ListRow/ListRow'
+import { RowList } from '../ListRow/RowList'
 import { Menu, type MenuItem } from '../Menu/Menu'
 import { Skeleton } from '../Skeleton/Skeleton'
 import { hidden } from '../../internal/parts.css'
-import { RowList } from '../../internal/rowList'
 import * as styles from './Table.css'
 
 /** Column definition for the {@link Table} component. */
@@ -431,6 +431,7 @@ export function Table<T extends { [K in string]: unknown }>({
                         title={name}
                         items={rowActions(row)}
                         trigger={<Button type="button" variant="ghost" size="sm" glyph="more" aria-label={`More actions for ${name}`} />}
+                        {...(renderLink && { renderLink })}
                       />
                     </td>
                   )}

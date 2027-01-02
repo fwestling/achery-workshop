@@ -16,7 +16,11 @@ export interface SaveBarProps {
   onSave: () => Promise<void>
   /** Puts back what was last saved. */
   onDiscard: () => void
-  /** How many fields changed. Above one, Discard asks first. @default 2 */
+  /**
+   * How many fields changed. Above one, Discard asks first. With 0 it doesn't say that there are changes, for a page that
+   * makes something new and shows the bar from the start.
+   * @default 2
+   */
   changes?: number
   /** Saving, when it was started somewhere other than this bar. */
   busy?: boolean
@@ -51,7 +55,8 @@ export function SaveBar({ label = 'Save changes', onSave, onDiscard, changes = 2
   const error = given ?? (failed ? FAILED : undefined)
 
   // A live region has to be there before its text is, or it isn't read out
-  useEffect(() => setAnnounced('Unsaved changes'), [])
+  const dirty = changes > 0
+  useEffect(() => setAnnounced(dirty ? 'Unsaved changes' : ''), [dirty])
 
   const mounted = useRef(true)
   useEffect(() => {
@@ -85,12 +90,12 @@ export function SaveBar({ label = 'Save changes', onSave, onDiscard, changes = 2
   }, [save, saving])
 
   return (
-    <div role="region" aria-label="Unsaved changes" className={[styles.bar, className].filter(Boolean).join(' ')}>
+    <div role="region" aria-label={dirty ? 'Unsaved changes' : label} className={[styles.bar, className].filter(Boolean).join(' ')}>
       <span role="status" className={hidden}>{announced}</span>
       {error && !saving ? (
         <FormError {...error} className={styles.message} />
       ) : (
-        <span className={styles.message}>{saving ? '' : phone ? 'Unsaved' : 'Unsaved changes'}</span>
+        <span className={styles.message}>{saving || !dirty ? '' : phone ? 'Unsaved' : 'Unsaved changes'}</span>
       )}
       <div className={styles.actions}>
         {!saving && (

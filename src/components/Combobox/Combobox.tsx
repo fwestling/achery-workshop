@@ -1,4 +1,5 @@
 import { useState, useRef, useId, type KeyboardEvent } from 'react'
+import { useFieldControl } from '../Input/Input'
 import * as styles from './Combobox.css'
 
 /** Props for the {@link Combobox} component. */
@@ -21,7 +22,7 @@ export interface ComboboxProps {
   allowCustom?: boolean
   placeholder?: string
   disabled?: boolean
-  /** When true, applies error border styling. */
+  /** Applies the danger border. Inside a `Field`, follows its `error` unless given. */
   error?: boolean
   className?: string
 }
@@ -65,7 +66,10 @@ export function Combobox({
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const inputRef = useRef<HTMLInputElement>(null)
-  const id = useId()
+  const ownId = useId()
+  const field = useFieldControl()
+  const id = field.id ?? ownId
+  const invalid = error ?? !!field['aria-invalid']
 
   const filteredOptions = options.filter((opt) => {
     const lower = inputValue.toLowerCase()
@@ -138,7 +142,7 @@ export function Combobox({
       <div
         className={styles.trigger}
         data-open={showDropdown || undefined}
-        data-error={error || undefined}
+        data-error={invalid || undefined}
       >
         {value.map((v) => (
           <span key={v} className={styles.chip}>
@@ -157,6 +161,7 @@ export function Combobox({
         ))}
         <input
           ref={inputRef}
+          {...field}
           id={id}
           className={styles.input}
           value={inputValue}
@@ -224,7 +229,7 @@ export interface SingleComboboxProps {
   allowCustom?: boolean
   placeholder?: string
   disabled?: boolean
-  /** When true, applies error border styling. */
+  /** Applies the danger border. Inside a `Field`, follows its `error` unless given. */
   error?: boolean
   className?: string
 }
@@ -252,7 +257,10 @@ export function SingleCombobox({
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const inputRef = useRef<HTMLInputElement>(null)
-  const id = useId()
+  const ownId = useId()
+  const field = useFieldControl()
+  const id = field.id ?? ownId
+  const invalid = error ?? !!field['aria-invalid']
 
   const filteredOptions = options.filter((opt) =>
     opt.toLowerCase().includes(inputValue.toLowerCase())
@@ -316,10 +324,11 @@ export function SingleCombobox({
       <div
         className={styles.trigger}
         data-open={showDropdown || undefined}
-        data-error={error || undefined}
+        data-error={invalid || undefined}
       >
         <input
           ref={inputRef}
+          {...field}
           id={id}
           className={styles.input}
           value={inputValue}

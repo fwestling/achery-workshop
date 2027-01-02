@@ -2,10 +2,12 @@ import type { ReactNode } from 'react'
 import { Glyph } from '../../glyphs/Glyph'
 import { followLink } from '../../internal/followLink'
 import { useLinkComponent, type LinkComponent } from '../../internal/link'
-import { useInRowList } from '../../internal/rowList'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { PHONE } from '../../theme/breakpoints'
 import { Button } from '../Button/Button'
 import { Menu, type MenuItem } from '../Menu/Menu'
 import * as styles from './ListRow.css'
+import { useInRowList } from './RowList'
 
 /** Props for the {@link ListRow} component. */
 export interface ListRowProps {
@@ -18,7 +20,10 @@ export interface ListRowProps {
   value?: ReactNode
   /** On the right: a setting's control, such as a `Toggle`, a `Select` 180px wide or an `outline` button. */
   control?: ReactNode
-  /** The control is as wide as the page on a phone, and goes under the title there. `ThemeChoice` does. */
+  /**
+   * The control is as wide as the page on a phone, and goes under the title there. `ThemeChoice` does. `more` stays
+   * beside the title.
+   */
   stacked?: boolean
   /** Opens a page. The title is then a real link that covers the row, with a chevron at the end unless there is `more`. */
   href?: string
@@ -39,7 +44,8 @@ export interface ListRowProps {
  * One row of a list or of settings: a title, a line under it, and one thing on the right. Borderless, on a hairline;
  * the last in a block has none. For one or two facts each. With three or more to compare, use `Table`.
  *
- * It lights up on hover only when the whole row can be pressed. Put rows in a `Section`.
+ * It lights up on hover only when the whole row can be pressed. Put rows in a `Section`, or in a `RowList` when each is
+ * a component of your own.
  *
  * @example
  * ```tsx
@@ -52,7 +58,21 @@ export function ListRow({
 }: ListRowProps) {
   const Link = useLinkComponent(renderLink)
   const inList = useInRowList()
+  const phone = useMediaQuery(PHONE)
   const pressable = href !== undefined || onPress !== undefined
+  const controlPart = control && <div key="control" className={styles.control}>{control}</div>
+  const end = more && more.length > 0 ? (
+    <div key="more" className={styles.more}>
+      <Menu
+        title={title}
+        items={more}
+        trigger={<Button type="button" variant="ghost" glyph="more" aria-label={`More actions for ${title}`} />}
+        {...(renderLink && { renderLink })}
+      />
+    </div>
+  ) : href !== undefined ? (
+    <Glyph key="chevron" name="chevron-right" size={16} className={styles.chevron} aria-hidden="true" />
+  ) : null
   return (
     <div
       role={inList ? 'listitem' : undefined}
@@ -75,14 +95,8 @@ export function ListRow({
         {detail && <div className={styles.detail}>{detail}</div>}
       </div>
       {value !== undefined && <div className={styles.value}>{value}</div>}
-      {control && <div className={styles.control}>{control}</div>}
-      {more && more.length > 0 ? (
-        <div className={styles.more}>
-          <Menu title={title} items={more} trigger={<Button type="button" variant="ghost" glyph="more" aria-label={`More actions for ${title}`} />} />
-        </div>
-      ) : href !== undefined ? (
-        <Glyph name="chevron-right" size={16} className={styles.chevron} aria-hidden="true" />
-      ) : null}
+      {/* In the order they're seen: a stacked control is under everything else */}
+      {stacked && phone ? [end, controlPart] : [controlPart, end]}
     </div>
   )
 }

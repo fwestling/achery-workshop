@@ -20,8 +20,7 @@ export interface FieldProps {
   hint?: string
   /**
    * What to do about a problem ("Enter a name."), shown between the control and the hint.
-   * {@link Input}, {@link Textarea}, {@link Select} and `TagInput` inside take the danger border from
-   * it; an explicit `error` on the control wins.
+   * Achery's own inputs take the danger border from it; an explicit `error` on the control wins.
    */
   error?: string
   children: ReactNode
@@ -51,6 +50,8 @@ export interface FieldControl {
   id: string
   describedBy: string | undefined
   invalid: boolean
+  /** The id of the label itself, for a control that a `<label>` can't name, such as a group of buttons. */
+  labelId?: string | undefined
 }
 
 const FieldContext = createContext<FieldControl | null>(null)
@@ -68,19 +69,23 @@ export function useFieldControl(own: { id?: string | undefined; 'aria-describedb
   }
 }
 
+/** The id of the field's label, if the control is in one that has a label. */
+export const useFieldLabel = () => useContext(FieldContext)?.labelId
+
 export function Field({ label, hint, error, children, className }: FieldProps) {
   const generatedId = useId()
   // A control that brings its own id keeps it (useFieldControl lets an explicit id win),
   // so the label has to point at that id rather than the generated one
   const ownId = isValidElement<{ id?: unknown }>(children) && typeof children.props.id === 'string' ? children.props.id : undefined
   const id = ownId ?? generatedId
+  const labelId = label ? `${generatedId}-label` : undefined
   const errorId = error ? `${generatedId}-error` : undefined
   const hintId = hint ? `${generatedId}-hint` : undefined
   const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined
   return (
-    <FieldContext.Provider value={{ id, describedBy, invalid: !!error }}>
+    <FieldContext.Provider value={{ id, describedBy, invalid: !!error, labelId }}>
       <div className={[styles.fieldRoot, className].filter(Boolean).join(' ')}>
-        {label && <label className={styles.label} htmlFor={id}>{label}</label>}
+        {label && <label id={labelId} className={styles.label} htmlFor={id}>{label}</label>}
         {children}
         {error && <span id={errorId} className={styles.errorText}>{error}</span>}
         {hint && <span id={hintId} className={styles.hint}>{hint}</span>}
@@ -89,7 +94,7 @@ export function Field({ label, hint, error, children, className }: FieldProps) {
   )
 }
 
-const isInvalid = (value: AriaAttributes['aria-invalid']) => !!value && value !== 'false'
+export const isInvalid = (value: AriaAttributes['aria-invalid']) => !!value && value !== 'false'
 
 /**
  * Auto-save feedback state for inputs.
@@ -270,6 +275,7 @@ export function SearchInput({ className, ...props }: SearchInputProps) {
         type="search"
         className={styles.searchInput}
         {...props}
+        {...useFieldControl(props)}
       />
     </div>
   )

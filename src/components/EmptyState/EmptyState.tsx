@@ -1,4 +1,6 @@
 import type { GlyphName } from '../../types/components'
+import { ActionButton, type ActionTarget } from '../../internal/ActionButton'
+import type { LinkComponent } from '../../internal/link'
 import { textButton } from '../../internal/parts.css'
 import { StateMessage } from '../../internal/StateMessage'
 import { Button } from '../Button/Button'
@@ -15,7 +17,10 @@ export type EmptyStateProps = { className?: string } & (
       title: string
       /** What happens after adding one. */
       hint: string
-      action?: { label: string; onPress: () => void }
+      /** With an `href` it's a link, for a form that is a page. */
+      action?: { label: string } & ActionTarget
+      /** A router's link for the `action`. Inside `AppShell` it's the shell's. */
+      renderLink?: LinkComponent
       /** Adds a "Take the tour" link. */
       onTour?: () => void
     }
@@ -61,10 +66,10 @@ export function EmptyState(props: EmptyStateProps) {
       </StateMessage>
     )
   }
-  const { glyph, title, hint, action, onTour, className } = props
+  const { glyph, title, hint, action, renderLink, onTour, className } = props
   return (
     <StateMessage glyph={glyph} tone="accent" title={title} hint={hint} className={className}>
-      {action && <Button type="button" variant="accent" onClick={action.onPress}>{action.label}</Button>}
+      {action && <ActionButton action={action} variant="accent" renderLink={renderLink} />}
       {onTour && <button type="button" className={`${textButton} ${styles.tour}`} onClick={onTour}>Take the tour</button>}
     </StateMessage>
   )

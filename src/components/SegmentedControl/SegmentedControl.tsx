@@ -1,4 +1,5 @@
 import type { KeyboardEvent, ReactNode } from 'react'
+import { useFieldControl, useFieldLabel } from '../Input/Input'
 import * as styles from './SegmentedControl.css'
 
 /** A single option within a {@link SegmentedControl}. */
@@ -53,6 +54,8 @@ export const SegmentedControl = <T extends string>({
   label,
   className,
 }: SegmentedControlProps<T>) => {
+  const fieldLabel = useFieldLabel()
+  const { 'aria-describedby': describedBy } = useFieldControl()
   const sizeClass = size === 'sm' ? styles.segmentSm : size === 'lg' ? styles.segmentLg : undefined
 
   // One Tab stop, on the chosen option, and the arrows choose the one before or after
@@ -72,6 +75,8 @@ export const SegmentedControl = <T extends string>({
       className={[styles.root, className].filter(Boolean).join(' ')}
       role={label ? 'radiogroup' : 'group'}
       aria-label={label}
+      aria-labelledby={label ? undefined : fieldLabel}
+      aria-describedby={describedBy}
       onKeyDown={label ? onKeyDown : undefined}
     >
       {options.map((opt, i) => (

@@ -1,8 +1,8 @@
 import { Children, isValidElement, type ReactNode } from 'react'
 import { useLinkComponent, type LinkComponent } from '../../internal/link'
 import { textButton } from '../../internal/parts.css'
-import { RowList } from '../../internal/rowList'
 import { ListRow } from '../ListRow/ListRow'
+import { RowList } from '../ListRow/RowList'
 import * as styles from './Section.css'
 
 /** Props for the {@link Section} component. */
@@ -27,7 +27,8 @@ const isRow = (child: ReactNode) => isValidElement(child) && child.type === List
  * A titled block of a page: a small-caps label with a hairline running to the edge. It divides a page into subjects
  * (Appearance, Privacy, Account), in place of a bordered card for each group.
  *
- * With nothing but `ListRow`s put straight into it, screen readers announce a list and how many there are.
+ * With nothing but `ListRow`s put straight into it, screen readers announce a list and how many there are. Put rows
+ * from components of your own in a `RowList`.
  *
  * @example
  * ```tsx

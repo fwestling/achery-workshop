@@ -11,6 +11,24 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.48.0] - 2027-01-02
+
+What Linkage found, the second web app to move to the shared parts. All web.
+
+### Added
+- Menu, PageHeader, ErrorState and EmptyState: an action can have an `href` in place of `onPress`. It's then a real link, for anything that opens a page
+- RowList: a block of rows from an app's own components, announced as a list and with a line between them
+
+### Changed
+- MenuAction is a type and no longer an interface, and its `onPress` can be missing when there is an `href`
+- SaveBar: with `changes` at 0 it doesn't say "Unsaved changes", for a page that makes something new
+
+### Fixed
+- Field: the label, hint and error now belong to a `DatePicker`, `Combobox`, `SingleCombobox`, `ColourInput`, `GlyphPicker`, `SegmentedControl` or `SearchInput` inside it. Before, the label pointed at nothing. Those with a danger border follow the field's `error`
+- ListRow: on a phone, `more` stays beside the title when the control is `stacked`, and so does `value`
+
+---
+
 ## [0.47.0] - 2027-01-02
 
 Text on the web follows the size a person sets in their browser. Before, only page zoom worked. Nothing moves at the default size.
@@ -1209,7 +1227,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.47.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.48.0...HEAD
+[0.48.0]: https://github.com/fwestling/achery-workshop/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/fwestling/achery-workshop/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/fwestling/achery-workshop/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/fwestling/achery-workshop/compare/v0.44.0...v0.45.0

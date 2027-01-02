@@ -68,7 +68,7 @@ export interface AppShellProps {
   panel?: ReactNode
   /** Lets people hide the sidebar, with the menu button. It hides completely, and stays that way in this browser. */
   hideable?: boolean
-  /** A router's link. `PageHeader`, `Table`, `ListRow` and `ListCard` inside use it too. */
+  /** A router's link, which must pass on every prop it's given. What is inside that opens pages uses it too. */
   renderLink?: LinkComponent
   children: ReactNode
 }

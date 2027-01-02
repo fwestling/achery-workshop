@@ -25,6 +25,9 @@ type Story = StoryObj<typeof meta>
 /** Something has changed. */
 export const Unsaved: Story = {}
 
+/** A page that makes something new shows it from the start, and there is nothing unsaved yet. */
+export const NewPage: Story = { args: { label: 'Create list', changes: 0 } }
+
 /** Discard goes while it saves. */
 export const Saving: Story = { args: { busy: true } }
 

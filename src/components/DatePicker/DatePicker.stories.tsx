@@ -40,6 +40,13 @@ export const Controlled = () => {
   )
 }
 
+/** In a `Field`, its label, hint and error belong to it. */
+export const FieldError = () => (
+  <Field label="Event date" hint="Or leave it empty." error="Choose a date after today.">
+    <DatePicker defaultValue="2026-06-01" />
+  </Field>
+)
+
 export const DateOnly: Story = {
   args: { type: 'date', value: '2026-06-15' },
 }

@@ -30,7 +30,7 @@ export const Failed: Story = {
 /** It was deleted, or is no longer shared. There is nothing to retry. */
 export const Gone: Story = {
   render: () => (
-    <ErrorState kind="gone" title="This recipe isn’t here any more" hint="It was deleted, or it’s no longer shared with you." back={{ label: 'Back to recipes', onPress: () => {} }} />
+    <ErrorState kind="gone" title="This recipe isn’t here any more" hint="It was deleted, or it’s no longer shared with you." back={{ label: 'Back to recipes', href: '#recipes' }} />
   ),
 }
 

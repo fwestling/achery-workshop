@@ -2,6 +2,7 @@ import type { GlyphName } from '../../types/components'
 import type { AccentColor } from '../../types/theme'
 import { Glyph } from '../../glyphs/Glyph'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { ActionButton, type ActionTarget } from '../../internal/ActionButton'
 import { useLinkComponent, type LinkComponent } from '../../internal/link'
 import { PHONE } from '../../theme/breakpoints'
 import { Badge } from '../Badge/Badge'
@@ -18,13 +19,13 @@ export interface PageHeaderProps {
   /** One line for a count or some context. */
   subtitle?: string
   badge?: { label: string; hue?: AccentColor }
-  /** The main thing to do here, in the accent. */
-  action?: { label: string; glyph?: GlyphName; onPress: () => void }
+  /** The main thing to do here, in the accent. With an `href` it's a link, for one that opens a page, as the others are. */
+  action?: { label: string; glyph?: GlyphName } & ActionTarget
   /** Up to two others. Below 600px only two actions are shown, and the rest move into `more`. */
-  secondary?: { label: string; onPress: () => void }[]
+  secondary?: ({ label: string } & ActionTarget)[]
   /** Everything else, in a menu. Delete goes here, or at the end of the form if the page has one. */
   more?: MenuItem[]
-  /** A router's link for `back`. Inside `AppShell` it's the shell's. */
+  /** A router's link for `back` and the actions. Inside `AppShell` it's the shell's. */
   renderLink?: LinkComponent
   className?: string
 }
@@ -49,13 +50,9 @@ export function PageHeader({ title, back, subtitle, badge, action, secondary = [
   const actions = (shown.length > 0 || action) && (
     <div key="actions" className={styles.actions}>
       {shown.map((each) => (
-        <Button key={each.label} type="button" variant="outline" className={styles.button} onClick={each.onPress}>{each.label}</Button>
+        <ActionButton key={each.label} action={each} variant="outline" renderLink={renderLink} className={styles.button} />
       ))}
-      {action && (
-        <Button type="button" variant="accent" className={styles.button} {...(action.glyph && { glyph: action.glyph })} onClick={action.onPress}>
-          {action.label}
-        </Button>
-      )}
+      {action && <ActionButton action={action} variant="accent" renderLink={renderLink} className={styles.button} />}
     </div>
   )
   const moreButton = menu.length > 0 && (
@@ -63,6 +60,7 @@ export function PageHeader({ title, back, subtitle, badge, action, secondary = [
       <Menu
         title={title}
         items={menu}
+        {...(renderLink && { renderLink })}
         trigger={<Button type="button" variant="outline" glyph="more" className={styles.moreButton} aria-label={`More actions for ${title}`} />}
       />
     </div>
