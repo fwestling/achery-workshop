@@ -33,6 +33,10 @@ export type { ButtonProps, ButtonLinkProps, ButtonStyleOptions } from './compone
 export { ConfirmDialogProvider, useConfirm } from './components/ConfirmDialog/ConfirmDialog'
 export type { ConfirmOptions } from './components/ConfirmDialog/ConfirmDialog'
 
+// Leaving with unsaved changes
+export { useLeaveGuard } from './components/LeaveGuard/useLeaveGuard'
+export type { LeaveGuard, LeaveGuardOptions } from './components/LeaveGuard/useLeaveGuard'
+
 // Toggle
 export { Toggle } from './components/Toggle/Toggle'
 export type { ToggleProps } from './components/Toggle/Toggle'
@@ -68,6 +72,8 @@ export type { SidebarProps, SidebarLinkProps, NavGroupDef, NavItemDef } from './
 export type { LinkComponent } from './internal/link'
 export { AppShell } from './components/AppShell/AppShell'
 export type { AppShellProps, AppShellAccount, NavItem } from './components/AppShell/AppShell'
+export { usePageFrame } from './components/AppShell/pageFrame'
+export type { PageFrame } from './components/AppShell/pageFrame'
 
 // PageHeader
 export { PageHeader } from './components/PageHeader/PageHeader'
@@ -98,6 +104,8 @@ export type { ErrorStateProps } from './components/ErrorState/ErrorState'
 // StatusBanner
 export { StatusBanner } from './components/StatusBanner/StatusBanner'
 export type { StatusBannerProps } from './components/StatusBanner/StatusBanner'
+export { WarnNote } from './components/WarnNote/WarnNote'
+export type { WarnNoteProps } from './components/WarnNote/WarnNote'
 
 // SaveBar and FormError
 export { SaveBar } from './components/SaveBar/SaveBar'
@@ -114,6 +122,8 @@ export { ConsentPrompt } from './components/ConsentPrompt/ConsentPrompt'
 export type { ConsentPromptProps } from './components/ConsentPrompt/ConsentPrompt'
 export { SignInPage } from './components/SignInPage/SignInPage'
 export type { SignInPageProps } from './components/SignInPage/SignInPage'
+export { DeleteAccount } from './components/DeleteAccount/DeleteAccount'
+export type { DeleteAccountProps } from './components/DeleteAccount/DeleteAccount'
 
 // ProgressBar
 export { ProgressBar } from './components/ProgressBar/ProgressBar'
@@ -137,7 +147,9 @@ export type { ModalProps } from './components/Modal/Modal'
 
 // Toast
 export { ToastProvider, useToast } from './components/Toast/Toast'
-export type { ToastData, ToastProviderProps } from './components/Toast/Toast'
+export type { ToastData, ToastLink, ToastProviderProps } from './components/Toast/Toast'
+export { useUndoToast } from './components/Toast/UndoToast'
+export type { UndoToastOptions } from './components/Toast/UndoToast'
 
 // Checkbox
 export { Checkbox } from './components/Checkbox/Checkbox'

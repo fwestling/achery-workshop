@@ -11,6 +11,27 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.46.0] - 2027-01-02
+
+The rest of what Tailstock's web app asked for, checked against what the other apps do by hand. All web.
+
+### Added
+- useLeaveGuard: asks before someone leaves unsaved changes, with Save, Discard changes and Keep editing, and warns when the tab is closed. It works with any router
+- DeleteAccount: the page for deleting an account, with what goes, what stays, a copy first and typing DELETE
+- useUndoToast: a toast that offers to put back what was just removed
+- usePageFrame: a page inside a router's layout sets its `AppShell`'s `width`, `flush`, `pinned` and `panel`
+- AppShell: `flush` takes the padding off any variant, for a page that draws to the edges
+- FilterBar: `sort`, last on the bar and in the sheet on a phone. `phoneOnly` is for a `Table`, whose headers go there
+- KpiTile: `href`, for a tile that opens a page
+- Section: an `action` can have an `href`
+- Toast: `action` takes `{ label, onPress }`, a link that closes the toast. `kind: 'failed'` stays 8 seconds
+- WarnNote: a caution under the control it's about
+
+### Changed
+- Toast: it waits while it's pointed at or has the focus
+
+---
+
 ## [0.45.0] - 2027-01-02
 
 What Tailstock found, the first web app to move to the shared parts: two things to add, and faults. All web, except `StatusBanner`.
@@ -1172,7 +1193,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.45.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.46.0...HEAD
+[0.46.0]: https://github.com/fwestling/achery-workshop/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/fwestling/achery-workshop/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/fwestling/achery-workshop/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/fwestling/achery-workshop/compare/v0.42.0...v0.43.0

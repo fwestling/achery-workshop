@@ -12,6 +12,7 @@ import { SidePanel } from '../SidePanel/SidePanel'
 import { StatusBanner } from '../StatusBanner/StatusBanner'
 import { Table } from '../Table/Table'
 import { AppShell, type AppShellProps } from './AppShell'
+import { usePageFrame } from './pageFrame'
 
 const meta = {
   title: 'Layout/AppShell',
@@ -269,6 +270,43 @@ export const UnsavedChanges: Story = {
                 <Field label="Also known as" hint="Found by search too."><Input value={draft.also} onChange={(e) => setDraft({ ...draft, also: e.target.value })} /></Field>
               </div>
             </Section>
+          </AppShell>
+        </Frame>
+      </div>
+    )
+  },
+}
+
+const LocationPage = () => {
+  const [saved, setSaved] = useState('Harrowgate')
+  const [name, setName] = useState('Harrowgate Cross')
+  usePageFrame({
+    width: 'text',
+    pinned: name === saved ? undefined : {
+      changes: 1,
+      onDiscard: () => setName(saved),
+      onSave: async () => { await new Promise((done) => setTimeout(done, 1200)); setSaved(name) },
+    },
+  })
+  return (
+    <>
+      <PageHeader title={saved} back={{ label: 'Locations', href: '/locations' }} />
+      <Section title="Details">
+        <div style={{ marginTop: 8 }}><Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field></div>
+      </Section>
+    </>
+  )
+}
+
+/** With a router the shell is in a layout. The page inside it sets its own width and bar, with `usePageFrame`. */
+export const FromInsideAPage: Story = {
+  render: () => {
+    const [path, onClick] = useExamplePath('/locations/1')
+    return (
+      <div onClick={onClick}>
+        <Frame height={420}>
+          <AppShell {...atlas} current={path}>
+            {path === '/locations/1' ? <LocationPage key={path} /> : <PageHeader title="Another page" secondary={[{ label: 'Import', onPress: nothing }]} />}
           </AppShell>
         </Frame>
       </div>
