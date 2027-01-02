@@ -52,7 +52,12 @@ export function ListCard({ title, href, detail, image, facts = [], more, renderL
       </div>
       {more && more.length > 0 && (
         <div className={styles.more}>
-          <Menu title={title} items={more} trigger={<Button type="button" variant="ghost" glyph="more" aria-label={`More actions for ${title}`} />} />
+          <Menu
+            title={title}
+            items={more}
+            trigger={<Button type="button" variant="ghost" glyph="more" aria-label={`More actions for ${title}`} />}
+            {...(renderLink && { renderLink })}
+          />
         </div>
       )}
     </div>

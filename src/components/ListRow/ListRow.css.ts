@@ -15,6 +15,9 @@ export const row = style({
   borderBottom: `1px solid ${vars.color.borderMute}`,
   selectors: {
     '&:last-child': { borderBottom: 'none' },
+    // Each row can be in a wrapper of its own, where it's always the last. There it's the last if nothing around it has
+    // anything after it.
+    '[data-achery-rows] :not(:last-child) &': { borderBottom: `1px solid ${vars.color.borderMute}` },
     // Out to the page's padding, so the fill doesn't touch the words
     '&::before': { content: '""', position: 'absolute', inset: `0 calc(-1 * ${vars.space.sp4})`, zIndex: -1 },
     // For a control as wide as the page: on a phone it goes under the title
@@ -35,11 +38,7 @@ export const pressable = style({
 
 export const leading = style({ display: 'flex', flexShrink: 0 })
 
-export const text = style({
-  flex: '1 1 0',
-  minWidth: 0,
-  selectors: { '[data-stacked] > &': { '@media': { [PHONE]: { flexBasis: '100%' } } } },
-})
+export const text = style({ flex: '1 1 0', minWidth: 0 })
 
 export const title = style({
   fontSize: rem(14),

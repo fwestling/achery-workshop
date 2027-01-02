@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import {
-  AccentPicker, AcheryProvider, AppShell, BarChart, ConfirmDialogProvider, ConsentPrompt, DeleteAccount, ErrorState, FilterBar, KpiTile, ListRow, Menu, Modal,
-  PageHeader, SaveBar, Section, SidePanel, SignInPage, StatusBanner, Table, ThemeChoice, ToastProvider, useLeaveGuard, usePageFrame, useToast, useUndoToast, type AppShellProps, type AnyFilter, type ColumnDef, type Filter, type LeaveGuard, type PageFrame,
+  AccentPicker, AcheryProvider, AppShell, BarChart, ConfirmDialogProvider, ConsentPrompt, DeleteAccount, EmptyState, ErrorState, FilterBar, KpiTile, ListRow, Menu, Modal,
+  PageHeader, RowList, SaveBar, Section, SidePanel, SignInPage, StatusBanner, Table, ThemeChoice, ToastProvider, useLeaveGuard, usePageFrame, useToast, useUndoToast, type AppShellProps, type AnyFilter, type ColumnDef, type Filter, type LeaveGuard, type PageFrame,
 } from 'achery-ui'
 import {
-  createBrowserHistory, createRootRoute, createRoute, createRouter, Link, Outlet, RouterProvider, useBlocker,
+  createBrowserHistory, createMemoryHistory, createRootRoute, createRoute, createRouter, Link, Outlet, RouterProvider, useBlocker,
 } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -441,7 +441,37 @@ describe('SaveBar', () => {
   })
 })
 
+describe('SaveBar on a page for something new', () => {
+  const bar = (changes: number) => <SaveBar label="Create list" changes={changes} onSave={async () => {}} onDiscard={() => {}} />
+
+  it('says nothing is unsaved until something is typed', () => {
+    const { rerender } = render(bar(0))
+    expect(screen.queryByText('Unsaved changes')).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull()
+    rerender(bar(1))
+    expect(screen.getByRole('status').textContent).toBe('Unsaved changes')
+    expect(screen.getByRole('region', { name: 'Unsaved changes' })).toBeTruthy()
+  })
+})
+
 describe('ListRow', () => {
+  it('is announced in a RowList, however deep it is', () => {
+    const Own = ({ title }: { title: string }) => <div><div><ListRow title={title} /></div></div>
+    render(<Section title="Items"><RowList><Own title="Socks" /><Own title="Pan" /></RowList></Section>)
+    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('keeps its menu before a stacked control on a phone, where that goes underneath', () => {
+    const names = () => screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)
+    const row = <ListRow stacked title="Pan" control={<button type="button">Claim</button>} more={[{ label: 'Rename', onPress: () => {} }]} />
+    render(row)
+    expect(names()).toEqual(['Claim', 'More actions for Pan'])
+    cleanup()
+    windowIs(PHONE)
+    render(row)
+    expect(names()).toEqual(['More actions for Pan', 'Claim'])
+  })
+
   it('is announced in a list when a Section holds nothing else', () => {
     render(<Section title="People"><ListRow title="Mia" />{['Ana', 'Ben'].map((name) => <ListRow key={name} title={name} />)}</Section>)
     expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(3)
@@ -899,6 +929,90 @@ describe('links and sorting', () => {
       />
     )
   }
+
+  describe('from actions', () => {
+    const Router: NonNullable<AppShellProps['renderLink']> = ({ children, ...props }) => <a data-router="" {...props}>{children}</a>
+    const inShell = (children: ReactNode) => render(<AppShell {...shell} renderLink={Router}>{children}</AppShell>)
+    const isRouterLink = (el: HTMLElement, href: string) => {
+      expect(el.tagName).toBe('A')
+      expect(el.hasAttribute('data-router')).toBe(true)
+      expect(el.getAttribute('href')).toBe(href)
+    }
+
+    it('PageHeader, ErrorState and EmptyState', () => {
+      inShell(
+        <>
+          <PageHeader title="Christmas" action={{ label: 'New item', glyph: 'plus', href: '/new' }} secondary={[{ label: 'Edit list', href: '/edit' }]} />
+          <ErrorState kind="gone" title="Gone" hint="It was deleted." back={{ label: 'Back to lists', href: '/lists' }} />
+          <EmptyState kind="firstRun" glyph="map" title="No lists" hint="Add one." action={{ label: 'New list', href: '/lists/new' }} />
+        </>,
+      )
+      isRouterLink(screen.getByRole('link', { name: 'New item' }), '/new')
+      isRouterLink(screen.getByRole('link', { name: 'Edit list' }), '/edit')
+      isRouterLink(screen.getByRole('link', { name: 'Back to lists' }), '/lists')
+      isRouterLink(screen.getByRole('link', { name: 'New list' }), '/lists/new')
+    })
+
+    it('Menu: a link is an item, which the arrows reach and Enter follows', async () => {
+      const followed = vi.fn((event: Event) => event.preventDefault())
+      inShell(<PageHeader title="Christmas" more={[{ label: 'Rename', onPress: () => {} }, { label: 'Edit list', href: '/edit' }, { label: 'Share', href: '/share', disabled: 'Only its owner can' }]} />)
+      openMenu('More actions for Christmas')
+      const link = screen.getByRole('menuitem', { name: 'Edit list' })
+      isRouterLink(link, '/edit')
+      expect(screen.getByRole('menuitem', { name: /^Share/ }).tagName).not.toBe('A')
+      // On the window, so it's after React's own handlers, as a router's is
+      window.addEventListener('click', followed, { once: true })
+      fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Rename' }), { key: 'ArrowDown' })
+      await waitFor(() => expect(document.activeElement).toBe(link))
+      fireEvent.keyDown(link, { key: 'Enter' })
+      expect(followed).toHaveBeenCalledTimes(1)
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    })
+
+    it.each([['a dropdown', WIDE], ['a sheet', PHONE]])('Menu: TanStack Router’s link goes there and closes %s', async (_, width) => {
+      windowIs(width)
+      vi.stubGlobal('scrollTo', () => {})
+      const history = createMemoryHistory({ initialEntries: ['/list'] })
+      const RouterLink: NonNullable<AppShellProps['renderLink']> = ({ href, children, ...rest }) => <Link to={href} {...rest}>{children}</Link>
+      const root = createRootRoute({
+        component: () => (
+          <AppShell {...shell} renderLink={RouterLink}>
+            <PageHeader title="Christmas" more={[{ label: 'Edit list', href: '/edit' }]} />
+            <Outlet />
+          </AppShell>
+        ),
+      })
+      const router = createRouter({
+        routeTree: root.addChildren([
+          createRoute({ getParentRoute: () => root, path: '/list', component: () => <p>The list</p> }),
+          createRoute({ getParentRoute: () => root, path: '/edit', component: () => <p>The form</p> }),
+        ]),
+        history,
+      })
+      render(<RouterProvider router={router as never} />)
+      await screen.findByText('The list')
+      if (width === WIDE) {
+        openMenu('More actions for Christmas')
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Edit list' }))
+      } else {
+        fireEvent.click(button('More actions for Christmas'))
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('link', { name: 'Edit list' }))
+      }
+      expect(await screen.findByText('The form')).toBeTruthy()
+      await waitFor(() => expect(screen.queryByRole(width === WIDE ? 'menu' : 'dialog')).toBeNull())
+    })
+
+    it('Menu: on a phone too, where following one closes the sheet', async () => {
+      windowIs(PHONE)
+      inShell(<PageHeader title="Christmas" action={{ label: 'New', onPress: () => {} }} secondary={[{ label: 'Preview', onPress: () => {} }, { label: 'Edit list', href: '/edit' }]} />)
+      fireEvent.click(button('More actions for Christmas'))
+      const link = within(screen.getByRole('dialog')).getByRole('link', { name: 'Edit list' })
+      isRouterLink(link, '/edit')
+      link.addEventListener('click', (event) => event.preventDefault())
+      fireEvent.click(link)
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    })
+  })
 
   it('says the order, and doesn’t count it as a filter', () => {
     render(<Sorted />)

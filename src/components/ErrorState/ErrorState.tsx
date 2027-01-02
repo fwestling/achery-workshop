@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { ActionButton, type ActionTarget } from '../../internal/ActionButton'
+import type { LinkComponent } from '../../internal/link'
 import { textButton } from '../../internal/parts.css'
 import { StateMessage } from '../../internal/StateMessage'
 import { CopyButton, TechnicalText } from '../../internal/Technical'
@@ -28,7 +30,10 @@ export type ErrorStateProps = { className?: string } & (
       kind: 'gone'
       title: string
       hint: string
-      back: { label: string; onPress: () => void }
+      /** With an `href` it's a link. */
+      back: { label: string } & ActionTarget
+      /** A router's link for `back`. Inside `AppShell` it's the shell's. */
+      renderLink?: LinkComponent
     }
   | (Retryable & {
       /** One `Section` couldn't load, and the rest of the page did. */
@@ -85,15 +90,15 @@ const useRetry = (onRetry: () => Promise<unknown>) => {
  * ```tsx
  * <ErrorState kind="failed" title="Couldn’t load your recipes" hint="The server isn’t answering. Nothing was changed." onRetry={refetch} />
  * <ErrorState kind="gone" title="This recipe isn’t here any more" hint="It was deleted, or it’s no longer shared with you."
- *   back={{ label: 'Back to recipes', onPress: goToRecipes }} />
+ *   back={{ label: 'Back to recipes', href: '/recipes' }} />
  * ```
  */
 export function ErrorState(props: ErrorStateProps) {
   if (props.kind === 'gone') {
-    const { title, hint, back, className } = props
+    const { title, hint, back, renderLink, className } = props
     return (
       <StateMessage role="alert" glyph="compass" tone="quiet" title={title} hint={hint} className={className}>
-        <Button type="button" variant="outline" onClick={back.onPress}>{back.label}</Button>
+        <ActionButton action={back} variant="outline" renderLink={renderLink} />
       </StateMessage>
     )
   }

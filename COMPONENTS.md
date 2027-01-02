@@ -170,11 +170,11 @@ import { Field, Input, Textarea, Select, SearchInput } from 'achery-ui'
 ```
 
 Labels are sentence case, shown as you write them. An `error` sits above the hint, which stays, and gives
-`Input`, `Textarea`, `Select` and `TagInput` inside a 2px danger border; `error` on `Input`, `Textarea` or
-`Select` overrides that. Say what to do: "Enter a name."
+the control inside a danger border; `error` on the control itself overrides that. Say what to do: "Enter a name."
 
 A `Field`'s label names the control inside it and its error and hint describe it — automatic for
-`Input`, `Textarea`, `Select` and `TagInput`. A control given its own `id` keeps it, and the label
+`Input`, `Textarea`, `Select`, `SearchInput`, `TagInput`, `DatePicker`, `Combobox`, `SingleCombobox`, `ColourInput`,
+`GlyphPicker` and `SegmentedControl`. Put one control in each. A control given its own `id` keeps it, and the label
 points at that id. A custom control spreads `useFieldControl()`:
 
 ```tsx
@@ -582,11 +582,14 @@ import { Menu } from 'achery-ui'
 | `header` | `ReactNode` | — | Above the items, such as who is signed in |
 | `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Preferred open side |
 | `align` | `'start' \| 'center' \| 'end'` | `'end'` | Alignment to trigger |
+| `renderLink` | `LinkComponent` | the shell's | For items with an `href` |
 | `className` | `string` | — | Applied to content panel |
 
 **`MenuItem`** is a `MenuAction`, or a `MenuGroup` of them: `{ group: string, items: MenuAction[] }`.
 
-**`MenuAction`:** `label`, `onPress`, `glyph?`, `shortcut?`, `tone?: 'danger'`, `disabled?: string`. `disabled` is the reason, shown under the label, and the item can still be reached so that it can be read. `shortcut` is only shown: the app binds it. Dots after a label mean something will be asked first.
+**`MenuAction`:** `label`, `onPress` or `href`, `glyph?`, `shortcut?`, `tone?: 'danger'`, `disabled?: string`. `disabled` is the reason, shown under the label, and the item can still be reached so that it can be read. `shortcut` is only shown: the app binds it. Dots after a label mean something will be asked first.
+
+Anything that opens a page takes an `href` in place of `onPress`, and is a real link that can open in a new tab.
 
 Put the `danger` item last: a hairline goes before it, and between groups, by itself. In the sheet, an action runs after the sheet has closed, so that what it opens gets the focus.
 
@@ -603,8 +606,8 @@ import { DatePicker } from 'achery-ui'
 <DatePicker value={date} min="2026-01-01" max="2026-12-31" onChange={...} />
 
 // With Field wrapper
-<Field label="Scheduled date">
-  <DatePicker value={date} onChange={...} error={!!errors.date} />
+<Field label="Scheduled date" {...(errors.date && { error: errors.date })}>
+  <DatePicker value={date} onChange={...} />
 </Field>
 ```
 
@@ -621,7 +624,7 @@ import { DatePicker } from 'achery-ui'
 | `min` | `string` | — | ISO date/datetime string |
 | `max` | `string` | — | ISO date/datetime string |
 | `disabled` | `boolean` | — | |
-| `error` | `boolean` | — | Applies danger border |
+| `error` | `boolean` | the `Field`'s | Applies danger border |
 | `placeholder` | `string` | — | |
 
 Extends all native `<input>` attributes (except `type`).
@@ -664,7 +667,7 @@ import { Combobox } from 'achery-ui'
 | `allowCustom` | `boolean` | `false` | Let user type values not in `options` |
 | `placeholder` | `string` | — | Shown when no values selected |
 | `disabled` | `boolean` | — | |
-| `error` | `boolean` | — | Applies danger border |
+| `error` | `boolean` | the `Field`'s | Applies danger border |
 | `className` | `string` | — | |
 
 **Keyboard:** ↑↓ navigate options, Enter/comma confirm, Backspace removes last chip, Escape closes.
@@ -697,7 +700,7 @@ import { SingleCombobox } from 'achery-ui'
 | `allowCustom` | `boolean` | `false` | Accept typed values not in options |
 | `placeholder` | `string` | — | |
 | `disabled` | `boolean` | — | |
-| `error` | `boolean` | — | Applies danger border |
+| `error` | `boolean` | the `Field`'s | Applies danger border |
 | `className` | `string` | — | |
 
 **Keyboard:** ↑↓ navigate, Enter selects, Backspace/Delete clears, Escape closes.
@@ -1097,7 +1100,7 @@ import { ColourInput, Field } from 'achery-ui'
 |---|---|---|---|
 | `value` | `string` | `'#000000'` | Hex colour string |
 | `onChange` | `(value: string) => void` | — | |
-| `error` | `boolean` | `false` | Applies danger border |
+| `error` | `boolean` | the `Field`'s | Applies danger border |
 | `placeholder` | `string` | `'000000'` | Text field placeholder |
 | `disabled` | `boolean` | `false` | |
 | `className` | `string` | — | |
@@ -1214,7 +1217,7 @@ import { GlyphPicker } from 'achery-ui'
 |---|---|---|---|
 | `value` | `GlyphName` | — | `undefined` for none |
 | `onChange` | `(name: GlyphName \| undefined) => void` | — | Picking the selected glyph again clears it |
-| `placeholder` | `string` | `'Pick a glyph…'` | Also the trigger's accessible name when empty |
+| `placeholder` | `string` | `'Pick a glyph…'` | Also the trigger's accessible name when empty, after the label of its `Field` |
 | `clearable` | `boolean` | `true` | Shows a clear button in the trigger when a value is set |
 | `disabled` | `boolean` | — | |
 | `className` | `string` | — | |
@@ -1307,7 +1310,7 @@ import { AppShell } from 'achery-ui'
 | `pinned` | `SaveBarProps` | — | The bar for unsaved changes, while there are any |
 | `panel` | `ReactNode` | — | A `SidePanel`, while one is open |
 | `hideable` | `boolean` | `false` | Lets people hide the sidebar. It's remembered in this browser |
-| `renderLink` | `LinkComponent` | `<a>` | A router's link, which `PageHeader`, `Table`, `ListRow` and `ListCard` inside use too |
+| `renderLink` | `LinkComponent` | `<a>` | A router's link, which everything inside that opens a page uses too. It must pass on every prop it's given |
 
 The window scrolls, and the bars stay put. "Skip to content" is the first thing Tab reaches.
 
@@ -1333,7 +1336,7 @@ The top of every page: its title, what it belongs to, and what can be done here.
   title="Harrowgate"
   back={{ label: 'Locations', href: '/locations' }}
   subtitle="Town in Eastmarch"
-  action={{ label: 'Edit', onPress: edit }}
+  action={{ label: 'Edit', href: '/locations/harrowgate/edit' }}
   more={[{ label: 'Delete…', glyph: 'trash', tone: 'danger', onPress: remove }]}
 />
 ```
@@ -1344,10 +1347,10 @@ The top of every page: its title, what it belongs to, and what can be done here.
 | `back` | `{ label, href }` | — | Only for a page inside another, by the parent's name |
 | `subtitle` | `string` | — | One line |
 | `badge` | `{ label, hue? }` | — | One |
-| `action` | `{ label, glyph?, onPress }` | — | The main thing to do, in the accent |
-| `secondary` | `{ label, onPress }[]` | — | Up to two. Below 600px two actions are shown, and the rest move into `more` |
+| `action` | `{ label, glyph?, onPress }` or `{ label, glyph?, href }` | — | The main thing to do, in the accent. With `href` it's a link, for anything that opens a page |
+| `secondary` | `{ label, onPress }[]` or `{ label, href }[]` | — | Up to two. Below 600px two actions are shown, and the rest move into `more` |
 | `more` | `MenuItem[]` | — | Everything else, in a menu |
-| `renderLink` | `LinkComponent` | the shell's | For `back` |
+| `renderLink` | `LinkComponent` | the shell's | For `back`, the actions and `more` |
 
 ---
 
@@ -1458,13 +1461,25 @@ One row of a list or of settings: a title, a line under it, and one thing on the
 | `leading` | `ReactNode` | — | A `Checkbox`, a 20px `Glyph` or a 48px picture |
 | `value` | `ReactNode` | — | On the right |
 | `control` | `ReactNode` | — | A setting's control, on the right |
-| `stacked` | `boolean` | `false` | The control goes under the title on a phone, as wide as the page |
+| `stacked` | `boolean` | `false` | The control goes under the title on a phone, as wide as the page. `more` stays beside the title |
 | `href` | `string` | — | Opens a page: the title is a link that covers the row, with a chevron |
 | `onPress` | `() => void` | — | Does something. Use `href` for a page |
 | `more` | `MenuItem[]` | — | In place of the chevron |
 | `selected` | `boolean` | `false` | |
 | `tone` | `'default' \| 'danger'` | `'default'` | `danger` is for settings only |
 | `renderLink` | `LinkComponent` | the shell's | |
+
+### RowList
+
+For rows that come from a component of your own. Screen readers announce a list and how many there are, and there is a line between the rows however deep each one is. Put nothing else in it.
+
+```tsx
+<Section title="Items">
+  <RowList>{items.map((item) => <ItemRow key={item.id} item={item} />)}</RowList>
+</Section>
+```
+
+`ListRow`s put straight into a `Section` don't need it.
 
 ---
 
@@ -1495,7 +1510,7 @@ What a list shows when it has no rows. Nothing yet and nothing matching are diff
 <EmptyState kind="filtered" query={q} hint="Searched all 31 recipes." onClear={clear} />
 ```
 
-`firstRun` takes `glyph`, `title`, `hint`, `action` and `onTour`. `filtered` takes `query`, `hint` and `onClear`.
+`firstRun` takes `glyph`, `title`, `hint`, `action` and `onTour`. Give the `action` an `href` in place of `onPress` when it opens a page. `filtered` takes `query`, `hint` and `onClear`.
 
 ---
 
@@ -1505,7 +1520,7 @@ What a page, list or section shows when its content couldn't be loaded. It retri
 
 ```tsx
 <ErrorState kind="failed" title="Couldn’t load your recipes" hint="The server isn’t answering. Nothing was changed." detail={error.message} onRetry={refetch} />
-<ErrorState kind="gone" title="This recipe isn’t here any more" hint="It was deleted, or it’s no longer shared with you." back={{ label: 'Back to recipes', onPress: goBack }} />
+<ErrorState kind="gone" title="This recipe isn’t here any more" hint="It was deleted, or it’s no longer shared with you." back={{ label: 'Back to recipes', href: '/recipes' }} />
 <ErrorState kind="section" title="Couldn’t load the comments." onRetry={refetch} />
 ```
 
@@ -1591,7 +1606,7 @@ The bar at the bottom of an edit page while it has unsaved changes. Pass its pro
 |---|---|---|---|
 | `onSave` | `() => Promise<void>` | — | required; the bar waits for it |
 | `onDiscard` | `() => void` | — | required; puts back what was last saved |
-| `changes` | `number` | `2` | How many fields changed. Above one, Discard asks first |
+| `changes` | `number` | `2` | How many fields changed. Above one, Discard asks first. With 0 it doesn't say "Unsaved changes", for a page that makes something new and shows the bar from the start |
 | `label` | `string` | `'Save changes'` | |
 | `busy` | `boolean` | — | Saving, when something else started it |
 | `error` | `FormErrorProps` | — | Why it wasn't saved. With an `action` there are fields to fix; without one Save becomes "Try again" |

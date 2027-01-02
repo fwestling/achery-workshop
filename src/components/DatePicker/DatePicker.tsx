@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes } from 'react'
 import { Glyph } from '../../glyphs/Glyph'
-import type { InputStatus } from '../Input/Input'
+import { isInvalid, useFieldControl, type InputStatus } from '../Input/Input'
 import * as styles from './DatePicker.css'
 
 /** Props for the {@link DatePicker} component. */
@@ -21,7 +21,7 @@ export interface DatePickerProps extends Omit<InputHTMLAttributes<HTMLInputEleme
   /** Maximum selectable date/datetime. */
   max?: string
   disabled?: boolean
-  /** When true, applies error border styling. */
+  /** Applies the danger border. Inside a `Field`, follows its `error` unless given. */
   error?: boolean
   /** Auto-save feedback state. When set to anything other than `'idle'`, a small trailing icon appears. */
   status?: InputStatus
@@ -57,6 +57,8 @@ export function DatePicker({
   className,
   ...rest
 }: DatePickerProps) {
+  const props = { ...rest, ...useFieldControl(rest) }
+  const invalid = error ?? isInvalid(props['aria-invalid'])
   const hasStatus = status && status !== 'idle'
   const input = (
     <input
@@ -67,10 +69,10 @@ export function DatePicker({
       max={max}
       disabled={disabled}
       placeholder={placeholder}
-      data-error={error || undefined}
+      data-error={invalid || undefined}
       data-has-status={hasStatus || undefined}
       className={[styles.input, !hasStatus && className].filter(Boolean).join(' ')}
-      {...rest}
+      {...props}
     />
   )
   if (!hasStatus) return input

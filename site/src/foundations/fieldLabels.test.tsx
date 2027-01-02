@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Field, Input, Select, TagInput, Textarea } from 'achery-ui'
+import {
+  ColourInput, Combobox, DatePicker, Field, GlyphPicker, Input, SearchInput, SegmentedControl, Select, SingleCombobox, TagInput, Textarea,
+} from 'achery-ui'
 
 /** The `for` of the field's label and the `id` of the first control, from rendered HTML. */
 const association = (html: string) => {
@@ -31,6 +33,50 @@ describe('Field labels name their control', () => {
     const describedBy = /<input[^>]*\baria-describedby="([^"]+)"/.exec(html)?.[1]
     expect(describedBy).toBeDefined()
     expect(html).toContain(`id="${describedBy}"`)
+  })
+})
+
+describe('Field and the other controls', () => {
+  const nothing = () => {}
+  const controls = {
+    DatePicker: <DatePicker />,
+    Combobox: <Combobox value={[]} onChange={nothing} />,
+    SingleCombobox: <SingleCombobox value={null} onChange={nothing} />,
+    ColourInput: <ColourInput />,
+    GlyphPicker: <GlyphPicker />,
+    SearchInput: <SearchInput />,
+  }
+
+  it.each(Object.entries(controls))('%s takes the label, hint and error', (_, control) => {
+    const html = renderToStaticMarkup(<Field label="Name" hint="Optional" error="Fix this.">{control}</Field>)
+    const id = /<label[^>]*\bfor="([^"]+)"/.exec(html)![1]!
+    const tag = new RegExp(`<(?:input|button)[^>]*\\bid="${id}"[^>]*>`).exec(html)?.[0]
+    expect(tag).toBeDefined()
+    expect(/aria-describedby="([^"]+)"/.exec(tag!)?.[1]?.split(' ')).toHaveLength(2)
+    // No id twice, and everything that names or describes something is there
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const [, refs] of html.matchAll(/aria-(?:labelledby|describedby)="([^"]+)"/g)) {
+      for (const ref of refs!.split(' ')) expect(ids).toContain(ref)
+    }
+  })
+
+  it('gives them the danger border, unless the control says otherwise', () => {
+    const marked = (html: string) => /data-error="true"|textWrapperError/.test(html)
+    for (const name of ['DatePicker', 'Combobox', 'SingleCombobox', 'ColourInput', 'GlyphPicker'] as const) {
+      expect(marked(renderToStaticMarkup(<Field error="Fix this.">{controls[name]}</Field>)), name).toBe(true)
+      expect(marked(renderToStaticMarkup(<Field>{controls[name]}</Field>)), name).toBe(false)
+    }
+    expect(marked(renderToStaticMarkup(<Field error="Fix this."><DatePicker error={false} /></Field>))).toBe(false)
+  })
+
+  it('names a group of segments that has no label of its own', () => {
+    const segments = (label?: string) => renderToStaticMarkup(
+      <Field label="Play"><SegmentedControl {...(label && { label })} options={[{ value: 'a', label: 'Once' }]} value="a" onChange={nothing} /></Field>,
+    )
+    const labelId = /<label id="([^"]+)"/.exec(segments())![1]
+    expect(segments()).toContain(`aria-labelledby="${labelId}"`)
+    expect(segments('Plays')).not.toContain('aria-labelledby')
   })
 })
 

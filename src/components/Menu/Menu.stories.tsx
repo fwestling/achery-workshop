@@ -52,6 +52,21 @@ export const GroupsAndShortcuts = () => (
   />
 )
 
+/** Anything that opens a page has an `href`, and is a link: it can open in a new tab. */
+export const Links = () => (
+  <Menu
+    title="Christmas"
+    align="start"
+    trigger={<Button variant="outline" glyph="more" aria-label="More actions for Christmas" />}
+    items={[
+      { label: 'Edit list', glyph: 'pencil', href: '#edit' },
+      { label: 'Preview as a buyer', glyph: 'eye', href: '#preview' },
+      { label: 'Duplicate', glyph: 'copy', onPress: nothing },
+      { label: 'Delete…', glyph: 'trash', tone: 'danger', onPress: nothing },
+    ]}
+  />
+)
+
 /** The longer form, where each item has an `id`. */
 export const Default = () => (
   <Menu

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import type { HTMLAttributes } from 'react'
+import { useFieldControl, useFieldLabel } from '../Input/Input'
 import * as styles from './ColourInput.css'
 
 function normalizeHex(raw: string): string | null {
@@ -18,7 +19,7 @@ export interface ColourInputProps {
   value?: string
   /** Called with the new hex colour when the value changes. */
   onChange?: (value: string) => void
-  /** When true, applies error border colouring. Pair with {@link Field} `error` prop. */
+  /** Applies the danger border. Inside a {@link Field}, follows its `error` unless given. */
   error?: boolean
   /** Placeholder shown in the text field when empty. */
   placeholder?: string
@@ -43,12 +44,19 @@ export interface ColourInputProps {
 export const ColourInput = ({
   value = '#000000',
   onChange,
-  error = false,
+  error,
   placeholder = '000000',
   disabled = false,
   className,
   style,
 }: ColourInputProps) => {
+  const ownId = useId()
+  const field = useFieldControl()
+  const labelId = useFieldLabel()
+  const id = field.id ?? ownId
+  const invalid = error ?? !!field['aria-invalid']
+  // Two controls for one label: each is heard as the label, then which of the two it is
+  const named = (own: string) => (labelId ? { 'aria-labelledby': `${labelId} ${own}` } : {})
   const [textValue, setTextValue] = useState(value.replace(/^#/, ''))
 
   useEffect(() => {
@@ -85,8 +93,11 @@ export const ColourInput = ({
         disabled={disabled}
         onChange={(e) => handleSwatchChange(e.target.value)}
         className={styles.swatch}
+        id={`${id}-swatch`}
+        aria-label="Colour picker"
+        {...named(`${id}-swatch`)}
       />
-      <div className={[styles.textWrapper, error && styles.textWrapperError].filter(Boolean).join(' ')}>
+      <div className={[styles.textWrapper, invalid && styles.textWrapperError].filter(Boolean).join(' ')}>
         <span className={styles.prefix} aria-hidden="true">#</span>
         <input
           type="text"
@@ -98,6 +109,9 @@ export const ColourInput = ({
           maxLength={7}
           className={styles.textInput}
           aria-label="Hex colour"
+          {...field}
+          id={id}
+          {...named(id)}
           spellCheck={false}
           autoComplete="off"
         />

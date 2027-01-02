@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { Glyph } from '../../glyphs/Glyph'
+import { Button } from '../Button/Button'
 import { Checkbox } from '../Checkbox/Checkbox'
 import { Toggle } from '../Toggle/Toggle'
 import { ListRow } from './ListRow'
+import { RowList } from './RowList'
 
 const nothing = () => {}
 
@@ -60,4 +62,29 @@ export const Leading: Story = {
       </div>
     )
   },
+}
+
+/** On a phone a `stacked` control goes under the words, and `more` stays beside them. */
+export const Stacked: Story = {
+  render: () => (
+    <div>
+      <ListRow stacked title="A cast-iron pan" detail="24 cm · Group gift, 2 in" control={<Button variant="outline">Join group</Button>} more={[{ label: 'Leave group…', glyph: 'undo', onPress: nothing }]} />
+      <ListRow stacked title="Wool socks" detail="Size 42" control={<Button variant="outline">Claim</Button>} />
+    </div>
+  ),
+}
+
+const Gift = ({ title, price }: { title: string; price: string }) => (
+  <div><ListRow title={title} value={price} href={`#${title}`} /></div>
+)
+
+/** Rows from a component of the app's own go in a `RowList`, which draws their lines and is announced as a list. */
+export const OwnRows: Story = {
+  render: () => (
+    <RowList>
+      <Gift title="Wool socks" price="$25" />
+      <Gift title="A cast-iron pan" price="$80" />
+      <Gift title="Field guide to ferns" price="$35" />
+    </RowList>
+  ),
 }

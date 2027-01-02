@@ -3,12 +3,18 @@ import { Fragment, useRef, useState, type ReactElement, type ReactNode } from 'r
 import { Glyph } from '../../glyphs/Glyph'
 import type { GlyphName } from '../../glyphs/index'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import type { ActionTarget } from '../../internal/ActionButton'
+import { useLinkComponent, type LinkComponent } from '../../internal/link'
 import { Sheet } from '../../internal/Sheet'
 import { PHONE } from '../../theme/breakpoints'
+import { buttonMarker } from '../Button/buttonMarker.css'
 import * as styles from './Menu.css'
 
-/** One thing a {@link Menu} can do. A native `ActionSheetItem` fits here too, so both can use one list. */
-export interface MenuAction {
+/**
+ * One thing a {@link Menu} can do. `onPress` does it; an `href` in its place makes it a link, for anything that opens a
+ * page. A native `ActionSheetItem` fits here too, so both can use one list.
+ */
+export type MenuAction = ActionTarget & {
   /** A verb, in sentence case: "Rename". End it with "…" when something will be asked first. */
   label: string
   /** Either every item in a group has one, or none does. */
@@ -19,7 +25,6 @@ export interface MenuAction {
   tone?: 'danger'
   /** Why it can't be done now, which shows under the label. Leave the item out unless people would look for it. */
   disabled?: string
-  onPress: () => void
 }
 
 /** Actions under a small heading. A hairline separates it from what is around it. */
@@ -70,6 +75,8 @@ export interface MenuProps {
   side?: 'top' | 'bottom' | 'left' | 'right'
   /** Alignment of the menu relative to the trigger. */
   align?: 'start' | 'center' | 'end'
+  /** A router's link for the items with an `href`. Inside `AppShell` it's the shell's. */
+  renderLink?: LinkComponent
   className?: string
 }
 
@@ -81,7 +88,9 @@ interface Row {
   danger: boolean
   disabled: boolean
   reason: string | undefined
-  run: () => void
+  /** Where it goes, unless it's off. */
+  href: string | undefined
+  run: (() => void) | undefined
 }
 interface Block {
   heading?: string
@@ -92,11 +101,12 @@ const rowOf = (item: MenuAction | MenuItemDef, key: string): Row =>
   'onSelect' in item
     ? {
         key: item.id, label: item.label, glyph: item.glyph, shortcut: undefined, danger: item.danger ?? false,
-        disabled: item.disabled ?? false, reason: undefined, run: item.onSelect,
+        disabled: item.disabled ?? false, reason: undefined, href: undefined, run: item.onSelect,
       }
     : {
         key, label: item.label, glyph: item.glyph, shortcut: item.shortcut, danger: item.tone === 'danger',
-        disabled: item.disabled !== undefined, reason: item.disabled, run: item.onPress,
+        disabled: item.disabled !== undefined, reason: item.disabled,
+        href: item.disabled === undefined ? item.href : undefined, run: item.onPress,
       }
 
 /** The list as blocks with a hairline between them: at each group, each separator, and before a `tone: 'danger'`. */
@@ -113,7 +123,7 @@ const blocksOf = (items: MenuProps['items']): Block[] => {
       blocks.push({ heading: item.group, rows: item.items.map((action, j) => rowOf(action, `${i}-${j}`)) })
       open = undefined
     } else {
-      if ('onPress' in item && item.tone === 'danger' && !open?.rows.at(-1)?.danger) open = undefined
+      if (!('onSelect' in item) && item.tone === 'danger' && !open?.rows.at(-1)?.danger) open = undefined
       add(rowOf(item, String(i)))
     }
   })
@@ -140,10 +150,11 @@ const blocksOf = (items: MenuProps['items']): Block[] => {
  * />
  * ```
  */
-export function Menu({ trigger, items, title = 'Actions', header, side = 'bottom', align = 'end', className }: MenuProps) {
+export function Menu({ trigger, items, title = 'Actions', header, side = 'bottom', align = 'end', renderLink, className }: MenuProps) {
   const phone = useMediaQuery(PHONE)
+  const Link = useLinkComponent(renderLink)
   const blocks = blocksOf(items)
-  if (phone) return <MenuSheet trigger={trigger} title={title} header={header} blocks={blocks} />
+  if (phone) return <MenuSheet trigger={trigger} title={title} header={header} blocks={blocks} Link={Link} />
 
   return (
     <RadixDropdownMenu.Root>
@@ -167,24 +178,32 @@ export function Menu({ trigger, items, title = 'Actions', header, side = 'bottom
                 {block.heading && (
                   <RadixDropdownMenu.Label className={styles.groupLabel}>{block.heading}</RadixDropdownMenu.Label>
                 )}
-                {block.rows.map((row) => (
-                  <RadixDropdownMenu.Item
-                    key={row.key}
-                    // One with a reason can still be reached, so the reason can be read
-                    disabled={row.disabled && !row.reason}
-                    aria-disabled={row.disabled || undefined}
-                    data-off={row.disabled || undefined}
-                    onSelect={(event) => {
-                      if (row.disabled) event.preventDefault()
-                      else row.run()
-                    }}
-                    className={[styles.item, row.danger ? styles.itemDanger : ''].filter(Boolean).join(' ')}
-                  >
-                    {row.glyph && <Glyph name={row.glyph} size={16} className={styles.itemGlyph} aria-hidden="true" />}
-                    <RowLabel row={row} />
-                    {row.shortcut && <span className={styles.shortcut}>{row.shortcut}</span>}
-                  </RadixDropdownMenu.Item>
-                ))}
+                {block.rows.map((row) => {
+                  const content = (
+                    <>
+                      {row.glyph && <Glyph name={row.glyph} size={16} className={styles.itemGlyph} aria-hidden="true" />}
+                      <RowLabel row={row} />
+                      {row.shortcut && <span className={styles.shortcut}>{row.shortcut}</span>}
+                    </>
+                  )
+                  return (
+                    <RadixDropdownMenu.Item
+                      key={row.key}
+                      // One with a reason can still be reached, so the reason can be read
+                      disabled={row.disabled && !row.reason}
+                      aria-disabled={row.disabled || undefined}
+                      data-off={row.disabled || undefined}
+                      onSelect={(event) => {
+                        if (row.disabled) event.preventDefault()
+                        else row.run?.()
+                      }}
+                      className={rowClass(styles.item, row)}
+                      asChild={row.href !== undefined}
+                    >
+                      {row.href !== undefined ? <Link href={row.href}>{content}</Link> : content}
+                    </RadixDropdownMenu.Item>
+                  )
+                })}
               </RadixDropdownMenu.Group>
             </Fragment>
           ))}
@@ -193,6 +212,10 @@ export function Menu({ trigger, items, title = 'Actions', header, side = 'bottom
     </RadixDropdownMenu.Root>
   )
 }
+
+/** `buttonMarker` keeps the theme's underline for links in text off one that is a row. */
+const rowClass = (base: string, row: Row) =>
+  [base, row.danger ? styles.itemDanger : '', row.href !== undefined ? buttonMarker : ''].filter(Boolean).join(' ')
 
 const RowLabel = ({ row }: { row: Row }) =>
   row.reason ? (
@@ -204,7 +227,13 @@ const RowLabel = ({ row }: { row: Row }) =>
     <>{row.label}</>
   )
 
-const MenuSheet = ({ trigger, title, header, blocks }: { trigger: ReactNode; title: string; header: ReactNode; blocks: Block[] }) => {
+const MenuSheet = ({ trigger, title, header, blocks, Link }: {
+  trigger: ReactNode
+  title: string
+  header: ReactNode
+  blocks: Block[]
+  Link: LinkComponent | 'a'
+}) => {
   const [open, setOpen] = useState(false)
   // Done once the sheet has closed, so a dialog it opens gives focus back to the button and not to a row that has gone
   const chosen = useRef<(() => void) | null>(null)
@@ -222,18 +251,29 @@ const MenuSheet = ({ trigger, title, header, blocks }: { trigger: ReactNode; tit
     >
       {header && <div className={styles.sheetHeader}>{header}</div>}
       {blocks.map((block, i) => (
-        <div key={i} className={styles.sheetBlock} role="group" aria-label={block.heading}>
+        <div
+          key={i}
+          className={styles.sheetBlock}
+          role="group"
+          aria-label={block.heading}
+          onClick={(event) => { if ((event.target as Element).closest('a')) setOpen(false) }}
+        >
           {block.heading && <div className={styles.sheetLabel} aria-hidden="true">{block.heading}</div>}
-          {block.rows.map((row) => (
+          {block.rows.map((row) => row.href !== undefined ? (
+            <Link key={row.key} href={row.href} className={rowClass(styles.sheetRow, row)}>
+              {row.glyph && <Glyph name={row.glyph} size={20} className={styles.itemGlyph} aria-hidden="true" />}
+              <RowLabel row={row} />
+            </Link>
+          ) : (
             <button
               key={row.key}
               type="button"
               aria-disabled={row.disabled || undefined}
               data-off={row.disabled || undefined}
-              className={[styles.sheetRow, row.danger ? styles.itemDanger : ''].filter(Boolean).join(' ')}
+              className={rowClass(styles.sheetRow, row)}
               onClick={() => {
                 if (row.disabled) return
-                chosen.current = row.run
+                chosen.current = row.run ?? null
                 setOpen(false)
               }}
             >
