@@ -37,6 +37,16 @@ export const Default: Story = {
   ),
 }
 
+/** An `action` with an `href` is a link, for anything that opens a page. */
+export const LinkedAction: Story = {
+  render: () => (
+    <Section title="Script" action={{ label: 'Open the graph', href: '#graph' }}>
+      <ListRow title="Opening" detail="12 lines" href="#opening" />
+      <ListRow title="The bargain" detail="31 lines" href="#bargain" />
+    </Section>
+  ),
+}
+
 /** A settings page: one column of sections, 720px wide, saved as you go. The theme here is only for show. */
 export const SettingsPage: Story = {
   render: () => {
@@ -62,7 +72,7 @@ export const SettingsPage: Story = {
         </Section>
         <Section title="Account">
           <ListRow title="Signed in as" detail="robin@example.com" control={<Button variant="outline">Sign out</Button>} />
-          <ListRow title="Delete account…" tone="danger" onPress={() => {}} />
+          <ListRow title="Delete account…" tone="danger" href="#delete-account" />
         </Section>
       </div>
     )

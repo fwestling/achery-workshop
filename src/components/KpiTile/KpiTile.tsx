@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useLinkComponent, type LinkComponent } from '../../internal/link'
 import { Card } from '../Card/Card'
 import { Eyebrow } from '../Eyebrow/Eyebrow'
 import { Badge } from '../Badge/Badge'
@@ -26,8 +27,12 @@ export interface KpiTileProps {
   deltaTone?: SparklineTone
   /** Data points passed to the internal Sparkline. */
   sparkData?: number[]
-  /** Makes the tile a clickable button. */
+  /** Opens a page: the tile is then a real link, which can be opened in a new tab. */
+  href?: string
+  /** Makes the tile a button. Use `href` for anything that opens a page. */
   onClick?: () => void
+  /** A router's link for `href`. Inside `AppShell` it's the shell's. */
+  renderLink?: LinkComponent
   /**
    * When true, renders skeleton placeholders in place of the value and delta.
    * The card shell stays in place so the layout doesn't shift when data arrives.
@@ -48,7 +53,7 @@ export interface KpiTileProps {
  *   delta="+$340 vs last month"
  *   deltaTone="positive"
  *   sparkData={[3200, 3500, 3800, 4200]}
- *   onClick={() => navigate('/income')}
+ *   href="/income"
  * />
  * ```
  */
@@ -58,10 +63,13 @@ export function KpiTile({
   delta,
   deltaTone = 'neutral',
   sparkData,
+  href,
   onClick,
+  renderLink,
   loading = false,
   className,
 }: KpiTileProps) {
+  const Link = useLinkComponent(renderLink)
   const inner: ReactNode = (
     <Card variant="stamp" padding="md" {...(className !== undefined ? { className } : {})}>
       <div className={styles.inner}>
@@ -87,6 +95,8 @@ export function KpiTile({
       </div>
     </Card>
   )
+
+  if (href !== undefined) return <Link href={href} className={`${styles.wrapper} ${styles.link}`}>{inner}</Link>
 
   if (onClick) {
     return (

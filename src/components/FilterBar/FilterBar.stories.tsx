@@ -106,6 +106,31 @@ export const Typed: Story = { render: () => <TypedExample /> }
 /** With a typed filter past the fourth, "More filters" lays them all out. */
 export const MoreFilters: Story = { render: () => <TypedExample behindMore /> }
 
+const orders = {
+  newest: { label: 'Newest', compare: (a, b) => b.on.localeCompare(a.on) },
+  amount: { label: 'Largest amount', compare: (a, b) => b.amount - a.amount },
+  to: { label: 'Paid to, A to Z', compare: (a, b) => a.to.localeCompare(b.to) },
+} satisfies Record<string, { label: string; compare: (a: typeof payments[number], b: typeof payments[number]) => number }>
+
+const SortExample = () => {
+  const [sort, setSort] = useState('newest')
+  const [by, setBy] = useState<string>()
+  const shown = payments.filter((p) => !by || p.by === by).sort(orders[sort as keyof typeof orders].compare)
+  return (
+    <>
+      <FilterBar
+        filters={[{ key: 'by', label: 'Method', value: by, onChange: (v) => setBy(v as string | undefined), options: named(['card', 'Card'], ['transfer', 'Transfer']) }]}
+        sort={{ value: sort, onChange: setSort, options: Object.entries(orders).map(([value, { label }]) => ({ value, label })) }}
+        count={{ showing: shown.length, total: payments.length, noun: ['payment', 'payments'] }}
+      />
+      <p style={{ margin: 0, fontSize: 14 }}>{shown.map((p) => p.to).join(', ')}</p>
+    </>
+  )
+}
+
+/** For rows and cards, `sort` is last. A `Table` sorts by its column headers, so there it’s only for phones, with `phoneOnly`. */
+export const Sorted: Story = { render: () => <SortExample /> }
+
 /** With rows selected, what can be done with them takes the filters' place, at the same height. */
 export const RowsSelected: Story = {
   render: () => {

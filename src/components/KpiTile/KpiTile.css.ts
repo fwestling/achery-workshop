@@ -18,6 +18,13 @@ export const wrapper = style({
   },
 })
 
+// A tile is pressed as a whole, so its text isn't underlined
+export const link = style({
+  selectors: {
+    '[data-achery-root] &&': { color: vars.color.fg, textDecoration: 'none' },
+  },
+})
+
 // VE doesn't allow child selectors (`& > *`), so use globalStyle.
 // The card is as tall as the button, which a grid stretches to the row.
 globalStyle(`${wrapper} > *`, { flexGrow: 1 })

@@ -1,2 +1,5 @@
 export { ToastProvider, useToast } from './Toast'
-export type { ToastData, ToastProviderProps } from './Toast'
+export type { ToastData, ToastLink, ToastProviderProps } from './Toast'
+export { useUndoToast } from './UndoToast'
+export type { UndoToastOptions } from './UndoToast'
+export * from './UndoToast'

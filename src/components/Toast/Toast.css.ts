@@ -43,6 +43,10 @@ export const toast = style({
   },
 })
 
+// One line: what happened, then what can be done about it
+export const withLink = style({ gridTemplateColumns: '1fr auto auto', alignItems: 'center', columnGap: vars.space.sp5 })
+export const toastLink = style({ gap: vars.space.sp3, fontWeight: 600 })
+
 export const toastTitle = style({
   fontFamily: vars.font.body,
   fontSize: '13px',

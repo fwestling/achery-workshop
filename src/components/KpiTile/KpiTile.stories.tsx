@@ -23,6 +23,11 @@ export const WithSparkline: Story = {
   args: { label: 'Total Income', value: '$4,200', sparkData: spark, deltaTone: 'positive' },
 }
 
+/** A tile that opens a page is a link, so it can open in a new tab. */
+export const Link: Story = {
+  args: { label: 'Lint errors', value: '3', delta: '2 new', deltaTone: 'negative', href: '#lint' },
+}
+
 export const Clickable: Story = {
   args: {
     label: 'Total Income',
@@ -62,7 +67,7 @@ export const LoadingRow: Story = {
 export const Row: Story = {
   render: () => (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, width: '100%' }}>
-      <KpiTile label="Unfinished" value="12" onClick={() => alert('tile clicked')} />
+      <KpiTile label="Unfinished" value="12" href="#unfinished" />
       <KpiTile label="Words" value="48,210" delta="+1,340 this week" deltaTone="positive" />
       <KpiTile label="Errors" value="3" />
     </div>

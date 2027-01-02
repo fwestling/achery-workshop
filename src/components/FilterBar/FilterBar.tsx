@@ -44,6 +44,12 @@ export interface FilterBarProps {
    * on the bar, and the rest behind "More filters".
    */
   filters?: AnyFilter[]
+  /**
+   * The order it's in: "Sort: newest", last on the bar and in the sheet on a phone. It isn't a filter, so it doesn't
+   * count as one and isn't cleared. A `Table` sorts by its column headers, which go when it turns into rows on a phone:
+   * `phoneOnly` shows this only then.
+   */
+  sort?: { value?: string | undefined; options: { value: string; label: string }[]; onChange: (value: string) => void; phoneOnly?: boolean } | undefined
   /** How the list is shown, such as rows or cards. */
   view?: { value: string; options: { value: string; label: string; glyph: GlyphName }[]; onChange: (value: string) => void }
   /** How many are showing, which is read out as it changes. `noun` is `['location', 'locations']`. */
@@ -95,7 +101,7 @@ const choose = (filter: Filter, value: string | undefined) => {
  * />
  * ```
  */
-export function FilterBar({ search, filters = [], view, count, selection, onClear, className }: FilterBarProps) {
+export function FilterBar({ search, filters = [], sort, view, count, selection, onClear, className }: FilterBarProps) {
   const phone = useMediaQuery(PHONE)
   const countRef = useRef<HTMLParagraphElement>(null)
   const { showing, total, noun } = count
@@ -120,12 +126,13 @@ export function FilterBar({ search, filters = [], view, count, selection, onClea
         <div className={styles.bar} role="search" aria-label={`Find ${noun[1]}`}>
           {search && <Search {...search} />}
           {phone ? (
-            (filters.length > 0 || view) && <FilterSheet filters={filters} view={view} done={`Show ${showing} ${nounFor(showing)}`} />
+            (filters.length > 0 || sort || view) && <FilterSheet filters={filters} sort={sort} view={view} done={`Show ${showing} ${nounFor(showing)}`} />
           ) : (
             <>
               {filters.slice(0, ON_BAR).map((filter) =>
                 isTyped(filter) ? <TypedButton key={filter.key} filter={filter} /> : <FilterButton key={filter.key} filter={filter} />)}
               {filters.length > ON_BAR && <MoreFilters filters={filters.slice(ON_BAR)} />}
+              {sort && !sort.phoneOnly && <SortButton {...sort} />}
               {view && <View {...view} />}
             </>
           )}
@@ -183,6 +190,30 @@ const FilterButton = ({ filter }: { filter: Filter }) => (
     </RadixMenu.Portal>
   </RadixMenu.Root>
 )
+
+/** "Newest" in the menu, and "Sort: newest" on the button. An abbreviation such as "ABV" keeps its capitals. */
+const midSentence = (label: string) => (/^\p{Lu}\p{Lu}/u.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1))
+
+const SortButton = ({ value, options, onChange }: NonNullable<FilterBarProps['sort']>) => {
+  const chosen = options.find((option) => option.value === value)
+  return (
+    <RadixMenu.Root>
+      <RadixMenu.Trigger className={styles.filter}>
+        <span>Sort{chosen && <>: <b className={styles.chosen}>{midSentence(chosen.label)}</b></>}</span>
+        <Glyph name="chevron-down" size={14} aria-hidden="true" />
+      </RadixMenu.Trigger>
+      <RadixMenu.Portal>
+        <RadixMenu.Content align="start" sideOffset={6} collisionPadding={8} className={menuStyles.content} aria-label="Sort">
+          <RadixMenu.RadioGroup value={value ?? ''} onValueChange={onChange}>
+            {options.map((option) => (
+              <RadixMenu.RadioItem key={option.value} value={option.value} className={menuStyles.item}>{option.label}<Mark /></RadixMenu.RadioItem>
+            ))}
+          </RadixMenu.RadioGroup>
+        </RadixMenu.Content>
+      </RadixMenu.Portal>
+    </RadixMenu.Root>
+  )
+}
 
 /** Fields in a panel under the button. A menu can't hold them: it takes the keys. */
 const TypedButton = ({ filter }: { filter: TypedFilter }) => {
@@ -324,10 +355,16 @@ const LaidTyped = ({ filter, pending, onDone }: { filter: TypedFilter; pending: 
   )
 }
 
-const FilterSheet = ({ filters, view, done }: { filters: AnyFilter[]; view: FilterBarProps['view']; done: string }) => {
+const FilterSheet = ({ filters, sort, view, done }: {
+  filters: AnyFilter[]
+  sort: FilterBarProps['sort']
+  view: FilterBarProps['view']
+  done: string
+}) => {
   const [open, setOpen] = useState(false)
   const pending = usePending()
   const on = filters.filter(isOn).length
+  const name = filters.length === 0 && sort ? 'Sort' : 'Filter'
   const change = (next: boolean) => {
     if (!next) pending.flush()
     setOpen(next)
@@ -336,17 +373,18 @@ const FilterSheet = ({ filters, view, done }: { filters: AnyFilter[]; view: Filt
     <Sheet
       open={open}
       onOpenChange={change}
-      title="Filter"
+      title={name === 'Filter' && sort ? 'Filter and sort' : name}
       trigger={
         <button type="button" className={styles.filter} data-on={on > 0 || undefined} aria-label={on > 0 ? `Filter, ${on} on` : undefined}>
-          <Glyph name="filter" size={18} aria-hidden="true" />
-          <span>Filter{on > 0 && <b className={styles.chosen}> {on}</b>}</span>
+          <Glyph name={name === 'Sort' ? 'sort' : 'filter'} size={18} aria-hidden="true" />
+          <span>{name}{on > 0 && <b className={styles.chosen}> {on}</b>}</span>
         </button>
       }
       footer={<Button type="button" variant="primary" size="lg" className={styles.done} onClick={() => change(false)}>{done}</Button>}
     >
       <div className={styles.sheet}>
         <Laid filters={filters} pending={pending} onDone={() => change(false)} />
+        {sort && <Chips label="Sort" options={sort.options} isOn={(value) => value === sort.value} onPress={(value) => { if (value !== undefined) sort.onChange(value) }} />}
         {view && <Chips label="View" options={view.options} isOn={(value) => value === view.value} onPress={(value) => { if (value) view.onChange(value) }} />}
       </div>
     </Sheet>

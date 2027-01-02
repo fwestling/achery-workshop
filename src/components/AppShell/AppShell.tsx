@@ -12,6 +12,7 @@ import { SaveBar, type SaveBarProps } from '../SaveBar/SaveBar'
 import { Sidebar, type NavItemDef } from '../Sidebar/Sidebar'
 import * as sidebarStyles from '../Sidebar/Sidebar.css'
 import * as styles from './AppShell.css'
+import { PageFrameProvider, usePageFrames } from './pageFrame'
 
 /** A page in an {@link AppShell}'s navigation. */
 export interface NavItem {
@@ -54,10 +55,13 @@ export interface AppShellProps {
   banner?: ReactNode
   /**
    * How wide the content gets: `text` 720px for forms, settings and reading; `page` 960px; `wide` 1280px for tables
-   * with many columns; `full` for photos, maps and graphs.
+   * with many columns; `full` for photos, maps and graphs. A page inside a router's layout sets this, and the three
+   * below, with {@link usePageFrame}.
    * @default 'page'
    */
-  width?: 'text' | 'page' | 'wide' | 'full'
+  width?: 'text' | 'page' | 'wide' | 'full' | undefined
+  /** No padding, for a page that draws to the edges. @default true for `document`, otherwise false */
+  flush?: boolean | undefined
   /** The bar for unsaved changes, while there are any. */
   pinned?: SaveBarProps | undefined
   /** A `SidePanel`, while one is open. From 900px it sits beside the content; below that it covers it. */
@@ -105,7 +109,8 @@ const useHeight = (ref: RefObject<HTMLElement | null>, present: boolean, onHeigh
 
 /**
  * The frame for every page of a web app: the top bar, the navigation, a place for a banner, the content column and the
- * bar for unsaved changes. A page gives it content and picks a width, and adds no page padding of its own.
+ * bar for unsaved changes. A page gives it content and picks a width, and adds no page padding of its own. Where a
+ * router puts the page inside the shell, it picks with {@link usePageFrame}.
  *
  * Below 900px the navigation is a drawer, search is a button, and the switcher and help move into the drawer.
  *
@@ -127,8 +132,16 @@ const useHeight = (ref: RefObject<HTMLElement | null>, present: boolean, onHeigh
  */
 export function AppShell({
   variant = 'sidebar', app, nav, settings, current, tree, switcher, onSearch, searchLabel = 'Search', onHelp, account,
-  banner, width = 'page', pinned, panel, hideable = false, renderLink, children,
+  banner, width: ownWidth = 'page', flush: ownFlush = variant === 'document', pinned: ownPinned, panel: ownPanel,
+  hideable = false, renderLink, children,
 }: AppShellProps) {
+  const { set: setPageFrame, asked } = usePageFrames()
+  const width = asked('width')?.value ?? ownWidth
+  const flush = asked('flush')?.value ?? ownFlush
+  const fromPage = asked('pinned')
+  const pinned = fromPage?.value ?? ownPinned
+  const fromPanel = asked('panel')
+  const panel = fromPanel ? fromPanel.value : ownPanel
   const wide = useMediaQuery(WIDE)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [hidden, setHidden] = useState(readHidden)
@@ -261,11 +274,18 @@ export function AppShell({
               ref={mainRef}
               id="achery-main"
               tabIndex={-1}
-              className={[styles.main, variant === 'document' ? styles.mainFlush : undefined].filter(Boolean).join(' ')}
+              className={[styles.main, flush ? styles.mainFlush : undefined].filter(Boolean).join(' ')}
             >
-              <div className={[styles.width[width], inTop ? styles.centred : undefined].filter(Boolean).join(' ')}>{children}</div>
+              <div className={[styles.width[width], inTop ? styles.centred : undefined].filter(Boolean).join(' ')}>
+                <PageFrameProvider value={setPageFrame}>{children}</PageFrameProvider>
+              </div>
             </main>
-            {pinned && <div ref={pinnedRef} className={styles.pinned}><SaveBar {...pinned} /></div>}
+            {pinned && (
+              <div ref={pinnedRef} className={styles.pinned}>
+                {/* A bar of its own for each page, so one page's failed save isn't shown on the next */}
+                <SaveBar key={fromPage?.id ?? 'shell'} {...pinned} />
+              </div>
+            )}
           </div>
           {panel && <div className={styles.panel}>{panel}</div>}
         </div>

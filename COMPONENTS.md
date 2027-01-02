@@ -422,10 +422,28 @@ import { ToastProvider, useToast } from 'achery-ui'
 // Anywhere in the tree
 const { toast } = useToast()
 toast({ title: 'Saved.' })
-toast({ title: 'Error', description: 'Detail', duration: 0, action: <Button>Retry</Button> })
+toast({ title: '“Oil the bench” added to tomorrow', action: { label: 'Open', onPress: openTomorrow } })
+toast({ title: 'Couldn’t turn off sharing. It’s still on.', kind: 'failed' })
 ```
 
-`duration: 0` keeps the toast on screen until dismissed.
+| Option | Notes |
+|---|---|
+| `title`, `description?` | One line says most things |
+| `kind` | `failed` stays 8 seconds |
+| `action` | `{ label, onPress }` is a link at the end of the line. Pressing it closes the toast, once its promise settles, and the toast stays 6 seconds. An element goes under the text instead, and doesn't close it |
+| `duration` | 4000 unless the above say otherwise. `0` keeps it until it's dismissed |
+
+It waits while it's pointed at or has the focus, and then has its whole time again.
+
+`useUndoToast()` is for anything that is kept for a while: do it at once, and don't ask first.
+
+```tsx
+const undoToast = useUndoToast()
+await trash(item.id)
+undoToast({ message: `“${item.name}” deleted`, onUndo: () => restore(item.id) })
+```
+
+If `onUndo` rejects, it says "Couldn’t put it back. It’s in the trash." (`failedMessage`). Never offer Undo for something that can't be put back: ask first, with `useConfirm`.
 
 ---
 
@@ -840,7 +858,7 @@ import { KpiTile } from 'achery-ui'
   delta="+$340 vs last month"
   deltaTone="positive"
   sparkData={[3200, 3500, 3800, 4200]}
-  onClick={() => navigate('/income')}
+  href="/income"
 />
 ```
 
@@ -851,7 +869,8 @@ import { KpiTile } from 'achery-ui'
 | `delta` | `string` | — | Delta label shown as a Badge |
 | `deltaTone` | `'positive' \| 'negative' \| 'neutral'` | `'neutral'` | Badge and Sparkline colour |
 | `sparkData` | `number[]` | — | Passed to Sparkline |
-| `onClick` | `() => void` | — | Makes tile a clickable `<button>` |
+| `href` | `string` | — | Opens a page: the tile is a real link, through `renderLink` or the shell's |
+| `onClick` | `() => void` | — | Makes the tile a `<button>`. Use `href` for anything that opens a page |
 | `className` | `string` | — | |
 
 ---
@@ -1146,6 +1165,34 @@ Focus starts on Cancel. It's an `alertdialog`, and the message describes it, so 
 
 ---
 
+## useLeaveGuard
+
+Asks before someone leaves a form with unsaved changes: Save, Discard changes or Keep editing. With nothing changed they just leave. Closing or reloading the tab shows the browser's own warning. It asks; the router does the stopping. Needs a `ConfirmDialogProvider`.
+
+```tsx
+const guard = useLeaveGuard({ changed, message: 'You changed the name and the usual start.', onSave: save })
+
+// TanStack Router. The guard has its own warning for closing the tab, so turn the router's off.
+useBlocker({ shouldBlockFn: async () => !(await guard.mayLeave()), enableBeforeUnload: false })
+
+// Anything else that would lose the changes, such as opening another item in the same page
+if (await guard.mayLeave()) select(next)
+```
+
+| Option | Type | Notes |
+|---|---|---|
+| `changed` | `boolean \| (() => boolean)` | There is something to lose. A function is asked at the moment of leaving, for an answer kept in a ref or a store |
+| `message` | `string` | What changed |
+| `onSave` | `() => Promise<unknown>` | Resolve `false` when a field needs fixing, and they stay on the form. If it rejects, the dialog stays and says so |
+| `onStay` | `() => void` | They chose to keep editing |
+
+| Returns | Notes |
+|---|---|
+| `mayLeave()` | Resolves `true` when it's fine to go. Asks if it has to |
+| `leave(go)` | Goes without asking, for saving or deleting and then navigating at once: `guard.leave(() => navigate({ to: '/jobs' }))` |
+
+---
+
 ## GlyphPicker
 
 A trigger button that opens a searchable popover of every glyph in `GlyphCategories`, grouped by category. Search uses `searchGlyphs`.
@@ -1249,12 +1296,24 @@ import { AppShell } from 'achery-ui'
 | `onHelp` | `() => void` | — | |
 | `banner` | `ReactNode` | — | One `StatusBanner`, under the top bar |
 | `width` | `'text' \| 'page' \| 'wide' \| 'full'` | `'page'` | 720px, 960px, 1280px, or all of it |
+| `flush` | `boolean` | `true` for `document`, else `false` | No padding, for a page that draws to the edges |
 | `pinned` | `SaveBarProps` | — | The bar for unsaved changes, while there are any |
 | `panel` | `ReactNode` | — | A `SidePanel`, while one is open |
 | `hideable` | `boolean` | `false` | Lets people hide the sidebar. It's remembered in this browser |
 | `renderLink` | `LinkComponent` | `<a>` | A router's link, which `PageHeader`, `Table`, `ListRow` and `ListCard` inside use too |
 
 The window scrolls, and the bars stay put. "Skip to content" is the first thing Tab reaches.
+
+With a router, the shell is in a layout and the page is inside it. The page sets `width`, `flush`, `pinned` and `panel` with `usePageFrame`, over the shell's own props, and they go when the page does:
+
+```tsx
+const ProjectSettings = () => {
+  usePageFrame({ width: 'text', pinned: changed ? { onSave: save, onDiscard: reset } : undefined })
+  return <PageHeader title="Settings" />
+}
+```
+
+Call it on every render, so that Save saves the newest draft. Several can be open at once, such as a page and a form on it: each says only what it needs, and the innermost wins. Outside an `AppShell` it does nothing. The shell draws the `panel`, so it can't use a context that the page itself provides.
 
 ---
 
@@ -1302,6 +1361,7 @@ One row above a list for finding things in it: search, then filters, then how th
 | `count` | `{ showing, total, noun: [one, many] }` | — | required; read out as it changes |
 | `search` | `{ value, onChange, placeholder }` | — | `onChange` comes 200ms after the last key |
 | `filters` | `AnyFilter[]` | `[]` | See below. Any past the fourth are behind "More filters" |
+| `sort` | `{ value?, options, onChange, phoneOnly? }` | — | "Sort: newest", last on the bar. It isn't a filter: it doesn't count as one and isn't cleared |
 | `view` | `{ value, options, onChange }` | — | Rows or cards; each option has a `label` and a `glyph` |
 | `selection` | `{ count, actions: MenuItem[], onClear }` | — | While rows are selected, takes the filters' place |
 | `onClear` | `() => void` | — | Clears everything in one go, for filters kept in the address |
@@ -1324,6 +1384,13 @@ filters={[
 ```
 
 Both ends of a range are included, and either can be left out. `onChange` comes 200ms after the last key, or when the panel closes, and with `undefined` once it's empty. A range the wrong way round says so and is still sent: nothing matches it.
+
+A `Table` sorts by its column headers, but they go when it turns into rows on a phone. Give the bar the same sorting with `phoneOnly`:
+
+```tsx
+<FilterBar sort={{ phoneOnly: true, value: sort, onChange: setSort, options: [{ value: 'name', label: 'Name' }, { value: 'words', label: 'Most words' }] }} … />
+<Table sortKey={sort} sortDir={sort === 'words' ? 'desc' : 'asc'} onSortChange={…} … />
+```
 
 Keep the filters in the page's address, so that Back, reload and a shared link keep them. Below 600px the filters and the view are in a sheet behind one button.
 
@@ -1407,7 +1474,8 @@ A titled block of a page: a small-caps label with a hairline running to the edge
 | `title` | `string` | — | required; in sentence case |
 | `caption` | `string` | — | One sentence |
 | `count` | `number` | — | After the hairline |
-| `action` | `{ label, onPress }` | — | One text action, after the hairline. Not with `count` |
+| `action` | `{ label, onPress }` or `{ label, href }` | — | One text action, after the hairline. With `href` it's a link, for anything that opens a page. Not with `count` |
+| `renderLink` | `LinkComponent` | the shell's | For `action` |
 
 ---
 
@@ -1469,9 +1537,48 @@ For an administrator's notice from `achery-control`, `info` is `note`, `warn` is
 
 ---
 
+## WarnNote
+
+A caution in running text, directly under the control it is about: a consequence of something the person chose, or is about to. One sentence, one per section. For something going wrong now, use `StatusBanner`.
+
+```tsx
+<ListRow title="Anyone with the link" control={<Toggle … />} />
+<WarnNote>Anyone with the link can see this list and claim items.</WarnNote>
+```
+
+---
+
+## DeleteAccount
+
+The one page every app uses for deleting an account: what goes, what stays, a copy first, then typing DELETE. Opened from the last row of Settings, at an address of its own.
+
+```tsx
+<DeleteAccount
+  back={{ label: 'Settings', href: '/settings' }}
+  goes={['Your 6 lists and 34 items', 'Claims you made on other people’s lists']}
+  stays={['Lists other people shared with you', 'Your Achery sign-in, which other Achery apps use. To remove it too, email privacy@achery.dev.']}
+  onExport={downloadCsv} exportDetail="Lists and items, as a CSV file"
+  onDelete={async () => { await deleteAccount(); await signOut() }} />
+```
+
+| Prop | Type | Notes |
+|---|---|---|
+| `goes`, `stays` | `ReactNode[]` | required; real counts. `stays` always includes their Achery sign-in |
+| `onDelete` | `() => Promise<void>` | required; deletes it, then signs out |
+| `onExport` or `exportHref` | `() => Promise<void>` or `string` | "Download a copy": makes it, or opens the page for it |
+| `exportDetail` | `string` | What the copy is |
+| `blocked` | `{ reason, action }` | Someone has to take over first. `action` replaces the delete button |
+| `failedMessage` | `string \| (error) => string` | "Couldn’t delete your account. Nothing was deleted." |
+| `back` | `{ label, href }` | Where it was opened from |
+| `renderLink` | `LinkComponent` | The shell's, unless given |
+
+It is the whole page, with its own `PageHeader`, and makes the `AppShell` around it `text` wide. Typing DELETE, in any capitals, replaces a second dialog. Without a connection it says so. Afterwards go to sign-in, with a toast: "Your account was deleted."
+
+---
+
 ## SaveBar
 
-The bar at the bottom of an edit page while it has unsaved changes. Pass its props as `AppShell`'s `pinned`. Ctrl S and ⌘S save too.
+The bar at the bottom of an edit page while it has unsaved changes. Pass its props as `AppShell`'s `pinned`, or from inside a page with `usePageFrame`. Ctrl S and ⌘S save too.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
