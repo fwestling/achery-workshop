@@ -89,12 +89,16 @@ export const textarea = style([inputBase, {
   minHeight: '80px',
 }])
 
+const chevronStroke = `transparent calc(50% - 0.7px), ${vars.color.fg2} calc(50% - 0.7px) calc(50% + 0.7px), transparent calc(50% + 0.7px)`
+
 export const selectInput = style([inputBase, {
   appearance: 'none',
   paddingRight: '28px',
-  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
+  // The chevron's two strokes, overlapping by 1px so they join. An SVG image here couldn't take the theme's colour.
+  backgroundImage: `linear-gradient(45deg, ${chevronStroke}), linear-gradient(-45deg, ${chevronStroke})`,
   backgroundRepeat: 'no-repeat',
-  backgroundPosition: 'right 8px center',
+  backgroundSize: '6px 6px',
+  backgroundPosition: 'right 13px center, right 8px center',
   cursor: 'pointer',
 }])
 

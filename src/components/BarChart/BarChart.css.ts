@@ -148,17 +148,3 @@ export const tooltipRow = style({ display: 'flex', alignItems: 'center', gap: va
 export const key = style({ width: 10, height: 2, borderRadius: 1, flexShrink: 0 })
 
 export const tooltipValue = style({ color: vars.color.fg, fontWeight: 600, fontVariantNumeric: 'tabular-nums' })
-
-// ─── The table view (for assistive technology) ────────────────────────────────
-
-export const srOnly = style({
-  position: 'absolute',
-  width: 1,
-  height: 1,
-  padding: 0,
-  margin: -1,
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-  border: 0,
-})

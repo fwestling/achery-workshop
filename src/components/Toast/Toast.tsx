@@ -1,4 +1,4 @@
-import { useState, useCallback, createContext, useContext } from 'react'
+import { useState, useCallback, useRef, createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Glyph } from '../../glyphs/Glyph'
@@ -81,9 +81,10 @@ export interface ToastProviderProps {
  */
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastData[]>([])
+  const lastId = useRef(0)
 
   const toast = useCallback((data: Omit<ToastData, 'id'>) => {
-    const id = String(Date.now())
+    const id = String(++lastId.current)
     setToasts(prev => [...prev, { ...data, id }])
     const duration = data.duration ?? 4000
     if (duration > 0) {

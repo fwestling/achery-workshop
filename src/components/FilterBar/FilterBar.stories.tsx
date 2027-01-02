@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
-import { FilterBar, type Filter } from './FilterBar'
+import { FilterBar, type AnyFilter, type Filter, type FilterRange } from './FilterBar'
 
 const meta = {
   title: 'Components/FilterBar',
@@ -64,6 +64,47 @@ export const Default: Story = { render: () => <Example /> }
 
 /** A filter that is on has a stronger edge and an accent line, and "Clear filters" is beside the count. */
 export const Searching: Story = { render: () => <Example start={{ q: 'kell', inside: 'kell' }} /> }
+
+const payments = [
+  { to: 'Corner Bakery', amount: 12.5, on: '2026-11-28', by: 'card' },
+  { to: 'Harbour Books', amount: 64, on: '2026-12-03', by: 'card' },
+  { to: 'City Water', amount: 118.2, on: '2026-12-12', by: 'transfer' },
+  { to: 'Bakery supplies', amount: 240, on: '2026-12-20', by: 'transfer' },
+]
+const within = <T extends number | string>(value: T, range?: FilterRange<T>) =>
+  (range?.from === undefined || value >= range.from) && (range?.to === undefined || value <= range.to)
+
+const TypedExample = ({ behindMore = false }: { behindMore?: boolean }) => {
+  const [to, setTo] = useState<string>()
+  const [amount, setAmount] = useState<FilterRange<number> | undefined>({ from: 50 })
+  const [on, setOn] = useState<FilterRange<string>>()
+  const [by, setBy] = useState<string>()
+  const shown = payments.filter((p) =>
+    (!to || p.to.toLowerCase().includes(to.toLowerCase())) && within(p.amount, amount) && within(p.on, on) && (!by || p.by === by))
+  const filters: AnyFilter[] = [
+    { type: 'text', key: 'to', label: 'Paid to', value: to, onChange: setTo },
+    { type: 'number', key: 'amount', label: 'Amount', value: amount, onChange: setAmount, format: (n) => `$${n}` },
+    { type: 'date', key: 'on', label: 'Date', value: on, onChange: setOn },
+    { key: 'by', label: 'Method', value: by, onChange: (v) => setBy(v as string | undefined), options: named(['card', 'Card'], ['transfer', 'Transfer']) },
+  ]
+  const nothing = () => {}
+  const others: AnyFilter[] = ['Account', 'Category', 'Vendor'].map((label) => ({ key: label, label, onChange: nothing, options: named(['a', 'First'], ['b', 'Second']) }))
+  return (
+    <>
+      <FilterBar
+        filters={behindMore ? [...others, filters[0]!, ...filters.slice(1)] : filters}
+        count={{ showing: shown.length, total: payments.length, noun: ['payment', 'payments'] }}
+      />
+      <p style={{ margin: 0, fontSize: 14 }}>{shown.map((p) => p.to).join(', ') || 'Nothing matches.'}</p>
+    </>
+  )
+}
+
+/** Words, a range of numbers and a range of dates are typed. Either end of a range can be left empty. */
+export const Typed: Story = { render: () => <TypedExample /> }
+
+/** With a typed filter past the fourth, "More filters" lays them all out. */
+export const MoreFilters: Story = { render: () => <TypedExample behindMore /> }
 
 /** With rows selected, what can be done with them takes the filters' place, at the same height. */
 export const RowsSelected: Story = {

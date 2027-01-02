@@ -1,6 +1,7 @@
 import * as RadixDialog from '@radix-ui/react-dialog'
-import { useRef, type ReactElement, type ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import { Button } from '../components/Button/Button'
+import { useKeyboardInset } from './useKeyboardInset'
 import * as styles from './Sheet.css'
 
 interface SheetProps {
@@ -18,6 +19,7 @@ interface SheetProps {
 /** What a menu or a set of filters opens as on a phone: a sheet across the bottom of the window. */
 export function Sheet({ open, onOpenChange, title, trigger, onClosed, footer, children }: SheetProps) {
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const keyboard = useKeyboardInset(open)
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Trigger asChild ref={triggerRef}>{trigger as ReactElement}</RadixDialog.Trigger>
@@ -25,6 +27,7 @@ export function Sheet({ open, onOpenChange, title, trigger, onClosed, footer, ch
         <RadixDialog.Overlay className={styles.overlay} />
         <RadixDialog.Content
           className={styles.sheet}
+          style={keyboard ? { '--achery-keyboard': `${keyboard}px` } as CSSProperties : undefined}
           aria-describedby={undefined}
           onCloseAutoFocus={(event) => {
             event.preventDefault()

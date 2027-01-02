@@ -146,7 +146,6 @@ export const messageCell = style({ padding: 0 })
 // ─── As rows, on a phone ──────────────────────────────────────────────────────
 
 export const rowsWrapper = style({ width: '100%' })
-export const rows = style({})
 export const skeletonRow = style({
   display: 'flex',
   flexDirection: 'column',

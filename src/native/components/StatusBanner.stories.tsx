@@ -28,7 +28,9 @@ const nothing = () => {}
 const Demo = () => {
   const { tokens } = useTheme()
   const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState(true)
+  const [notices, setNotices] = useState(['note', 'caution'])
+  const close = (level: string) => setNotices(notices.filter((n) => n !== level))
+  const link = { href: 'https://example.com/status' }
   const retry = () => {
     setBusy(true)
     setTimeout(() => setBusy(false), 1500)
@@ -53,7 +55,10 @@ const Demo = () => {
         />
         <View style={{ paddingHorizontal: 16 }}><Section title="Note" /></View>
         <StatusBanner level="note" message="Sharing is switched off for now. Lists you’ve already shared still work." />
-        {notice && <StatusBanner level="note" message="Down for maintenance on Sunday, 9 to 10 am." onDismiss={() => setNotice(false)} />}
+        <View style={{ paddingHorizontal: 16 }}><Section title="From the administrator" /></View>
+        {notices.includes('note') && <StatusBanner level="note" message="Down for maintenance on Sunday, 9 to 10 am." link={link} onDismiss={() => close('note')} />}
+        {notices.includes('caution') && <StatusBanner level="caution" message="Photos are slow to load today. We’re looking into it." link={link} onDismiss={() => close('caution')} />}
+        <StatusBanner level="stop" message="Your data is moving to a new server. Changes can’t be saved until noon." link={link} />
       </View>
     </ScreenProvider>
   )

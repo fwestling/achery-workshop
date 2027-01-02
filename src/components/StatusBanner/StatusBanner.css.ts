@@ -75,6 +75,14 @@ export const action = style({
   },
 })
 
+export const link = style({
+  selectors: {
+    // Over the theme's own link style
+    '[data-achery-root] &&': { color: 'inherit', fontWeight: 600 },
+    [`[data-achery-root] ${stop} &&`]: { textDecorationColor: 'currentColor' },
+  },
+})
+
 export const dismiss = style({
   display: 'flex',
   alignItems: 'center',

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent
 import { formatCompact, labelStep, layoutBars, seriesColors, type BarDatum } from '../../charts/bars'
 import type { ChartScale } from '../../tokens/chart'
 import { vars } from '../../theme/vars.css'
+import { hidden } from '../../internal/parts.css'
 import * as styles from './BarChart.css'
 
 /** The web palette: the theme's chart variables, so colours follow light and dark mode. */
@@ -224,22 +225,24 @@ export const BarChart = ({
 
       {tip}
 
-      {/* The same numbers as a table, for assistive technology */}
-      <table id={tableId} className={styles.srOnly}>
-        <caption>{label}</caption>
-        <thead>
-          <tr><th scope="col">{''}</th>{series.map((s) => <th key={s} scope="col">{s}</th>)}{series.length > 1 && <th scope="col">Total</th>}</tr>
-        </thead>
-        <tbody>
-          {data.map((d, i) => (
-            <tr key={`${d.label}-${i}`}>
-              <th scope="row">{d.label}</th>
-              {series.map((s, k) => <td key={s}>{text(layout.bars[i]!.values[k] ?? 0)}</td>)}
-              {series.length > 1 && <td>{text(layout.bars[i]!.total)}</td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* The same numbers as a table, for assistive technology. In a box of its own: a table won’t shrink below its cells, and would widen the page. */}
+      <div className={hidden}>
+        <table id={tableId}>
+          <caption>{label}</caption>
+          <thead>
+            <tr><th scope="col">{''}</th>{series.map((s) => <th key={s} scope="col">{s}</th>)}{series.length > 1 && <th scope="col">Total</th>}</tr>
+          </thead>
+          <tbody>
+            {data.map((d, i) => (
+              <tr key={`${d.label}-${i}`}>
+                <th scope="row">{d.label}</th>
+                {series.map((s, k) => <td key={s}>{text(layout.bars[i]!.values[k] ?? 0)}</td>)}
+                {series.length > 1 && <td>{text(layout.bars[i]!.total)}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   )
 }

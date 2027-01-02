@@ -44,7 +44,7 @@ export interface AppShellProps {
   tree?: ReactNode
   /** Chooses the project, family or vault. In the drawer below 900px. */
   switcher?: ReactNode
-  /** Opens search across the whole app. Ctrl K and ⌘K do too. */
+  /** Opens search across the whole app. So does Ctrl K, or ⌘K on Apple devices, where Ctrl K edits text. */
   onSearch?: () => void
   /** What the search covers: "Search the project". @default 'Search' */
   searchLabel?: string
@@ -155,7 +155,8 @@ export function AppShell({
   useEffect(() => {
     if (!hasSearch) return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.defaultPrevented) return
+      const held = isApple() ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey
+      if (e.key.toLowerCase() !== 'k' || !held || e.shiftKey || e.altKey || e.defaultPrevented) return
       e.preventDefault()
       searchRef.current?.()
     }

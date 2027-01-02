@@ -105,6 +105,27 @@ export const action = style({ selectors: { '&&': { padding: `0 ${vars.space.sp5}
 export const actionDanger = style({ selectors: { '&&': { color: vars.color.danger } } })
 export const clearSelection = style({ marginLeft: vars.space.sp4 })
 
+// A typed filter's fields, under its button
+export const panel = style({
+  width: '300px',
+  maxWidth: 'calc(100vw - 16px)',
+  maxHeight: 'var(--radix-popover-content-available-height)',
+  overflowY: 'auto',
+  padding: vars.space.sp5,
+  background: vars.color.surface,
+  border: `1px solid ${vars.color.border}`,
+  boxShadow: vars.shadow.stamp,
+  outline: 'none',
+  // As a menu's
+  zIndex: 210,
+})
+export const morePanel = style({ display: 'grid', gap: vars.space.sp6, width: '340px' })
+
+/** The two ends of a range. */
+export const ends = style({ display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'start', gap: vars.space.sp5 })
+globalStyle(`${ends} > *`, { minWidth: 0 })
+export const clearOne = style({ marginTop: vars.space.sp5 })
+
 export const sheet = style({ display: 'grid', gap: vars.space.sp7, padding: `${vars.space.sp6} ${vars.space.sp6} ${vars.space.sp7}` })
 export const chipsLabel = style({ marginBottom: vars.space.sp4, fontSize: '14px', fontWeight: 600 })
 export const chips = style({ display: 'flex', flexWrap: 'wrap', gap: vars.space.sp4 })
@@ -121,6 +142,7 @@ export const chip = style({
   selectors: {
     '&[aria-pressed="true"]': { background: vars.color.fg, borderColor: vars.color.fg, color: vars.color.bg },
     '&:focus-visible': { outline: `2px solid ${vars.color.accent}`, outlineOffset: '2px' },
+    [`${morePanel} &`]: { height: '34px', padding: '0 10px' },
   },
 })
 export const done = style({ selectors: { '&&': { boxShadow: 'none' } } })

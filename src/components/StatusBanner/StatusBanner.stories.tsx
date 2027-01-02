@@ -30,13 +30,28 @@ export const Stop: Story = {
   args: { level: 'stop', message: 'Reload to keep syncing. Your changes are saved in this browser.', action: { label: 'Reload', onPress: nothing } },
 }
 
-const DismissDemo = () => {
-  const [shown, setShown] = useState(true)
-  return shown ? <StatusBanner level="note" message="Down for maintenance on Sunday, 9 to 10 am." onDismiss={() => setShown(false)} /> : <></>
+/** Worth knowing, and nothing is wrong. */
+export const Note: Story = { args: { level: 'note', message: 'Sharing is switched off for now. Lists you’ve already shared still work.' } }
+
+const notices = [
+  { id: 1, level: 'note', message: 'Down for maintenance on Sunday, 9 to 10 am.' },
+  { id: 2, level: 'caution', message: 'Photos are slow to load today. We’re looking into it.' },
+  { id: 3, level: 'stop', message: 'Your data is moving to a new server. Changes can’t be saved until noon.' },
+] as const
+
+const NoticeDemo = () => {
+  const [closed, setClosed] = useState<number[]>([])
+  return (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {notices.filter(({ id }) => !closed.includes(id)).map(({ id, level, message }) => (
+        <StatusBanner key={id} level={level} message={message} link={{ href: 'https://example.com/status' }} onDismiss={() => setClosed([...closed, id])} />
+      ))}
+    </div>
+  )
 }
 
-/** Worth knowing, and nothing is wrong. An administrator's notice can be closed. */
-export const Note: Story = { render: () => <DismissDemo /> }
+/** A notice from the administrator can have a link to more, and can be closed unless it's a `stop`. */
+export const Notices: Story = { render: () => <NoticeDemo /> }
 
 const RetryDemo = () => {
   const [busy, setBusy] = useState(false)
