@@ -3,6 +3,7 @@ import { spinner } from '../Button/Button.css'
 import { Glyph } from '../../glyphs/Glyph'
 import { BusyButton } from '../../internal/BusyButton'
 import { hidden, textButton } from '../../internal/parts.css'
+import { RowList } from '../../internal/rowList'
 import { CopyButton, TechnicalText } from '../../internal/Technical'
 import { ListRow } from '../ListRow/ListRow'
 import { Modal } from '../Modal/Modal'
@@ -20,8 +21,13 @@ export interface StatusBannerProps {
   message: string
   /** Retry, Sign in or Update. */
   action?: { label: string; onPress: () => void; busy?: boolean }
-  /** Hides this notice for good. For a `note` without an `action` only: the others go when they're fixed. */
-  onDismiss?: () => void
+  /** A page that says more, for an administrator's notice. It opens in a new tab. */
+  link?: { href: string; /** @default 'More' */ label?: string } | undefined
+  /**
+   * Hides this notice for good. For an administrator's notice, without an `action`. Anything else goes when it's fixed,
+   * and a `stop` never closes.
+   */
+  onDismiss?: (() => void) | undefined
   /** What pressing the text opens. */
   details?: {
     title: string
@@ -81,7 +87,7 @@ const useAnnounceOnce = (message: string): string => {
  * )}>…</AppShell>
  * ```
  */
-export function StatusBanner({ level, message, action, onDismiss, details, className }: StatusBannerProps) {
+export function StatusBanner({ level, message, action, link, onDismiss, details, className }: StatusBannerProps) {
   const [open, setOpen] = useState(false)
   const announced = useAnnounceOnce(message)
   const stop = level === 'stop'
@@ -113,7 +119,18 @@ export function StatusBanner({ level, message, action, onDismiss, details, class
           {action.label}
         </button>
       )}
-      {level === 'note' && onDismiss && !action && (
+      {link && (
+        <a
+          href={link.href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${link.label ?? 'More'} (opens in a new tab)`}
+          className={`${textButton} ${styles.action} ${styles.link}`}
+        >
+          {link.label ?? 'More'}
+        </a>
+      )}
+      {!stop && onDismiss && !action && (
         <button type="button" className={styles.dismiss} aria-label="Dismiss" onClick={onDismiss}>
           <Glyph name="close" size={18} aria-hidden="true" />
         </button>
@@ -136,7 +153,7 @@ export function StatusBanner({ level, message, action, onDismiss, details, class
         >
           <div className={styles.details}>
             <p>{details.body}</p>
-            {details.facts && <div>{details.facts.map((fact) => <ListRow key={fact.label} title={fact.label} value={fact.value} />)}</div>}
+            {details.facts && <RowList>{details.facts.map((fact) => <ListRow key={fact.label} title={fact.label} value={fact.value} />)}</RowList>}
             {details.technical && <TechnicalText>{details.technical}</TechnicalText>}
           </div>
         </Modal>

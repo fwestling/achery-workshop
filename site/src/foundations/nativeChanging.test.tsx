@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useState, type ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { AccessibilityInfo, SectionList } from 'react-native'
+import { AccessibilityInfo, Linking, SectionList } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import {
   ConfirmDialogProvider, DateStepper, ErrorState, ListRow, NativeThemeProvider, OfflineBanner, QuickAdd, ReorderList, Screen,
@@ -84,11 +84,16 @@ describe('StatusBanner (native)', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it('can only be dismissed when it is a note', () => {
-    const { rerender } = render(<App><StatusBanner level="caution" message="Paused." onDismiss={nothing} /></App>)
+  it('has a link and Close together, and a stop can’t be closed', () => {
+    const open = vi.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
+    const notice = { message: 'Down on Sunday.', link: { href: 'https://example.com/status' }, onDismiss: nothing }
+    const { rerender } = render(<App><StatusBanner level="stop" {...notice} /></App>)
     expect(names('button')).toEqual([])
-    rerender(<App><StatusBanner level="note" message="Paused." onDismiss={nothing} /></App>)
+    rerender(<App><StatusBanner level="caution" {...notice} /></App>)
     expect(names('button')).toEqual(['Dismiss'])
+    fireEvent.click(screen.getByRole('link', { name: 'More' }))
+    expect(open).toHaveBeenCalledWith('https://example.com/status')
+    open.mockRestore()
   })
 })
 

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import {
-  AccentPicker, AcheryProvider, AppShell, ConsentPrompt, ErrorState, FilterBar, ListRow, Menu, Modal, PageHeader, SaveBar, SidePanel, SignInPage,
-  StatusBanner, Table, ThemeChoice, type AppShellProps, type ColumnDef, type Filter,
+  AccentPicker, AcheryProvider, AppShell, BarChart, ConsentPrompt, ErrorState, FilterBar, ListRow, Menu, Modal, PageHeader, SaveBar, Section, SidePanel,
+  SignInPage, StatusBanner, Table, ThemeChoice, ToastProvider, useToast, type AppShellProps, type AnyFilter, type ColumnDef, type Filter,
 } from 'achery-ui'
 import { useState, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -100,6 +100,20 @@ describe('AppShell', () => {
     render(<AppShell {...shell} onSearch={onSearch}>Body</AppShell>)
     fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
     expect(onSearch).toHaveBeenCalledTimes(1)
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true })
+    expect(onSearch).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens search with ⌘K on a Mac, and leaves Ctrl K to its text fields', () => {
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+    const onSearch = vi.fn()
+    render(<AppShell {...shell} onSearch={onSearch}>Body</AppShell>)
+    // `fireEvent` answers false when the key was taken over
+    expect(fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })).toBe(true)
+    expect(onSearch).not.toHaveBeenCalled()
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true })
+    expect(onSearch).toHaveBeenCalledTimes(1)
+    platform.mockRestore()
   })
 })
 
@@ -274,6 +288,125 @@ describe('FilterBar', () => {
   })
 })
 
+describe('FilterBar, typed filters', () => {
+  const Example = ({ onAmount, onDate, onText, extra = [] }: {
+    onAmount?: (v: unknown) => void; onDate?: (v: unknown) => void; onText?: (v: unknown) => void; extra?: AnyFilter[]
+  }) => {
+    const [text, setText] = useState<string>()
+    const [amount, setAmount] = useState<{ from?: number; to?: number }>()
+    const [date, setDate] = useState<{ from?: string; to?: string }>()
+    return (
+      <FilterBar
+        filters={[
+          ...extra,
+          { type: 'text', key: 'to', label: 'Paid to', value: text, onChange: (v) => { setText(v); onText?.(v) } },
+          { type: 'number', key: 'amount', label: 'Amount', value: amount, format: (n) => `$${n}`, onChange: (v) => { setAmount(v); onAmount?.(v) } },
+          { type: 'date', key: 'on', label: 'Date', value: date, format: (d) => d, onChange: (v) => { setDate(v); onDate?.(v) } },
+        ]}
+        count={{ showing: 1, total: 5, noun: ['payment', 'payments'] }}
+      />
+    )
+  }
+  const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+
+  it('takes a range of numbers 200ms after the last key, with either end left out', () => {
+    vi.useFakeTimers()
+    const onAmount = vi.fn()
+    render(<Example onAmount={onAmount} />)
+    fireEvent.click(button('Amount: any'))
+    type('At least', '5')
+    wait(150)
+    type('At least', '50')
+    wait(150)
+    expect(onAmount).not.toHaveBeenCalled()
+    wait(60)
+    expect(onAmount.mock.calls).toEqual([[{ from: 50 }]])
+    expect(screen.getByText('at least $50')).toBeTruthy()
+    type('At most', '99.50')
+    wait(210)
+    expect(onAmount).toHaveBeenLastCalledWith({ from: 50, to: 99.5 })
+    // What was typed stays as it was typed
+    expect((screen.getByLabelText('At most') as HTMLInputElement).value).toBe('99.50')
+    expect(screen.getByText('$50 to $99.5')).toBeTruthy()
+  })
+
+  it('keeps zero, and says when a range is the wrong way round', () => {
+    vi.useFakeTimers()
+    const onAmount = vi.fn()
+    render(<Example onAmount={onAmount} />)
+    fireEvent.click(button('Amount: any'))
+    type('At most', '0')
+    wait(210)
+    expect(onAmount).toHaveBeenLastCalledWith({ to: 0 })
+    type('At least', '10')
+    expect(screen.getByText('Less than “At least”')).toBeTruthy()
+  })
+
+  it('sends what is waiting when it closes', () => {
+    const onText = vi.fn()
+    render(<Example onText={onText} />)
+    fireEvent.click(button('Paid to: any'))
+    type('Contains', 'bak')
+    fireEvent.keyDown(screen.getByLabelText('Contains'), { key: 'Enter' })
+    expect(onText.mock.calls).toEqual([['bak']])
+    expect(screen.queryByLabelText('Contains')).toBeNull()
+    expect(button('Paid to: “bak”')).toBeTruthy()
+  })
+
+  it('waits for the whole year of a date', () => {
+    vi.useFakeTimers()
+    const onDate = vi.fn()
+    render(<Example onDate={onDate} />)
+    fireEvent.click(button('Date: any'))
+    type('From', '0202-12-01')
+    wait(210)
+    expect(onDate).not.toHaveBeenCalled()
+    type('From', '2026-12-01')
+    wait(210)
+    expect(onDate.mock.calls).toEqual([[{ from: '2026-12-01' }]])
+  })
+
+  it('clears by itself, and with "Clear filters"', () => {
+    vi.useFakeTimers()
+    const onAmount = vi.fn()
+    render(<Example onAmount={onAmount} />)
+    fireEvent.click(button('Amount: any'))
+    type('At least', '50')
+    wait(210)
+    fireEvent.click(button('Clear'))
+    expect(onAmount).toHaveBeenLastCalledWith(undefined)
+    wait(210)
+    expect(onAmount).toHaveBeenCalledTimes(2)
+    expect((screen.getByLabelText('At least') as HTMLInputElement).value).toBe('')
+    type('At least', '20')
+    fireEvent.keyDown(screen.getByLabelText('At least'), { key: 'Enter' })
+    fireEvent.click(button('Clear filters'))
+    expect(onAmount).toHaveBeenLastCalledWith(undefined)
+  })
+
+  it('lays them out in "More filters" past the fourth', () => {
+    const extra = ['One', 'Two', 'Three', 'Four'].map((label) => ({ key: label, label, onChange: () => {}, options: [{ value: 'a', label: 'A' }] }))
+    render(<Example extra={extra} />)
+    fireEvent.click(button('More filters'))
+    const amount = within(screen.getByRole('group', { name: 'Amount' }))
+    fireEvent.change(amount.getByLabelText('At least'), { target: { value: '50' } })
+    fireEvent.keyDown(amount.getByLabelText('At least'), { key: 'Enter' })
+    expect(button('More filters 1')).toBeTruthy()
+  })
+
+  it('has its fields in the sheet below 600px, and closing that sends them', () => {
+    windowIs(PHONE)
+    const onAmount = vi.fn()
+    render(<Example onAmount={onAmount} />)
+    fireEvent.click(button('Filter'))
+    type('At least', '50')
+    fireEvent.click(button('Show 1 payment'))
+    expect(onAmount.mock.calls).toEqual([[{ from: 50 }]])
+    expect(button('Filter, 1 on')).toBeTruthy()
+  })
+})
+
 describe('SaveBar', () => {
   it('saves with Ctrl S, once at a time', async () => {
     let done = () => {}
@@ -305,7 +438,47 @@ describe('SaveBar', () => {
   })
 })
 
+describe('ListRow', () => {
+  it('is announced in a list when a Section holds nothing else', () => {
+    render(<Section title="People"><ListRow title="Mia" />{['Ana', 'Ben'].map((name) => <ListRow key={name} title={name} />)}</Section>)
+    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('is not a list item on its own, or beside something else', () => {
+    render(<><ListRow title="Mia" /><Section title="People"><ListRow title="Ana" /><p>And more</p></Section></>)
+    expect(screen.queryByRole('list')).toBeNull()
+    expect(screen.queryByRole('listitem')).toBeNull()
+  })
+
+  it('is announced in a list when a table becomes rows', () => {
+    windowIs(PHONE)
+    render(<Table columns={[{ key: 'name', label: 'Name', priority: 1 }]} data={[{ name: 'Ana' }, { name: 'Ben' }]} rowKey={(row) => row.name} />)
+    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(2)
+  })
+})
+
 describe('the rest', () => {
+  it('Toast: two at the same moment close one at a time', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1)
+    const Both = () => {
+      const { toast } = useToast()
+      return <button type="button" onClick={() => { toast({ title: 'First', duration: 0 }); toast({ title: 'Second', duration: 0 }) }}>Show</button>
+    }
+    render(<ToastProvider><Both /></ToastProvider>)
+    fireEvent.click(button('Show'))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss' })[0]!)
+    expect(screen.queryByText('First')).toBeNull()
+    expect(screen.getByText('Second')).toBeTruthy()
+    vi.mocked(Date.now).mockRestore()
+  })
+
+  it('BarChart: its table for screen readers is inside what hides it, and still describes it', () => {
+    render(<BarChart label="Words" series={['Words']} data={[{ label: 'Mon', values: [3] }]} />)
+    const table = screen.getByRole('table', { name: 'Words' })
+    expect(table.parentElement!.tagName).toBe('DIV')
+    expect(screen.getByRole('figure', { name: 'Words' }).getAttribute('aria-describedby')).toBe(table.id)
+  })
+
   it('Modal: one that needs an answer has no close button', () => {
     render(<Modal open onOpenChange={() => {}} title="Share?" dismissible={false}>Body</Modal>)
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
@@ -409,11 +582,16 @@ describe('StatusBanner', () => {
     expect(screen.getByRole('alert').textContent).toBe('Reload to keep syncing.')
   })
 
-  it('can only be closed when it’s a note', () => {
+  it('has a link and Close together, and a stop can’t be closed', () => {
     const onDismiss = vi.fn()
-    const { rerender } = render(<StatusBanner level="caution" message="Sync is paused." onDismiss={onDismiss} />)
+    const notice = { message: 'Down on Sunday.', link: { href: 'https://example.com/status' }, onDismiss }
+    const { rerender } = render(<StatusBanner level="stop" {...notice} />)
+    const link = screen.getByRole('link', { name: 'More (opens in a new tab)' })
+    expect(link.getAttribute('href')).toBe('https://example.com/status')
+    expect(link.getAttribute('target')).toBe('_blank')
     expect(screen.queryByRole('button')).toBeNull()
-    rerender(<StatusBanner level="note" message="Down on Sunday." onDismiss={onDismiss} />)
+    rerender(<StatusBanner level="caution" {...notice} />)
+    expect(screen.getByRole('link')).toBeTruthy()
     fireEvent.click(button('Dismiss'))
     expect(onDismiss).toHaveBeenCalledTimes(1)
   })

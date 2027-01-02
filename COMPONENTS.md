@@ -1245,7 +1245,7 @@ import { AppShell } from 'achery-ui'
 | `account` | `{ name, email, onSignOut }` or `{ onSignIn }` | — | required; the initials at the right, or a "Sign in" button when signed out |
 | `tree` | `ReactNode` | — | With `document`: the tree of pages, in place of `nav` |
 | `switcher` | `ReactNode` | — | Chooses the project or family. In the drawer below 900px |
-| `onSearch`, `searchLabel` | `() => void`, `string` | — | Opens search across the app; Ctrl K and ⌘K do too |
+| `onSearch`, `searchLabel` | `() => void`, `string` | — | Opens search across the app. So does Ctrl K, or ⌘K on Apple devices |
 | `onHelp` | `() => void` | — | |
 | `banner` | `ReactNode` | — | One `StatusBanner`, under the top bar |
 | `width` | `'text' \| 'page' \| 'wide' \| 'full'` | `'page'` | 720px, 960px, 1280px, or all of it |
@@ -1301,10 +1301,29 @@ One row above a list for finding things in it: search, then filters, then how th
 |---|---|---|---|
 | `count` | `{ showing, total, noun: [one, many] }` | — | required; read out as it changes |
 | `search` | `{ value, onChange, placeholder }` | — | `onChange` comes 200ms after the last key |
-| `filters` | `Filter[]` | `[]` | `{ key, label, options, value?, multiple?, onChange }`. Any past the fourth are behind "More filters" |
+| `filters` | `AnyFilter[]` | `[]` | See below. Any past the fourth are behind "More filters" |
 | `view` | `{ value, options, onChange }` | — | Rows or cards; each option has a `label` and a `glyph` |
 | `selection` | `{ count, actions: MenuItem[], onClear }` | — | While rows are selected, takes the filters' place |
 | `onClear` | `() => void` | — | Clears everything in one go, for filters kept in the address |
+
+A filter is chosen from a set of answers, or typed:
+
+| `type` | `value` | Notes |
+|---|---|---|
+| none | `string`, or `string[]` with `multiple` | `{ key, label, options, value?, multiple?, onChange }` |
+| `'text'` | `string` | "Contains" |
+| `'number'` | `{ from?: number, to?: number }` | `format` says how the button shows a number, such as `$50` |
+| `'date'` | `{ from?: 'YYYY-MM-DD', to?: 'YYYY-MM-DD' }` | `format` too, if not the browser's way |
+
+```tsx
+filters={[
+  { type: 'text', key: 'to', label: 'Paid to', value: to, onChange: setTo },
+  { type: 'number', key: 'amount', label: 'Amount', value: amount, onChange: setAmount, format: (n) => `$${n}` },
+  { type: 'date', key: 'on', label: 'Date', value: on, onChange: setOn },
+]}
+```
+
+Both ends of a range are included, and either can be left out. `onChange` comes 200ms after the last key, or when the panel closes, and with `undefined` once it's empty. A range the wrong way round says so and is still sent: nothing matches it.
 
 Keep the filters in the page's address, so that Back, reload and a shared link keep them. Below 600px the filters and the view are in a sheet behind one button.
 
@@ -1377,7 +1396,7 @@ One row of a list or of settings: a title, a line under it, and one thing on the
 
 ## Section
 
-A titled block of a page: a small-caps label with a hairline running to the edge. It divides a page into subjects, in place of a bordered card for each group.
+A titled block of a page: a small-caps label with a hairline running to the edge. It divides a page into subjects, in place of a bordered card for each group. With nothing but `ListRow`s put straight into it, screen readers announce a list and how many there are.
 
 ```tsx
 <Section title="People" caption="They can see the list." action={{ label: 'Invite', onPress: invite }}>…</Section>
@@ -1435,10 +1454,18 @@ One line under the top bar about a condition that is still going on, such as bei
 | `level` | `'stop' \| 'caution' \| 'note'` | required; can't carry on until they act, something isn't working, or worth knowing |
 | `message` | `string` | required; what is going on and what happened to their data. Two lines at most, and never a raw error |
 | `action` | `{ label, onPress, busy? }` | Retry, Sign in or Update |
-| `onDismiss` | `() => void` | For a `note` without an `action`. Hides that notice for good |
+| `link` | `{ href, label? }` | A page that says more, for an administrator's notice. Opens in a new tab. `label` is "More" |
+| `onDismiss` | `() => void` | Hides an administrator's notice for good. Not with an `action`, and a `stop` never closes |
 | `details` | `{ title, body, facts?, technical? }` | What pressing the text opens. `technical` is the raw error, with a Copy button |
 
 When several apply, show the first of: update required, signed out, offline, sync failed, sync paused, a feature that is off, a notice from the administrator. Wait 5 seconds before saying someone is offline. Each is read out once, not on every page; `stop` interrupts.
+
+For an administrator's notice from `achery-control`, `info` is `note`, `warn` is `caution` and `critical` is `stop`. Remember which were closed by the notice's `id`:
+
+```tsx
+<StatusBanner level={LEVELS[banner.level]} message={banner.text}
+  link={banner.url ? { href: banner.url } : undefined} onDismiss={() => dismiss(banner.id)} />
+```
 
 ---
 
@@ -1648,7 +1675,7 @@ These also make components findable in tests by role and name (`getByRole('butto
 | `DetailSummary` | The top of a detail screen: `image?`, `title?`, `status?` (`{ label, hue? }`), up to three `facts`, `text?`. First in a pushed `Screen`. The picture opens full screen; text is cut after four lines with "Show more". |
 | `Screen` | The frame for every phone screen: `variant="tab"` or `"pushed"`. Safe areas, status bar, header, banner slot, scrolling, keyboard and pinned action — see below. |
 | `ScreenProvider` | What every `Screen` shares: Back, help, tab bar, online, copying text — see below. |
-| `StatusBanner` | One line under the header about a condition still going on: `level` `stop`, `caution` or `note`, `message`, `action?`, `onDismiss?` (notes), `details?`. Goes in a `Screen`'s `banner` — see below. |
+| `StatusBanner` | One line under the header about a condition still going on: `level` `stop`, `caution` or `note`, `message`, `action?`, `link?`, `onDismiss?` (not on a `stop`), `details?`. Goes in a `Screen`'s `banner` — see below. |
 | `OfflineBanner` / `useOffline` | The offline `StatusBanner`, worded for the provider's `offline`, and why a change can't be started — see below. |
 | `WarnNote` | A caution in running text under the control it's about, with a `warn` square. One sentence, one per section. |
 | `FormError` | Why the form wasn't saved, directly above Save: `message`, `action?` ("Show first"). A `Screen` shows it with `pinned.error`. Interrupts screen readers. |
@@ -1738,7 +1765,7 @@ A `ScreenProvider` inside another adds to it. In development, a `Screen` warns w
 )}>…</Screen>
 ```
 
-One at a time, the first that applies: update required, signed out, offline, sync failed, sync paused, a feature that is off, a notice. Pressing the text opens `details`, the only place a raw error shows. Each is read out once, not on every screen.
+One at a time, the first that applies: update required, signed out, offline, sync failed, sync paused, a feature that is off, a notice. Pressing the text opens `details`, the only place a raw error shows. Each is read out once, not on every screen. An administrator's notice takes a `link`, which opens in the browser, and `onDismiss`, as [on the web](#statusbanner).
 
 The `ScreenProvider`'s `offline` says what the app does today without a connection: `edits` (changes are saved and sync later), `reads` (look only) or `none`. Tab roots then show the `OfflineBanner` by themselves after 5 seconds without one; give it to a pushed screen where being offline changes what can be done there. In a `none` app, a `failed` `ErrorState` says "You're offline".
 

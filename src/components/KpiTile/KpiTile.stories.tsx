@@ -58,6 +58,17 @@ export const LoadingRow: Story = {
   ),
 }
 
+/** Only the first can be pressed. They are as tall as each other all the same. */
+export const Row: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, width: '100%' }}>
+      <KpiTile label="Unfinished" value="12" onClick={() => alert('tile clicked')} />
+      <KpiTile label="Words" value="48,210" delta="+1,340 this week" deltaTone="positive" />
+      <KpiTile label="Errors" value="3" />
+    </div>
+  ),
+}
+
 export const DarkMode: Story = {
   parameters: { backgrounds: { default: 'dark' } },
   args: { label: 'Total Income', value: '$4,200', delta: '+$340 vs last month', deltaTone: 'positive', sparkData: spark },

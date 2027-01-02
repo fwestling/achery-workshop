@@ -12,6 +12,7 @@ import { ListRow } from '../ListRow/ListRow'
 import { Menu, type MenuItem } from '../Menu/Menu'
 import { Skeleton } from '../Skeleton/Skeleton'
 import { hidden } from '../../internal/parts.css'
+import { RowList } from '../../internal/rowList'
 import * as styles from './Table.css'
 
 /** Column definition for the {@link Table} component. */
@@ -294,32 +295,34 @@ export function Table<T extends { [K in string]: unknown }>({
   const asRows = phone && columns.some((col) => col.priority !== undefined)
   const titleColumn = columns.find((col) => col.priority === 1)
   const detailColumns = columns.filter((col) => col.priority === 2).slice(0, 2)
-  const rows = asRows && (message ?? (
-    <div className={styles.rows}>
-      {loading
-        ? Array.from({ length: pageSize ?? 6 }, (_, i) => (
-            <div key={i} className={styles.skeletonRow} aria-hidden="true">
-              <Skeleton width={['45%', '70%']} lines={2} />
-            </div>
-          ))
-        : sortedData.map((row) => {
-            const key = rowKey(row)
-            const name = labelOf(row)
-            return (
-              <ListRow
-                key={key}
-                title={titleColumn && !titleColumn.render ? String(row[titleColumn.key] ?? '') : name}
-                detail={detailColumns.map((col, i) => <Fragment key={col.key}>{i > 0 && ' · '}{cellOf(col, row)}</Fragment>)}
-                selected={selected.has(key)}
-                {...(selectable && { leading: <Checkbox checked={selected.has(key)} onChange={() => toggle(key)} aria-label={`Select ${name}`} /> })}
-                {...(rowHref ? { href: rowHref(row) } : onRowClick ? { onPress: () => onRowClick(key, row) } : {})}
-                {...(rowActions && { more: rowActions(row) })}
-                {...(renderLink && { renderLink })}
-              />
-            )
-          })}
+  const rows = asRows && (message ?? (loading ? (
+    <div>
+      {Array.from({ length: pageSize ?? 6 }, (_, i) => (
+        <div key={i} className={styles.skeletonRow} aria-hidden="true">
+          <Skeleton width={['45%', '70%']} lines={2} />
+        </div>
+      ))}
     </div>
-  ))
+  ) : (
+    <RowList>
+      {sortedData.map((row) => {
+        const key = rowKey(row)
+        const name = labelOf(row)
+        return (
+          <ListRow
+            key={key}
+            title={titleColumn && !titleColumn.render ? String(row[titleColumn.key] ?? '') : name}
+            detail={detailColumns.map((col, i) => <Fragment key={col.key}>{i > 0 && ' · '}{cellOf(col, row)}</Fragment>)}
+            selected={selected.has(key)}
+            {...(selectable && { leading: <Checkbox checked={selected.has(key)} onChange={() => toggle(key)} aria-label={`Select ${name}`} /> })}
+            {...(rowHref ? { href: rowHref(row) } : onRowClick ? { onPress: () => onRowClick(key, row) } : {})}
+            {...(rowActions && { more: rowActions(row) })}
+            {...(renderLink && { renderLink })}
+          />
+        )
+      })}
+    </RowList>
+  )))
 
   return (
     <div

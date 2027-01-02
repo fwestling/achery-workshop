@@ -2,7 +2,8 @@ import { style, globalStyle } from '@vanilla-extract/css'
 import { vars } from '../../theme/vars.css'
 
 export const wrapper = style({
-  display: 'block',
+  display: 'flex',
+  flexDirection: 'column',
   width: '100%',
   background: 'transparent',
   border: 'none',
@@ -17,7 +18,10 @@ export const wrapper = style({
   },
 })
 
-// VE doesn't allow child selectors (`& > *`), so use globalStyle
+// VE doesn't allow child selectors (`& > *`), so use globalStyle.
+// The card is as tall as the button, which a grid stretches to the row.
+globalStyle(`${wrapper} > *`, { flexGrow: 1 })
+
 globalStyle(`${wrapper}:hover > *`, {
   background: vars.color.bgSunken,
 })

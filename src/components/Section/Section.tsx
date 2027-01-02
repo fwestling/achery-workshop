@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { Children, isValidElement, type ReactNode } from 'react'
 import { textButton } from '../../internal/parts.css'
+import { RowList } from '../../internal/rowList'
+import { ListRow } from '../ListRow/ListRow'
 import * as styles from './Section.css'
 
 /** Props for the {@link Section} component. */
@@ -16,9 +18,13 @@ export interface SectionProps {
   children?: ReactNode
 }
 
+const isRow = (child: ReactNode) => isValidElement(child) && child.type === ListRow
+
 /**
  * A titled block of a page: a small-caps label with a hairline running to the edge. It divides a page into subjects
  * (Appearance, Privacy, Account), in place of a bordered card for each group.
+ *
+ * With nothing but `ListRow`s put straight into it, screen readers announce a list and how many there are.
  *
  * @example
  * ```tsx
@@ -29,6 +35,7 @@ export interface SectionProps {
  * ```
  */
 export function Section({ title, caption, count, action, className, children }: SectionProps) {
+  const content = Children.toArray(children)
   return (
     <section className={[styles.section, className].filter(Boolean).join(' ')}>
       <div className={styles.head}>
@@ -41,7 +48,7 @@ export function Section({ title, caption, count, action, className, children }: 
         ) : null}
       </div>
       {caption && <p className={styles.caption}>{caption}</p>}
-      {children}
+      {content.length > 1 && content.every(isRow) ? <RowList>{children}</RowList> : children}
     </section>
   )
 }

@@ -11,6 +11,29 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.45.0] - 2027-01-02
+
+What Tailstock found, the first web app to move to the shared parts: two things to add, and faults. All web, except `StatusBanner`.
+
+### Added
+- StatusBanner (web and native): `link`, a page that says more, for an administrator's notice. It can sit beside Close
+- FilterBar: filters that are typed, with `type`: `text` for words, and `number` or `date` for a range with either end left out
+
+### Changed
+- StatusBanner (web and native): `onDismiss` works on a `caution` too. Before, it was ignored on anything but a `note`. A `stop` still can't be closed
+- StatusBanner (native): a message longer than two lines is shown whole, as on the web. It was cut off
+- FilterBar: on a phone, its sheet stays above the keyboard
+
+### Fixed
+- BarChart: no longer makes the page scroll sideways on a phone. Its table for screen readers was wider than it looked
+- Select: the arrow follows the theme. It was black, and nearly invisible in dark mode
+- KpiTile: tiles in a row are the same height when only some of them can be pressed
+- AppShell: on a Mac only ⌘K opens search, and elsewhere only Ctrl K. Ctrl K deletes to the end of the line in a Mac's text fields
+- Toast: two toasts shown in the same millisecond no longer share an ID, which closed both at once
+- Section, Table, StatusBanner: screen readers announce `ListRow`s as a list, with how many there are. In a `Section` that is when they are put straight into it, with nothing else
+
+---
+
 ## [0.44.0] - 2027-01-02
 
 Dialogs and status banners on the web, as the design system has them. All web.
@@ -1149,7 +1172,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.44.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.45.0...HEAD
+[0.45.0]: https://github.com/fwestling/achery-workshop/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/fwestling/achery-workshop/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/fwestling/achery-workshop/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/fwestling/achery-workshop/compare/v0.41.0...v0.42.0

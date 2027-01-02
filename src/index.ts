@@ -75,7 +75,9 @@ export type { PageHeaderProps } from './components/PageHeader/PageHeader'
 
 // FilterBar
 export { FilterBar } from './components/FilterBar/FilterBar'
-export type { FilterBarProps, Filter } from './components/FilterBar/FilterBar'
+export type {
+  FilterBarProps, Filter, AnyFilter, TextFilter, NumberFilter, DateFilter, FilterRange,
+} from './components/FilterBar/FilterBar'
 
 // Section, ListRow, ListCard and CardGrid
 export { Section } from './components/Section/Section'

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Glyph } from '../../glyphs/Glyph'
 import { followLink } from '../../internal/followLink'
 import { useLinkComponent, type LinkComponent } from '../../internal/link'
+import { useInRowList } from '../../internal/rowList'
 import { Button } from '../Button/Button'
 import { Menu, type MenuItem } from '../Menu/Menu'
 import * as styles from './ListRow.css'
@@ -50,9 +51,11 @@ export function ListRow({
   title, detail, leading, value, control, stacked, href, onPress, more, selected, tone = 'default', renderLink, className,
 }: ListRowProps) {
   const Link = useLinkComponent(renderLink)
+  const inList = useInRowList()
   const pressable = href !== undefined || onPress !== undefined
   return (
     <div
+      role={inList ? 'listitem' : undefined}
       className={[styles.row, pressable ? styles.pressable : undefined, className].filter(Boolean).join(' ')}
       data-selected={selected || undefined}
       data-stacked={stacked || undefined}

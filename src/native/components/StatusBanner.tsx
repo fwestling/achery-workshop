@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pressable, Text, View, useWindowDimensions } from 'react-native'
+import { Linking, Pressable, Text, View, useWindowDimensions } from 'react-native'
 import { spacing } from 'achery-ui/tokens'
 import { announce, announceAfter } from '../hooks/announce'
 import { useTheme } from '../theme/ThemeContext'
@@ -22,8 +22,13 @@ export interface StatusBannerProps {
   message: string
   /** Retry, Sign in or Update. */
   action?: { label: string; onPress: () => void; busy?: boolean }
-  /** Hides this notice for good. For a `note` only: the others go when they're fixed. */
-  onDismiss?: () => void
+  /** A page that says more, for an administrator's notice. It opens in the browser. */
+  link?: { href: string; /** @default 'More' */ label?: string } | undefined
+  /**
+   * Hides this notice for good. For an administrator's notice, without an `action`. Anything else goes when it's fixed,
+   * and a `stop` never closes.
+   */
+  onDismiss?: (() => void) | undefined
   /** What pressing the text opens. */
   details?: {
     title: string
@@ -73,7 +78,7 @@ const useAnnounceOnce = (message: string, interrupt: boolean) => {
  * )}>…</Screen>
  * ```
  */
-export const StatusBanner = ({ level, message, action, onDismiss, details }: StatusBannerProps) => {
+export const StatusBanner = ({ level, message, action, link, onDismiss, details }: StatusBannerProps) => {
   const { tokens, font } = useTheme()
   const { height } = useWindowDimensions()
   const [open, setOpen] = useState(false)
@@ -82,7 +87,8 @@ export const StatusBanner = ({ level, message, action, onDismiss, details }: Sta
   const stop = level === 'stop'
   const color = stop ? tokens.bg : tokens.fg
   const text = (
-    <Text numberOfLines={2} style={{ flex: 1, fontSize: 14, lineHeight: 20, color, ...font('body') }}>{message}</Text>
+    // Two lines is a limit on the wording. One that needs more gets it, since the end often says their data is safe.
+    <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color, ...font('body') }}>{message}</Text>
   )
   const line = { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 10 } as const
   const marker = stop ? <Marker color={tokens.bg} edge={tokens.bg} /> : <Marker color={level === 'note' ? tokens.info : tokens.warn} />
@@ -122,7 +128,17 @@ export const StatusBanner = ({ level, message, action, onDismiss, details }: Sta
         // Level with the first line of the message
         <LinkButton strong {...(stop && { color })} label={action.label} busy={action.busy ?? false} onPress={action.onPress} style={{ marginTop: -2, alignItems: 'flex-end' }} />
       )}
-      {level === 'note' && onDismiss && !action && (
+      {link && (
+        <LinkButton
+          role="link"
+          strong
+          {...(stop && { color })}
+          label={link.label ?? 'More'}
+          onPress={() => void Linking.openURL(link.href).catch(() => {})}
+          style={{ marginTop: -2, alignItems: 'flex-end' }}
+        />
+      )}
+      {!stop && onDismiss && !action && (
         <Pressable
           onPress={onDismiss}
           accessibilityRole="button"
