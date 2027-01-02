@@ -77,6 +77,9 @@ export interface MenuProps {
   align?: 'start' | 'center' | 'end'
   /** A router's link for the items with an `href`. Inside `AppShell` it's the shell's. */
   renderLink?: LinkComponent
+  /** Whether it's open, for a trigger that decides for itself when to open it. Otherwise it keeps track of its own. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   className?: string
 }
 
@@ -150,14 +153,20 @@ const blocksOf = (items: MenuProps['items']): Block[] => {
  * />
  * ```
  */
-export function Menu({ trigger, items, title = 'Actions', header, side = 'bottom', align = 'end', renderLink, className }: MenuProps) {
+export function Menu({ trigger, items, title = 'Actions', header, side = 'bottom', align = 'end', renderLink, open: given, onOpenChange, className }: MenuProps) {
+  const [own, setOwn] = useState(false)
+  const open = given ?? own
+  const setOpen = (next: boolean) => {
+    setOwn(next)
+    onOpenChange?.(next)
+  }
   const phone = useMediaQuery(PHONE)
   const Link = useLinkComponent(renderLink)
   const blocks = blocksOf(items)
-  if (phone) return <MenuSheet trigger={trigger} title={title} header={header} blocks={blocks} Link={Link} />
+  if (phone) return <MenuSheet trigger={trigger} title={title} header={header} blocks={blocks} Link={Link} open={open} setOpen={setOpen} />
 
   return (
-    <RadixDropdownMenu.Root>
+    <RadixDropdownMenu.Root open={open} onOpenChange={setOpen}>
       <RadixDropdownMenu.Trigger asChild>
         {trigger as ReactElement}
       </RadixDropdownMenu.Trigger>
@@ -227,14 +236,15 @@ const RowLabel = ({ row }: { row: Row }) =>
     <>{row.label}</>
   )
 
-const MenuSheet = ({ trigger, title, header, blocks, Link }: {
+const MenuSheet = ({ trigger, title, header, blocks, Link, open, setOpen }: {
   trigger: ReactNode
   title: string
   header: ReactNode
   blocks: Block[]
   Link: LinkComponent | 'a'
+  open: boolean
+  setOpen: (open: boolean) => void
 }) => {
-  const [open, setOpen] = useState(false)
   // Done once the sheet has closed, so a dialog it opens gives focus back to the button and not to a row that has gone
   const chosen = useRef<(() => void) | null>(null)
   return (

@@ -92,16 +92,20 @@ export { ListRow } from './components/ListRow/ListRow'
 export type { ListRowProps } from './components/ListRow/ListRow'
 export { RowList } from './components/ListRow/RowList'
 export type { RowListProps } from './components/ListRow/RowList'
+export { ReorderList } from './components/ReorderList/ReorderList'
+export type { ReorderListProps, ReorderGroup, ReorderItem, ReorderPlace } from './components/ReorderList/ReorderList'
 export { ListCard } from './components/ListCard/ListCard'
 export type { ListCardProps } from './components/ListCard/ListCard'
 export { CardGrid, PhotoTile } from './components/CardGrid/CardGrid'
 export type { CardGridProps, PhotoTileProps } from './components/CardGrid/CardGrid'
 
-// EmptyState and ErrorState
+// EmptyState, ErrorState and NotReady
 export { EmptyState } from './components/EmptyState/EmptyState'
 export type { EmptyStateProps } from './components/EmptyState/EmptyState'
 export { ErrorState } from './components/ErrorState/ErrorState'
 export type { ErrorStateProps } from './components/ErrorState/ErrorState'
+export { NotReady } from './components/NotReady/NotReady'
+export type { NotReadyProps } from './components/NotReady/NotReady'
 
 // StatusBanner
 export { StatusBanner } from './components/StatusBanner/StatusBanner'
@@ -222,6 +226,10 @@ export type { TreeProps, TreeRowProps, TreeRowAction } from './components/Tree/T
 // ColourInput
 export { ColourInput } from './components/ColourInput/ColourInput'
 export type { ColourInputProps } from './components/ColourInput/ColourInput'
+
+// RadioList
+export { RadioList } from './components/RadioList/RadioList'
+export type { RadioListProps, RadioOption } from './components/RadioList/RadioList'
 
 // SegmentedControl
 export { SegmentedControl } from './components/SegmentedControl/SegmentedControl'

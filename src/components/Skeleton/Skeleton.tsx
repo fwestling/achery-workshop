@@ -25,7 +25,7 @@ export interface SkeletonProps {
    * `block` is false.
    */
   height?: string | undefined
-  /** Inline style escape hatch — useful for shape overrides (e.g. `borderRadius: '50%'` for a circular avatar). */
+  /** Inline style escape hatch — useful for shape overrides (e.g. `borderRadius: '50%'` for a circular avatar). Goes on each line, as `className` does. */
   style?: CSSProperties | undefined
   className?: string | undefined
 }
@@ -74,8 +74,8 @@ export const Skeleton = ({ lines = 1, width = '100%', block = false, height, sty
       {Array.from({ length: lines }, (_, i) => (
         <span
           key={i}
-          className={styles.line}
-          style={widths[i] !== '100%' ? { width: widths[i] } : undefined}
+          className={[styles.line, className].filter(Boolean).join(' ')}
+          style={widths[i] !== '100%' ? { width: widths[i], ...style } : style}
         />
       ))}
     </span>
