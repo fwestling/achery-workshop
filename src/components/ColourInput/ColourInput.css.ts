@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const root = style({
@@ -27,6 +28,7 @@ export const textWrapper = style({
   display: 'flex',
   alignItems: 'center',
   flex: 1,
+  minWidth: 0,
   border: `1px solid ${vars.color.border}`,
   background: vars.color.bgSunken,
   transition: `border-color ${vars.duration.fast} ${vars.ease.out}`,
@@ -52,7 +54,7 @@ export const textWrapperError = style({
 export const prefix = style({
   padding: '6px 0 6px 8px',
   fontFamily: vars.font.mono,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg3,
   userSelect: 'none',
   lineHeight: '1',
@@ -60,8 +62,10 @@ export const prefix = style({
 
 export const textInput = style({
   flex: 1,
+  // Or it keeps room for 20 characters, which a narrow field hasn't got
+  minWidth: 0,
   fontFamily: vars.font.mono,
-  fontSize: '13px',
+  fontSize: rem(13),
   border: 'none',
   padding: '6px 8px 6px 2px',
   background: 'transparent',
@@ -69,7 +73,7 @@ export const textInput = style({
   outline: 'none',
   '@media': {
     // Touch: 16px, which also stops iOS zooming in on focus
-    '(pointer: coarse)': { fontSize: '16px' },
+    '(pointer: coarse)': { fontSize: rem(16) },
   },
   selectors: {
     '&::placeholder': {

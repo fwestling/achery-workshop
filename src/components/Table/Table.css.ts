@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const tableWrapper = style({
@@ -30,7 +31,7 @@ export const thead = style({
 
 export const th = style({
   fontFamily: vars.font.body,
-  fontSize: '12px',
+  fontSize: rem(12),
   fontWeight: 600,
   letterSpacing: '0.06em',
   textTransform: 'uppercase',
@@ -99,13 +100,13 @@ export const link = style({
 
 export const td = style({
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   color: vars.color.fg,
   padding: `9px ${vars.space.sp6}`,
   verticalAlign: 'middle',
   selectors: {
     [`${tableDense} &`]: {
-      fontSize: '13px',
+      fontSize: rem(13),
       paddingTop: '6px',
       paddingBottom: '6px',
     },
@@ -114,11 +115,11 @@ export const td = style({
 
 export const tdMono = style([td, {
   fontFamily: vars.font.mono,
-  fontSize: '12px',
+  fontSize: rem(12),
   color: vars.color.fg2,
   selectors: {
     [`${tableDense} &`]: {
-      fontSize: '12px',
+      fontSize: rem(12),
     },
   },
 }])
@@ -135,7 +136,7 @@ export const emptyState = style({
   textAlign: 'center',
   padding: `${vars.space.sp10} ${vars.space.sp8}`,
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg3,
 })
 
@@ -163,7 +164,7 @@ export const pagination = style({
   padding: `${vars.space.sp4} ${vars.space.sp6}`,
   borderTop: `1px solid ${vars.color.borderMute}`,
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg3,
 })
 
@@ -177,7 +178,7 @@ export const paginationControls = style({
 
 export const pageButton = style({
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg2,
   background: 'none',
   border: 'none',
@@ -200,7 +201,7 @@ export const pageButton = style({
 })
 
 export const pageNavButton = style([pageButton, {
-  fontSize: '16px',
+  fontSize: rem(16),
   minWidth: '28px',
   color: vars.color.fg3,
 }])
@@ -215,7 +216,7 @@ export const pageButtonActive = style([pageButton, {
 
 export const paginationEllipsis = style({
   fontFamily: vars.font.body,
-  fontSize: '12px',
+  fontSize: rem(12),
   color: vars.color.fg3,
   padding: `2px 2px`,
   userSelect: 'none',
@@ -223,7 +224,7 @@ export const paginationEllipsis = style({
 
 export const pageSizeSelect = style({
   fontFamily: vars.font.body,
-  fontSize: '12px',
+  fontSize: rem(12),
   color: vars.color.fg2,
   background: vars.color.bg,
   border: `1px solid ${vars.color.border}`,

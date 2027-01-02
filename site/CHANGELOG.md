@@ -11,6 +11,13 @@ merges (`.github/workflows/release.yml`); `v<version>` is the library's tag.
 
 ---
 
+## [0.10.4] - 2027-01-02
+
+### Fixed
+- Text follows the size set in the browser, and the layout changes with it, as the library's does from 0.47.0
+
+---
+
 ## [0.10.3] - 2027-01-01
 
 ### Fixed
@@ -214,7 +221,8 @@ merges (`.github/workflows/release.yml`); `v<version>` is the library's tag.
 - Home page: version, links to npm and GitHub, and `src/docs/GettingStarted.mdx` rendered as the page body
 - Docker image (nginx), `checks.yml` and `site-deploy.yml` workflows, compose block and `DEPLOY.md`
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.3...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.4...HEAD
+[0.10.4]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.3...site-v0.10.4
 [0.10.3]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.2...site-v0.10.3
 [0.10.2]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.1...site-v0.10.2
 [0.10.1]: https://github.com/fwestling/achery-workshop/compare/site-v0.10.0...site-v0.10.1

@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const card = style({
@@ -12,7 +13,7 @@ export const card = style({
   border: `1px solid ${vars.color.border}`,
   boxShadow: vars.shadow.stamp,
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   color: vars.color.fg2,
   transition: `box-shadow ${vars.duration.fast} ${vars.ease.out}`,
   selectors: { '&:hover': { boxShadow: vars.shadow.stampLg } },
@@ -33,7 +34,7 @@ export const title = style({
   margin: 0,
   fontFamily: vars.font.display,
   fontWeight: 700,
-  fontSize: '18px',
+  fontSize: rem(18),
   lineHeight: 1.2,
   overflowWrap: 'anywhere',
 })

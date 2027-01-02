@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css'
 import { PHONE } from '../../theme/breakpoints'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const row = style({
@@ -41,11 +42,11 @@ export const text = style({
 })
 
 export const title = style({
-  fontSize: '14px',
+  fontSize: rem(14),
   fontWeight: 500,
   lineHeight: 1.4,
   overflowWrap: 'break-word',
-  '@media': { [PHONE]: { fontSize: '16px' } },
+  '@media': { [PHONE]: { fontSize: rem(16) } },
 })
 
 export const danger = style({ color: vars.color.danger })
@@ -78,14 +79,14 @@ export const press = style({
 
 export const detail = style({
   marginTop: '1px',
-  fontSize: '13px',
+  fontSize: rem(13),
   lineHeight: 1.4,
   color: vars.color.fg2,
   overflowWrap: 'break-word',
-  '@media': { [PHONE]: { fontSize: '14px' } },
+  '@media': { [PHONE]: { fontSize: rem(14) } },
 })
 
-export const value = style({ flexShrink: 0, maxWidth: '50%', fontSize: '14px', color: vars.color.fg2, textAlign: 'right' })
+export const value = style({ flexShrink: 0, maxWidth: '50%', fontSize: rem(14), color: vars.color.fg2, textAlign: 'right' })
 
 // Above the whole-row target, so it can be pressed itself
 export const control = style({

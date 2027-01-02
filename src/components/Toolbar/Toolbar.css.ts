@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 import { controlLabel } from '../../theme/typeStyles'
 
@@ -25,7 +26,7 @@ export const toolbarCompact = style({
 // controls (they don't shrink).
 export const crumbNav = style({
   flex: '1 1 auto',
-  minWidth: '120px',
+  minWidth: rem(120),
   overflow: 'hidden',
   selectors: {
     [`${toolbarCompact} &`]: { flexBasis: '100%' },
@@ -38,7 +39,7 @@ export const crumbs = style({
   gap: vars.space.sp3,
   overflow: 'hidden',
   whiteSpace: 'nowrap',
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg2,
   margin: 0,
   padding: 0,

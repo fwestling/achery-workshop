@@ -1,4 +1,6 @@
 import { keyframes, style } from '@vanilla-extract/css'
+import { CRAMPED } from '../theme/breakpoints'
+import { rem } from '../theme/rem'
 import { vars } from '../theme/vars.css'
 
 const fadeIn = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
@@ -27,7 +29,7 @@ export const sheet = style({
   color: vars.color.fg,
   borderTop: `1px solid ${vars.color.border}`,
   fontFamily: vars.font.body,
-  fontSize: '16px',
+  fontSize: rem(16),
   outline: 'none',
   paddingBottom: 'env(safe-area-inset-bottom)',
   animation: `${rise} ${vars.duration.base} ${vars.ease.out}`,
@@ -49,12 +51,13 @@ export const title = style({
   margin: 0,
   fontFamily: vars.font.display,
   fontWeight: 700,
-  fontSize: '18px',
+  fontSize: rem(18),
   lineHeight: 1.2,
   letterSpacing: '-0.01em',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  '@media': { [CRAMPED]: { whiteSpace: 'normal', overflowWrap: 'anywhere' } },
 })
 
 export const body = style({ flex: 1, minHeight: 0, overflowY: 'auto' })

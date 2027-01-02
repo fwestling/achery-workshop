@@ -11,6 +11,22 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.47.0] - 2027-01-02
+
+Text on the web follows the size a person sets in their browser. Before, only page zoom worked. Nothing moves at the default size.
+
+### Changed
+- Web font sizes are in `rem`, except initials in a fixed square such as `Avatar`. Dialogs, menus, tooltips, toasts, side panels, cards and `AppShell`'s widths grow with the text
+- Breakpoints, and `useIsDesktop`, are in `em`: with large text a window gets the layout of a narrower one, as it does when zoomed
+- AcheryProvider: the base text size is no longer on `<html>`, only on the provider's element and on `<body>`. An app's own `rem` is now worked out from the browser's 16px; with a mouse it was 14px, so those sizes grow by a seventh
+- On a phone with very large text, button labels wrap, and rows such as `FilterBar` and `SaveBar` stack
+
+### Fixed
+- KpiTile: a `delta` too long for a narrow tile wraps
+- ColourInput: it no longer runs out of a narrow field
+
+---
+
 ## [0.46.0] - 2027-01-02
 
 The rest of what Tailstock's web app asked for, checked against what the other apps do by hand. All web.
@@ -1193,7 +1209,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.46.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.47.0...HEAD
+[0.47.0]: https://github.com/fwestling/achery-workshop/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/fwestling/achery-workshop/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/fwestling/achery-workshop/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/fwestling/achery-workshop/compare/v0.43.0...v0.44.0

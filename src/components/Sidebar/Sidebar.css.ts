@@ -1,4 +1,6 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
+import { BELOW_DESKTOP } from '../../theme/breakpoints'
 import { vars } from '../../theme/vars.css'
 
 /** `AppShell`'s sidebar: larger links, 216px wide, and a 300px drawer. Its sizes are set where each part is. */
@@ -7,7 +9,7 @@ export const inShell = style({})
 export const sidebar = style({
   display: 'flex',
   flexDirection: 'column',
-  width: '220px',
+  width: rem(220),
   borderRight: `1px solid ${vars.color.border}`,
   background: vars.color.bg2,
   padding: `${vars.space.sp6} 0 0`,
@@ -18,23 +20,24 @@ export const sidebar = style({
     '&[data-collapsed="true"]': {
       width: '52px',
     },
-    [`&${inShell}`]: { width: '216px', padding: `${vars.space.sp5} ${vars.space.sp4}` },
+    [`&${inShell}`]: { width: rem(216), padding: `${vars.space.sp5} ${vars.space.sp4}` },
   },
 })
 
 export const sidebarMobile = style({
   position: 'fixed',
   top: 0,
-  left: '-220px',
+  left: `-${rem(220)}`,
   height: '100%',
-  width: '220px',
+  width: rem(220),
+  maxWidth: '100vw',
   zIndex: 200,
   transition: `left ${vars.duration.base} ${vars.ease.out}`,
   selectors: {
     '&[data-mobile-open="true"]': {
       left: '0',
     },
-    [`&${inShell}`]: { left: 0, width: '300px', maxWidth: 'calc(100vw - 44px)', transform: 'translateX(-100%)', transition: `transform ${vars.duration.base} ${vars.ease.out}` },
+    [`&${inShell}`]: { left: 0, width: rem(300), maxWidth: 'calc(100vw - 44px)', transform: 'translateX(-100%)', transition: `transform ${vars.duration.base} ${vars.ease.out}` },
     [`&${inShell}[data-mobile-open="true"]`]: { transform: 'none' },
   },
 })
@@ -53,7 +56,7 @@ export const mobileTitle = style({
   minWidth: 0,
   fontFamily: vars.font.display,
   fontWeight: 700,
-  fontSize: '18px',
+  fontSize: rem(18),
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
@@ -100,7 +103,7 @@ export const group = style({
 export const groupLabel = style({
   display: 'block',
   fontFamily: vars.font.body,
-  fontSize: '12px',
+  fontSize: rem(12),
   fontWeight: 600,
   letterSpacing: '0.06em',
   textTransform: 'uppercase',
@@ -123,7 +126,7 @@ export const navItem = style({
   borderRadius: vars.radius.none,
   textAlign: 'left',
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg,
   cursor: 'pointer',
   transition: `background ${vars.duration.fast} ${vars.ease.out}`,
@@ -160,10 +163,10 @@ export const navItem = style({
       justifyContent: 'center',
       padding: `8px 0`,
     },
-    [`${inShell} &`]: { gridTemplateColumns: '18px 1fr auto', gap: '10px', minHeight: '34px', padding: '0 10px', fontSize: '14px', fontWeight: 500 },
+    [`${inShell} &`]: { gridTemplateColumns: '18px 1fr auto', gap: '10px', minHeight: '34px', padding: '0 10px', fontSize: rem(14), fontWeight: 500 },
     [`${inShell} &:not([data-active="true"]):hover`]: { background: vars.color.surface2 },
     // The drawer's, whatever the pointer: below 900px links are 44px tall
-    [`${inShell}${sidebarMobile} &`]: { minHeight: '44px', fontSize: '16px' },
+    [`${inShell}${sidebarMobile} &`]: { minHeight: '44px', fontSize: rem(16) },
   },
 })
 
@@ -183,7 +186,7 @@ export const settings = style({
 
 export const navItemCount = style({
   fontFamily: vars.font.mono,
-  fontSize: '12px',
+  fontSize: rem(12),
   opacity: 0.65,
   color: 'inherit',
 })
@@ -205,7 +208,7 @@ export const bottomSlot = style({
 export const mobileSearch = style({
   display: 'none',
   '@media': {
-    '(max-width: 767px)': {
+    [BELOW_DESKTOP]: {
       display: 'flex',
       alignItems: 'center',
       gap: vars.space.sp4,
@@ -222,7 +225,7 @@ export const mobileSearchInput = style({
   border: 'none',
   background: 'transparent',
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg,
   outline: 'none',
   selectors: {
@@ -234,7 +237,7 @@ export const mobileSearchInput = style({
 
 export const countAccent = style({
   fontFamily: vars.font.mono,
-  fontSize: '12px',
+  fontSize: rem(12),
   background: vars.color.accent,
   color: vars.color.accentFg,
   padding: '1px 5px',

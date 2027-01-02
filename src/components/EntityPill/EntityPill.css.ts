@@ -1,5 +1,6 @@
 import { recipe } from '@vanilla-extract/recipes'
 import { style } from '@vanilla-extract/css'
+import { fits, rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 import { palette } from '../../tokens/palette'
 
@@ -47,8 +48,8 @@ export const pill = recipe({
       neutral: { borderColor: toneBorders.neutral },
     },
     size: {
-      sm: { height: '22px' },
-      md: { height: '28px' },
+      sm: { height: fits(22, 18) },
+      md: { height: fits(28, 20) },
     },
     interactive: {
       true: {
@@ -78,11 +79,11 @@ export const label = style({
 })
 
 export const labelSm = style([label, {
-  fontSize: '12px',
+  fontSize: rem(12),
 }])
 
 export const labelMd = style([label, {
-  fontSize: '13px',
+  fontSize: rem(13),
 }])
 
 // --- The mention: an inline reference to a page, person or record inside prose and lists. The label is

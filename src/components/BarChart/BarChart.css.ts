@@ -1,4 +1,6 @@
 import { globalStyle, style, styleVariants } from '@vanilla-extract/css'
+import { fits, rem } from '../../theme/rem'
+import { CRAMPED } from '../../theme/breakpoints'
 import { vars } from '../../theme/vars.css'
 
 /** The widest a bar gets (a column's width, a row's height): the band's leftover is air. */
@@ -24,7 +26,7 @@ export const legend = style({
   listStyle: 'none',
   margin: 0,
   padding: 0,
-  fontSize: '12px',
+  fontSize: rem(12),
   color: vars.color.fg2,
 })
 
@@ -35,9 +37,9 @@ export const swatch = style({ width: 10, height: 10, borderRadius: 2, flexShrink
 // ─── Vertical (columns) ───────────────────────────────────────────────────────
 
 // Room above for the top tick's label
-export const vPlot = style({ display: 'grid', gridTemplateColumns: `${AXIS}px 1fr`, gridTemplateRows: 'auto auto', minWidth: 0, paddingTop: 8 })
+export const vPlot = style({ display: 'grid', gridTemplateColumns: `${rem(AXIS)} 1fr`, gridTemplateRows: 'auto auto', minWidth: 0, paddingTop: rem(8) })
 
-export const vAxis = style({ position: 'relative', fontSize: '12px', color: vars.color.fg3, fontVariantNumeric: 'tabular-nums' })
+export const vAxis = style({ position: 'relative', fontSize: rem(12), color: vars.color.fg3, fontVariantNumeric: 'tabular-nums' })
 
 export const vTick = style({ position: 'absolute', right: vars.space.sp2, transform: 'translateY(50%)', lineHeight: 1 })
 
@@ -53,7 +55,7 @@ export const vBands = style({ position: 'absolute', inset: 0, display: 'flex' })
 /** A column's slot along the axis */
 export const vBand = style({ flex: '1 1 0', minWidth: 0, height: '100%', display: 'flex' })
 
-export const vLabels = style({ gridColumn: 2, display: 'flex', fontSize: '12px', color: vars.color.fg3, paddingTop: vars.space.sp2, minWidth: 0 })
+export const vLabels = style({ gridColumn: 2, display: 'flex', fontSize: rem(12), color: vars.color.fg3, paddingTop: vars.space.sp2, minWidth: 0 })
 
 /** A column's label slot; a shown label is centred on its column and may run over its (unlabelled) neighbours */
 export const vLabel = style({ flex: '1 1 0', minWidth: 0, position: 'relative', height: '1.2em' })
@@ -64,9 +66,9 @@ export const vLabelText = style({ position: 'absolute', left: '50%', transform: 
 
 export const hRows = style({ display: 'grid', gridTemplateColumns: 'minmax(0, max-content) 1fr', alignItems: 'center', columnGap: vars.space.sp3, rowGap: vars.space.sp1 })
 
-export const hLabel = style({ fontSize: '12px', color: vars.color.fg2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 180 })
+export const hLabel = style({ fontSize: rem(12), color: vars.color.fg2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: rem(180), '@media': { [CRAMPED]: { maxWidth: rem(72) } } })
 
-export const hTrack = style({ display: 'flex', alignItems: 'center', minWidth: 0, minHeight: 28 })
+export const hTrack = style({ display: 'flex', alignItems: 'center', minWidth: 0, minHeight: fits(28, 18) })
 
 /** Where a row's bar runs: its value sits just past the bar's end */
 export const hArea = style({ position: 'relative', boxSizing: 'border-box', flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center' })
@@ -93,7 +95,7 @@ export const band = style({
 export const bandKind = styleVariants({
   vertical: { flex: '1 1 0', minWidth: 0, height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end' },
   // Room at the end for the longest bar's value
-  horizontal: { flex: '1 1 auto', minWidth: 0, alignItems: 'center', height: 28, paddingRight: 48 },
+  horizontal: { flex: '1 1 auto', minWidth: 0, alignItems: 'center', height: fits(28, 18), paddingRight: rem(48) },
 })
 
 export const linked = style({ cursor: 'pointer' })
@@ -117,7 +119,7 @@ export const end = styleVariants({
 globalStyle(`${band}:hover ${segment}, ${band}:focus-visible ${segment}`, { filter: 'brightness(1.12)' })
 
 /** A bar's total, at its tip, in text ink */
-export const value = style({ fontSize: '12px', color: vars.color.fg2, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', lineHeight: 1 })
+export const value = style({ fontSize: rem(12), color: vars.color.fg2, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', lineHeight: 1 })
 
 /** A column's total, just above its tip (placed by the component) */
 export const vValue = style({ position: 'absolute', left: '50%', transform: 'translateX(-50%)' })
@@ -128,12 +130,12 @@ export const tooltip = style({
   position: 'absolute',
   zIndex: 2,
   pointerEvents: 'none',
-  minWidth: 120,
+  minWidth: rem(120),
   padding: `${vars.space.sp2} ${vars.space.sp3}`,
   background: vars.color.surface,
   border: `1px solid ${vars.color.border2}`,
   boxShadow: vars.shadow.soft,
-  fontSize: '12px',
+  fontSize: rem(12),
   color: vars.color.fg2,
   display: 'flex',
   flexDirection: 'column',

@@ -13,9 +13,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 /** jsdom has no `matchMedia`, so this answers the min- and max-width queries for a window this wide. */
 const windowIs = (width: number) => {
   vi.stubGlobal('matchMedia', (query: string) => {
-    const min = /min-width:\s*([\d.]+)px/.exec(query)?.[1]
-    const max = /max-width:\s*([\d.]+)px/.exec(query)?.[1]
-    const matches = (min !== undefined || max !== undefined) && width >= Number(min ?? 0) && width <= Number(max ?? Infinity)
+    const [min, max] = ['min', 'max'].map((end) => new RegExp(`${end}-width:\\s*([\\d.]+)em`).exec(query)?.[1])
+    const ems = width / 16
+    const matches = (min !== undefined || max !== undefined) && ems >= Number(min ?? 0) && ems <= Number(max ?? Infinity)
     return { matches, media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} }
   })
 }

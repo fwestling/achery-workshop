@@ -1,6 +1,7 @@
 import { style, styleVariants } from '@vanilla-extract/css'
 import { BELOW_WIDE, PHONE, WIDE } from '../../theme/breakpoints'
 import { hitArea } from '../../theme/hitArea'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 // The window scrolls, and the top bar, sidebar, side panel and pinned bar stick to its edges. A shell shown inside
@@ -17,11 +18,11 @@ export const shell = style({
   background: vars.color.bg,
   color: vars.color.fg,
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   vars: { '--achery-page-padding': vars.space.sp9 },
   '@media': {
     [BELOW_WIDE]: { vars: { '--achery-page-padding': vars.space.sp8 } },
-    [PHONE]: { fontSize: '16px', vars: { '--achery-page-padding': vars.space.sp6 } },
+    [PHONE]: { fontSize: rem(16), vars: { '--achery-page-padding': vars.space.sp6 } },
   },
 })
 
@@ -32,7 +33,7 @@ export const skip = style({
   zIndex: 250,
   padding: `10px ${vars.space.sp6}`,
   background: vars.color.fg,
-  fontSize: '14px',
+  fontSize: rem(14),
   fontWeight: 600,
   transform: 'translateY(-200%)',
   selectors: {
@@ -59,7 +60,7 @@ export const topLink = style({
   display: 'flex',
   alignItems: 'center',
   padding: '0 10px',
-  fontSize: '14px',
+  fontSize: rem(14),
   fontWeight: 500,
   whiteSpace: 'nowrap',
   outline: 'none',
@@ -102,7 +103,7 @@ export const who = style({ display: 'grid', gap: vars.space.sp1, overflowWrap: '
 export const drawerSwitcher = style({ padding: `${vars.space.sp2} 10px ${vars.space.sp4}` })
 
 export const drawerHelp = style({
-  selectors: { '&&': { width: '100%', justifyContent: 'flex-start', minHeight: '44px', padding: '0 10px', fontSize: '16px', fontWeight: 500 } },
+  selectors: { '&&': { width: '100%', justifyContent: 'flex-start', minHeight: '44px', padding: '0 10px', fontSize: rem(16), fontWeight: 500 } },
 })
 
 export const columns = style({ flex: 1, display: 'flex', alignItems: 'stretch', minWidth: 0 })
@@ -129,9 +130,9 @@ export const main = style({
 export const mainFlush = style({ padding: 0, '@media': { [PHONE]: { padding: 0 } } })
 
 export const width = styleVariants({
-  text: { maxWidth: '720px' },
-  page: { maxWidth: '960px' },
-  wide: { maxWidth: '1280px' },
+  text: { maxWidth: rem(720) },
+  page: { maxWidth: rem(960) },
+  wide: { maxWidth: rem(1280) },
   full: {},
 })
 

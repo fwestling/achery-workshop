@@ -1,6 +1,7 @@
 /* Site styles. Colours, fonts and spacing come from achery-ui's stable --achery-* aliases, so light/dark and
    the accent follow the AcheryProvider. The shell is achery-ui's own AppBar and Sidebar; this file only
-   places them and styles the long-form content. */
+   places them and styles the long-form content. Font sizes are in rem and breakpoints in em, as the library's are, so
+   both follow the text size set in the browser. */
 
 body {
   background: var(--achery-color-bg);
@@ -13,7 +14,7 @@ body {
   background: var(--achery-color-bg);
   color: var(--achery-color-fg);
   font-family: var(--achery-font-body);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -47,7 +48,7 @@ body {
 
 /* Desktop: the sidebar stays in view under the 56px app bar while the page scrolls.
    Below 768px it's achery-ui's fixed overlay, which positions itself. */
-@media (min-width: 768px) {
+@media (min-width: 48em) {
   .site .site-sidebar {
     position: sticky;
     top: 56px;
@@ -59,11 +60,11 @@ body {
 .site-main {
   flex: 1;
   min-width: 0;
-  max-width: 1120px;
+  max-width: 70rem;
   padding: 0 40px 64px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 47.99875em) {
   .site-main {
     padding: 0 16px 48px;
   }
@@ -73,7 +74,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--achery-color-fg2);
 }
 
@@ -114,13 +115,13 @@ body {
 
 .site .hero__title {
   margin: 12px 0 16px;
-  font-size: clamp(40px, 7vw, 64px);
+  font-size: clamp(2.5rem, 7vw, 4rem);
   line-height: 1.02;
 }
 
 .lead {
   margin: 0;
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--achery-color-fg2);
   max-width: 60ch;
 }
@@ -148,19 +149,19 @@ body {
 }
 
 .doc h1 {
-  font-size: 34px;
+  font-size: 2.125rem;
   margin: 32px 0 16px;
 }
 
 .doc h2 {
-  font-size: 24px;
+  font-size: 1.5rem;
   margin: 40px 0 12px;
   padding-top: 12px;
   border-top: 1px solid var(--achery-color-rule);
 }
 
 .doc h3 {
-  font-size: 18px;
+  font-size: 1.125rem;
   margin: 28px 0 8px;
 }
 
@@ -197,7 +198,7 @@ body {
   overflow-x: auto;
   background: var(--achery-color-bgSunken);
   border: 1px solid var(--achery-color-border);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
@@ -208,7 +209,7 @@ body {
   overflow-x: auto;
   border-collapse: collapse;
   margin: 0 0 18px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .doc th,
@@ -254,7 +255,7 @@ body {
 
 .page-intro h1 {
   font-family: var(--achery-font-display);
-  font-size: clamp(32px, 5vw, 46px);
+  font-size: clamp(2rem, 5vw, 2.875rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
   margin: 0 0 16px;
@@ -271,7 +272,7 @@ body {
 
 .site-main section > h2 {
   font-family: var(--achery-font-display);
-  font-size: 26px;
+  font-size: 1.625rem;
   line-height: 1.2;
   margin: 0 0 12px;
   padding-top: 16px;
@@ -281,14 +282,14 @@ body {
 
 .site-main section > h3,
 .site-main section > div > h3 {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   margin: 24px 0 8px;
 }
 
 .h-aside {
   font-family: var(--achery-font-body);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 400;
   color: var(--achery-color-fg2);
 }
@@ -311,7 +312,7 @@ body {
   padding: 12px 14px;
   border: 1px solid var(--achery-color-border2);
   background: var(--achery-color-bg2);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* ─── Swatches and contrast ───────────────────────────────────────────────── */
@@ -329,7 +330,7 @@ body {
 
 .ratio {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
   color: var(--achery-color-fg2);
 }
@@ -358,7 +359,7 @@ body {
 .token-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .token-table th,
@@ -370,7 +371,7 @@ body {
 }
 
 .token-table thead th {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -381,7 +382,7 @@ body {
 .token-table__group th {
   padding-top: 20px;
   font-family: var(--achery-font-display);
-  font-size: 17px;
+  font-size: 1.0625rem;
   border-bottom: 1px solid var(--achery-color-border);
 }
 
@@ -396,7 +397,7 @@ body {
 
 .token-name__alias {
   margin-top: 2px;
-  font-size: 11px !important;
+  font-size: 0.6875rem !important;
   color: var(--achery-color-fg2);
 }
 
@@ -421,7 +422,7 @@ body {
 }
 
 /* Phone: each row becomes a card, values labelled from data-label */
-@media (max-width: 767px) {
+@media (max-width: 47.99875em) {
   .token-table thead {
     display: none;
   }
@@ -449,7 +450,7 @@ body {
   .token-table td[data-label]::before {
     content: attr(data-label);
     display: block;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -513,7 +514,7 @@ body {
 }
 
 .palette-card__usage {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--achery-color-fg2);
 }
@@ -543,12 +544,12 @@ body {
 }
 
 .accent-card__name {
-  font-size: 16px !important;
+  font-size: 1rem !important;
   font-weight: 600;
 }
 
 .accent-card__legacy {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--achery-color-fg2);
 }
 
@@ -557,11 +558,11 @@ body {
   flex-wrap: wrap;
   gap: 4px 16px;
   margin: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .accent-card__steps dt {
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--achery-color-fg2);
@@ -575,7 +576,7 @@ body {
 }
 
 .accent-card__usage {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--achery-color-fg2);
 }
@@ -606,7 +607,7 @@ body {
 
 .dial-card__summary {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--achery-color-fg2);
 }
 
@@ -633,13 +634,13 @@ body {
 
 .family-card__sample {
   margin: 0 0 8px;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.2;
 }
 
 .family-card__stack,
 .family-card__role {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--achery-color-fg2);
 }
 
@@ -659,11 +660,11 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .type-specimen__name {
-  font-size: 14px !important;
+  font-size: 0.875rem !important;
   font-weight: 600;
 }
 
@@ -683,7 +684,7 @@ body {
   margin: 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 47.99875em) {
   .type-specimen {
     grid-template-columns: 1fr;
   }
@@ -698,7 +699,7 @@ body {
   gap: 12px;
   padding: 6px 0;
   border-bottom: 1px solid var(--achery-color-borderMute);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .space-step__value {
@@ -715,7 +716,7 @@ body {
   color: var(--achery-color-fg2);
 }
 
-@media (max-width: 560px) {
+@media (max-width: 35em) {
   .space-step {
     grid-template-columns: 48px 40px 1fr;
   }
@@ -735,7 +736,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .shape-card__demo {
@@ -779,7 +780,7 @@ body {
   gap: 16px;
   padding: 10px 0;
   border-bottom: 1px solid var(--achery-color-borderMute);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .motion-row__value {
@@ -819,7 +820,7 @@ body {
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 35em) {
   .motion-row {
     grid-template-columns: 1fr;
   }
@@ -834,7 +835,7 @@ body {
   align-items: start;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 45em) {
   .metal-row {
     grid-template-columns: 1fr;
   }
@@ -859,7 +860,7 @@ body {
   grid-template-columns: 44px 1fr;
   grid-template-rows: auto auto;
   column-gap: 12px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .chart-ramp__step .chip {
@@ -893,12 +894,12 @@ body {
 
 .glyph-search__count {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--achery-color-fg2);
 }
 
 .site-main section > h2.glyph-group__title {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .glyph-grid {
@@ -932,7 +933,7 @@ body {
 }
 
 .glyph-tile__name {
-  font-size: 11px !important;
+  font-size: 0.6875rem !important;
   color: var(--achery-color-fg2);
   text-align: center;
   overflow-wrap: anywhere;
@@ -972,19 +973,19 @@ body {
 
 .component-card__name {
   font-family: var(--achery-font-display);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
 }
 
 .component-card__summary {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--achery-color-fg2);
 }
 
 .component-links {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .preview-toolbar {
@@ -1008,7 +1009,7 @@ body {
 }
 
 .preview-toolbar__label {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1018,11 +1019,11 @@ body {
 .preview-toolbar__note {
   flex-basis: 100%;
   margin: 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--achery-color-fg2);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 47.99875em) {
   .preview-toolbar {
     position: static;
   }
@@ -1037,7 +1038,7 @@ body {
 }
 
 .site-main .story__name {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   margin: 0 0 6px;
   scroll-margin-top: 140px;
@@ -1047,7 +1048,7 @@ body {
   display: block;
   max-width: 72ch;
   margin-bottom: 10px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--achery-color-fg2);
 }
 
@@ -1060,7 +1061,7 @@ body {
   background: var(--achery-color-bg);
   color: var(--achery-color-fg);
   border: 1px solid var(--achery-color-border);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
   overflow-x: auto;
 }
@@ -1093,7 +1094,7 @@ body {
 
 .story__code {
   margin-top: 6px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .story__code summary {
@@ -1112,7 +1113,7 @@ body {
   overflow-x: auto;
   background: var(--achery-color-bgSunken);
   border: 1px solid var(--achery-color-borderMute);
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   line-height: 1.5;
 }
 

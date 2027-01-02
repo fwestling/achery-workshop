@@ -1,4 +1,5 @@
 import { typeStyles } from '../tokens/typography'
+import { rem } from './rem'
 import { vars } from './vars.css'
 
 // Shared type rules as vanilla-extract style objects. A plain module (not .css.ts) so component .css.ts files
@@ -10,13 +11,13 @@ import { vars } from './vars.css'
  */
 export const controlLabel = {
   fontFamily: vars.font.body,
-  fontSize: typeStyles.control.fontSize,
+  fontSize: rem(typeStyles.control.fontSize),
   fontWeight: typeStyles.control.fontWeight,
   letterSpacing: typeStyles.control.letterSpacing,
   lineHeight: typeStyles.control.lineHeight,
   textTransform: 'none',
   '@media': {
-    '(pointer: coarse)': { fontSize: typeStyles.control.fontSizeCoarse },
+    '(pointer: coarse)': { fontSize: rem(typeStyles.control.fontSizeCoarse) },
   },
 } as const
 
@@ -26,7 +27,7 @@ export const controlLabel = {
  */
 export const eyebrowLabel = {
   fontFamily: vars.font.body,
-  fontSize: typeStyles.eyebrow.fontSize,
+  fontSize: rem(typeStyles.eyebrow.fontSize),
   fontWeight: typeStyles.eyebrow.fontWeight,
   letterSpacing: typeStyles.eyebrow.letterSpacing,
   textTransform: typeStyles.eyebrow.textTransform,

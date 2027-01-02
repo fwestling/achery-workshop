@@ -1,11 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { useLinkComponent, type LinkComponent } from '../../internal/link'
+import { rem } from '../../theme/rem'
 import { Checkbox } from '../Checkbox/Checkbox'
 import * as styles from './CardGrid.css'
 
 /** Props for the {@link CardGrid} component. */
 export interface CardGridProps {
-  /** The narrowest a column gets, in px. As many as fit, and one below 600px. @default 210 */
+  /** The narrowest a column gets, in px. Cards, not photos, grow with the browser's text size. As many as fit, and one below 600px. @default 210 */
   minWidth?: number
   /** For {@link PhotoTile}s: 4px between them, and as many as fit on a phone too. */
   photos?: boolean
@@ -27,7 +28,7 @@ export function CardGrid({ minWidth = 210, photos = false, className, children }
   return (
     <div
       className={[photos ? styles.photos : styles.grid, className].filter(Boolean).join(' ')}
-      style={{ '--achery-card-min': `${minWidth}px` } as CSSProperties}
+      style={{ '--achery-card-min': photos ? `${minWidth}px` : rem(minWidth) } as CSSProperties}
     >
       {children}
     </div>

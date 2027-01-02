@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const root = style({
@@ -7,7 +8,7 @@ export const root = style({
   gap: '10px',
   margin: `${vars.space.sp4} 0`,
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   lineHeight: 1.4,
   color: vars.color.fg,
 })

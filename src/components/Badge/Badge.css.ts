@@ -1,5 +1,7 @@
 import { recipe } from '@vanilla-extract/recipes'
 import { createVar, globalStyle, style } from '@vanilla-extract/css'
+import { CRAMPED } from '../../theme/breakpoints'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 import { badgeTones, badgeToneNames, type BadgeToneName } from '../../tokens/badge'
 
@@ -43,7 +45,7 @@ export const badge = recipe({
     alignItems: 'center',
     gap: '5px',
     fontFamily: vars.font.body,
-    fontSize: '12px',
+    fontSize: rem(12),
     fontWeight: 600,
     letterSpacing: '0.06em',
     textTransform: 'uppercase',
@@ -52,6 +54,7 @@ export const badge = recipe({
     lineHeight: 1,
     whiteSpace: 'nowrap',
     border: `1px solid ${edge}`,
+    '@media': { [CRAMPED]: { whiteSpace: 'normal', overflowWrap: 'anywhere', lineHeight: 1.2 } },
   },
   variants: {
     tone: {

@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../theme/rem'
 import { vars } from '../theme/vars.css'
 
 export const technical = style({
@@ -7,7 +8,7 @@ export const technical = style({
   background: vars.color.bg2,
   border: `1px solid ${vars.color.borderMute}`,
   fontFamily: vars.font.mono,
-  fontSize: '12px',
+  fontSize: rem(12),
   lineHeight: 1.5,
   whiteSpace: 'pre-wrap',
   overflowWrap: 'anywhere',

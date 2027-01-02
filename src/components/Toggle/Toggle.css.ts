@@ -1,4 +1,5 @@
 import { style, styleVariants, keyframes } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 import { hitArea } from '../../theme/hitArea'
 
@@ -56,7 +57,7 @@ export const wrapper = style({
 
 export const label = style({
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg,
   userSelect: 'none',
 })

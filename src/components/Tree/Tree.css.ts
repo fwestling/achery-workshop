@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 /** The row's depth (0 for the top level), set inline on the row; indents it 16px per level */
@@ -10,7 +11,7 @@ export const tree = style({
   margin: 0,
   padding: 0,
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg,
 })
 

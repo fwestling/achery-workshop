@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const wrapper = style({
@@ -39,7 +40,7 @@ export const chip = style({
   background: vars.color.surface2,
   border: `1px solid ${vars.color.border}`,
   borderRadius: vars.radius.hairline,
-  fontSize: 12,
+  fontSize: rem(12),
   fontFamily: vars.font.mono,
   letterSpacing: '0.04em',
   lineHeight: 1.4,
@@ -73,19 +74,19 @@ export const input = style({
   background: 'none',
   outline: 'none',
   fontFamily: vars.font.body,
-  fontSize: 13,
+  fontSize: rem(13),
   color: vars.color.fg,
   padding: 0,
   lineHeight: 1.4,
   '@media': {
     // Touch: 16px, which also stops iOS zooming in on focus
-    '(pointer: coarse)': { fontSize: '16px' },
+    '(pointer: coarse)': { fontSize: rem(16) },
   },
 })
 
 export const placeholder = style({
   fontFamily: vars.font.body,
-  fontSize: 13,
+  fontSize: rem(13),
   color: vars.color.fg3,
   pointerEvents: 'none',
 })
@@ -109,7 +110,7 @@ export const option = style({
   alignItems: 'center',
   justifyContent: 'space-between',
   padding: `${vars.space.sp2} ${vars.space.sp4}`,
-  fontSize: 13,
+  fontSize: rem(13),
   fontFamily: vars.font.body,
   color: vars.color.fg,
   cursor: 'pointer',
@@ -126,13 +127,13 @@ export const option = style({
 
 export const optionCheck = style({
   color: vars.color.accent,
-  fontSize: 12,
+  fontSize: rem(12),
   fontFamily: vars.font.mono,
 })
 
 export const empty = style({
   padding: `${vars.space.sp3} ${vars.space.sp4}`,
-  fontSize: 12,
+  fontSize: rem(12),
   fontFamily: vars.font.body,
   color: vars.color.fg3,
 })

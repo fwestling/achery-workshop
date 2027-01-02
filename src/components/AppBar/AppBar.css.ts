@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css'
-import { BELOW_WIDE, PHONE } from '../../theme/breakpoints'
+import { BELOW_DESKTOP, BELOW_WIDE, CRAMPED, PHONE } from '../../theme/breakpoints'
+import { fits, rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 /** `AppShell`'s top bar: tighter, with a lighter name and room for 44px buttons on a phone. */
@@ -8,7 +9,8 @@ export const inShell = style({})
 export const appBar = style({
   display: 'flex',
   alignItems: 'center',
-  height: '56px',
+  // Pages place things under it at 56px, so it only grows once text is more than twice as large
+  height: fits(56, 28),
   padding: `0 ${vars.space.sp6}`,
   borderBottom: `1px solid ${vars.color.border}`,
   background: vars.color.surface,
@@ -30,15 +32,17 @@ export const brand = style({
   alignItems: 'center',
   gap: vars.space.sp4,
   flexShrink: 0,
+  '@media': { [CRAMPED]: { flexShrink: 1, minWidth: 0 } },
 })
 
 export const brandName = style({
   fontFamily: vars.font.display,
   fontWeight: 900,
-  fontSize: '18px',
+  fontSize: rem(18),
   color: vars.color.fg,
   letterSpacing: '-0.01em',
   whiteSpace: 'nowrap',
+  '@media': { [CRAMPED]: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' } },
   selectors: { [`${inShell} &`]: { fontWeight: 700 } },
 })
 
@@ -54,9 +58,9 @@ export const brandLink = style({
 /** A button as wide as the field it looks like, up to 420px. Below 900px it's only its glyph, on the right. */
 export const searchButton = style({
   flex: '1 1 auto',
-  maxWidth: '420px',
+  maxWidth: rem(420),
   minWidth: 0,
-  height: '36px',
+  height: fits(36, 22),
   display: 'flex',
   alignItems: 'center',
   gap: vars.space.sp4,
@@ -65,7 +69,7 @@ export const searchButton = style({
   background: vars.color.bg,
   color: vars.color.fg3,
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   textAlign: 'left',
   cursor: 'pointer',
   selectors: {
@@ -74,7 +78,7 @@ export const searchButton = style({
   },
   '@media': {
     [BELOW_WIDE]: {
-      flex: 'none', order: 1, width: '36px', justifyContent: 'center', padding: 0, border: 'none', background: 'none', color: vars.color.fg,
+      flex: 'none', order: 1, width: '36px', height: '36px', justifyContent: 'center', padding: 0, border: 'none', background: 'none', color: vars.color.fg,
     },
     [PHONE]: { width: '44px', height: '44px' },
   },
@@ -97,7 +101,7 @@ export const brandDivider = style({
   height: '16px',
   background: vars.color.borderMute,
   '@media': {
-    '(max-width: 767px)': {
+    [BELOW_DESKTOP]: {
       display: 'none',
     },
   },
@@ -105,13 +109,13 @@ export const brandDivider = style({
 
 export const brandSub = style({
   fontFamily: vars.font.body,
-  fontSize: '12px',
+  fontSize: rem(12),
   fontWeight: 600,
   letterSpacing: '0.06em',
   textTransform: 'uppercase',
   color: vars.color.fg3,
   '@media': {
-    '(max-width: 767px)': {
+    [BELOW_DESKTOP]: {
       display: 'none',
     },
   },
@@ -133,7 +137,7 @@ export const searchArea = style({
   padding: `6px ${vars.space.sp5}`,
   minWidth: 0,
   '@media': {
-    '(max-width: 767px)': {
+    [BELOW_DESKTOP]: {
       display: 'none',
     },
   },
@@ -144,7 +148,7 @@ export const searchInput = style({
   border: 'none',
   background: 'transparent',
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg,
   outline: 'none',
   selectors: {
@@ -156,7 +160,7 @@ export const searchInput = style({
 
 export const searchKbd = style({
   fontFamily: vars.font.mono,
-  fontSize: '12px',
+  fontSize: rem(12),
   color: vars.color.fg3,
   border: `1px solid ${vars.color.borderMute}`,
   padding: '1px 5px',
@@ -181,7 +185,7 @@ export const actionsInner = style({
   alignItems: 'center',
   gap: vars.space.sp4,
   '@media': {
-    '(max-width: 767px)': {
+    [BELOW_DESKTOP]: {
       display: 'none',
     },
   },
