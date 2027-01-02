@@ -1,9 +1,10 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
-export const reason = style({ margin: `${vars.space.sp6} 0 0`, fontFamily: vars.font.body, fontSize: '16px', lineHeight: 1.45, color: vars.color.fg })
+export const reason = style({ margin: `${vars.space.sp6} 0 0`, fontFamily: vars.font.body, fontSize: rem(16), lineHeight: 1.45, color: vars.color.fg })
 
-export const items = style({ listStyle: 'none', margin: 0, padding: 0, fontSize: '16px', lineHeight: 1.45 })
+export const items = style({ listStyle: 'none', margin: 0, padding: 0, fontSize: rem(16), lineHeight: 1.45 })
 export const item = style({ display: 'flex', gap: '11px', padding: `${vars.space.sp3} 0` })
 export const itemText = style({ flex: 1, minWidth: 0, overflowWrap: 'break-word' })
 
@@ -12,5 +13,5 @@ export const square = style({ flexShrink: 0, width: '7px', height: '7px', margin
 export const filled = style({ background: vars.color.fg2 })
 
 export const form = style({ marginTop: vars.space.sp7 })
-export const field = style({ maxWidth: '320px', marginTop: vars.space.sp5 })
+export const field = style({ maxWidth: rem(320), marginTop: vars.space.sp5 })
 export const actions = style({ display: 'grid', justifyItems: 'start', gap: vars.space.sp5, marginTop: vars.space.sp7 })

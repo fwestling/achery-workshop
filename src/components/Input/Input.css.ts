@@ -1,4 +1,5 @@
 import { style, globalStyle, keyframes, styleVariants } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 const spin = keyframes({
@@ -14,36 +15,36 @@ export const fieldRoot = style({
 
 export const label = style({
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   fontWeight: 600,
   color: vars.color.fg,
   '@media': {
-    '(pointer: coarse)': { fontSize: '14px', marginBottom: '2px' },
+    '(pointer: coarse)': { fontSize: rem(14), marginBottom: '2px' },
   },
 })
 
 export const hint = style({
   fontFamily: vars.font.mono,
-  fontSize: '12px',
+  fontSize: rem(12),
   color: vars.color.fg3,
   '@media': {
-    '(pointer: coarse)': { fontFamily: vars.font.body, fontSize: '14px', color: vars.color.fg2 },
+    '(pointer: coarse)': { fontFamily: vars.font.body, fontSize: rem(14), color: vars.color.fg2 },
   },
 })
 
 export const errorText = style({
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   fontWeight: 500,
   color: vars.color.danger,
   '@media': {
-    '(pointer: coarse)': { fontSize: '14px' },
+    '(pointer: coarse)': { fontSize: rem(14) },
   },
 })
 
 export const inputBase = style({
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg,
   background: vars.color.surface,
   border: `1px solid ${vars.color.border}`,
@@ -54,7 +55,7 @@ export const inputBase = style({
   transition: `border-color ${vars.duration.fast} ${vars.ease.out}`,
   '@media': {
     // Touch: 16px, which also stops iOS zooming in on focus
-    '(pointer: coarse)': { fontSize: '16px' },
+    '(pointer: coarse)': { fontSize: rem(16) },
   },
   selectors: {
     '&::placeholder': {

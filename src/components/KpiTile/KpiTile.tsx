@@ -83,7 +83,7 @@ export function KpiTile({
           <>
             <span className={styles.value}>{value}</span>
             {delta && (
-              <Badge tone={deltaToneToBadge[deltaTone]} dot>
+              <Badge tone={deltaToneToBadge[deltaTone]} dot className={styles.delta}>
                 {delta}
               </Badge>
             )}

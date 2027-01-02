@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const wrap = style({
@@ -38,7 +39,7 @@ export const chip = style({
   alignItems: 'center',
   gap: '4px',
   padding: '2px 4px 2px 8px',
-  fontSize: '13px',
+  fontSize: rem(13),
   lineHeight: 1.3,
   // Ink text over the accent tint, the accent as the border only
   color: vars.color.fg,
@@ -73,11 +74,11 @@ export const input = style({
   background: 'transparent',
   color: vars.color.fg,
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   padding: '2px 0',
   '@media': {
     // Touch: 16px, which also stops iOS zooming in on focus
-    '(pointer: coarse)': { fontSize: '16px' },
+    '(pointer: coarse)': { fontSize: rem(16) },
   },
   '::placeholder': {
     color: vars.color.fg3,
@@ -103,7 +104,7 @@ export const suggestions = style({
 export const suggestion = style({
   textAlign: 'left',
   padding: '7px 10px',
-  fontSize: '14px',
+  fontSize: rem(14),
   fontFamily: vars.font.body,
   color: vars.color.fg,
   background: 'transparent',

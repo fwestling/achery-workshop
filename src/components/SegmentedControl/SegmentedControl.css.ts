@@ -1,4 +1,6 @@
 import { style } from '@vanilla-extract/css'
+import { CRAMPED } from '../../theme/breakpoints'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 import { controlLabel } from '../../theme/typeStyles'
 
@@ -8,6 +10,7 @@ export const root = style({
   width: 'fit-content',
   maxWidth: '100%',
   border: `1px solid ${vars.color.border}`,
+  '@media': { [CRAMPED]: { flexWrap: 'wrap' } },
 })
 
 export const segment = style({
@@ -66,5 +69,5 @@ export const segmentSm = style({
 export const segmentLg = style({
   minHeight: '40px',
   padding: `0 ${vars.space.sp6}`,
-  fontSize: '14px',
+  fontSize: rem(14),
 })

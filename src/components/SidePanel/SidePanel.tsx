@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type HTMLAttributes, type ReactNode } from 'react'
 import { BELOW_WIDE } from '../../theme/breakpoints'
+import { rem } from '../../theme/rem'
 import { Button } from '../Button/Button'
 import * as styles from './SidePanel.css'
 
@@ -21,7 +22,7 @@ export interface SidePanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title
   /** Optional footer row (actions) under a hairline. */
   footer?: ReactNode
   /**
-   * Width in px, 400 at most. Below 600px the panel fills the window.
+   * Width in px, 400 at most. It grows with the browser's text size. Below 600px the panel fills the window.
    * @default 320
    */
   width?: number
@@ -92,7 +93,7 @@ export function SidePanel({
       aria-labelledby={titleId}
       tabIndex={-1}
       className={[styles.panel, side === 'left' ? styles.panelLeft : undefined, className].filter(Boolean).join(' ')}
-      style={{ width, flex: `0 0 ${width}px`, ...style }}
+      style={{ width: rem(width), flex: `0 0 ${rem(width)}`, ...style }}
       onKeyDown={(e) => {
         onKeyDown?.(e)
         if (e.key === 'Escape' && onClose && !e.defaultPrevented) {

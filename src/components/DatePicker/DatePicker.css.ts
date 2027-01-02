@@ -1,4 +1,5 @@
 import { style, styleVariants, keyframes } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 const spin = keyframes({
@@ -8,7 +9,7 @@ const spin = keyframes({
 
 export const input = style({
   fontFamily: vars.font.mono,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg,
   background: vars.color.surface,
   border: `1.5px solid ${vars.color.border}`,
@@ -19,7 +20,7 @@ export const input = style({
   transition: `border-color ${vars.duration.fast} ${vars.ease.out}`,
   '@media': {
     // Touch: 16px, which also stops iOS zooming in on focus
-    '(pointer: coarse)': { fontSize: '16px' },
+    '(pointer: coarse)': { fontSize: rem(16) },
   },
   selectors: {
     '&:focus': {

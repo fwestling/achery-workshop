@@ -1,10 +1,11 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 import { eyebrowLabel } from '../../theme/typeStyles'
 
 export const content = style({
-  minWidth: '224px',
-  maxWidth: '320px',
+  minWidth: `min(${rem(224)}, calc(100vw - 16px))`,
+  maxWidth: `min(${rem(320)}, calc(100vw - 16px))`,
   maxHeight: 'var(--radix-dropdown-menu-content-available-height)',
   overflowY: 'auto',
   background: vars.color.surface,
@@ -22,7 +23,7 @@ export const item = style({
   alignItems: 'center',
   gap: '10px',
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   fontWeight: 500,
   lineHeight: 1.2,
   minHeight: '34px',
@@ -52,7 +53,7 @@ export const itemText = style({ flex: 1, minWidth: 0 })
 export const reason = style({
   display: 'block',
   marginTop: vars.space.sp1,
-  fontSize: '13px',
+  fontSize: rem(13),
   fontWeight: 400,
   color: vars.color.fg2,
 })
@@ -61,7 +62,7 @@ export const shortcut = style({
   marginLeft: 'auto',
   paddingLeft: vars.space.sp6,
   fontFamily: vars.font.mono,
-  fontSize: '12px',
+  fontSize: rem(12),
   fontWeight: 400,
   color: vars.color.fg3,
   selectors: { '[data-highlighted] > &': { color: 'inherit' } },
@@ -70,7 +71,7 @@ export const shortcut = style({
 export const header = style({
   padding: `${vars.space.sp4} ${vars.space.sp5}`,
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   color: vars.color.fg,
 })
 
@@ -126,7 +127,7 @@ export const sheetRow = style({
   background: 'none',
   textAlign: 'left',
   fontFamily: vars.font.body,
-  fontSize: '16px',
+  fontSize: rem(16),
   fontWeight: 500,
   lineHeight: 1.3,
   color: vars.color.fg,

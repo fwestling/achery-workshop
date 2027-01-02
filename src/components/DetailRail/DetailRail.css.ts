@@ -1,4 +1,5 @@
 import { style, keyframes } from '@vanilla-extract/css'
+import { em } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 const slideInRight = keyframes({
@@ -36,7 +37,7 @@ export const rail = style({
   zIndex: 30,
   animation: `${slideInRight} ${vars.duration.base} ${vars.ease.out}`,
   '@media': {
-    '(max-width: 640px)': {
+    [`(max-width: ${em(640)})`]: {
       top: 'auto',
       left: 0,
       right: 0,

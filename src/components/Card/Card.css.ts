@@ -1,5 +1,6 @@
 import { recipe } from '@vanilla-extract/recipes'
 import { style } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const card = recipe({
@@ -55,7 +56,7 @@ export const occasionTitle = style({
   margin: 0,
   fontFamily: vars.font.display,
   fontWeight: 700,
-  fontSize: '16px',
+  fontSize: rem(16),
   letterSpacing: '-0.02em',
   color: 'inherit',
 })

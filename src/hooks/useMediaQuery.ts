@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { em } from '../theme/rem'
 
 /**
  * Returns true when the given CSS media query matches, updating reactively on
@@ -28,7 +29,8 @@ export const useMediaQuery = (query: string): boolean => {
 
 /**
  * Returns true when the viewport is at least `breakpoint` pixels wide.
- * Defaults to 768px — the same breakpoint `Sidebar` uses for its mobile overlay.
+ * Defaults to 768px — the same breakpoint `Sidebar` uses for its mobile overlay. With larger text set in the browser
+ * it takes a wider window, as it does when zoomed.
  *
  * Use this to toggle between `Sidebar`'s permanent and mobile-overlay modes:
  *
@@ -42,4 +44,4 @@ export const useMediaQuery = (query: string): boolean => {
  * />
  */
 export const useIsDesktop = (breakpoint = 768): boolean =>
-  useMediaQuery(`(min-width: ${breakpoint}px)`)
+  useMediaQuery(`(min-width: ${em(breakpoint)})`)

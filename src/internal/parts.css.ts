@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { rem } from '../theme/rem'
 import { vars } from '../theme/vars.css'
 
 /** Read by screen readers, not shown. */
@@ -24,7 +25,7 @@ export const textButton = style({
   background: 'none',
   cursor: 'pointer',
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   fontWeight: 500,
   lineHeight: 1.4,
   color: vars.color.fg,

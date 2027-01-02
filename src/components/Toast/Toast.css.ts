@@ -1,4 +1,5 @@
 import { style, keyframes } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 const slideIn = keyframes({
@@ -20,7 +21,7 @@ export const viewport = style({
   flexDirection: 'column',
   gap: vars.space.sp4,
   zIndex: 200,
-  width: '360px',
+  width: rem(360),
   maxWidth: 'calc(100vw - 48px)',
   listStyle: 'none',
   padding: 0,
@@ -49,7 +50,7 @@ export const toastLink = style({ gap: vars.space.sp3, fontWeight: 600 })
 
 export const toastTitle = style({
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   fontWeight: 600,
   color: vars.color.fg,
   marginBottom: vars.space.sp1,
@@ -57,7 +58,7 @@ export const toastTitle = style({
 
 export const toastDescription = style({
   fontFamily: vars.font.body,
-  fontSize: '12px',
+  fontSize: rem(12),
   color: vars.color.fg2,
   lineHeight: 1.5,
 })

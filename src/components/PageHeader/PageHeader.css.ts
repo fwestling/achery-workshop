@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css'
 import { COARSE, PHONE } from '../../theme/breakpoints'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const root = style({ fontFamily: vars.font.body, color: vars.color.fg })
@@ -9,7 +10,7 @@ export const back = style({
   alignItems: 'center',
   gap: vars.space.sp3,
   marginBottom: '10px',
-  fontSize: '14px',
+  fontSize: rem(14),
   fontWeight: 500,
   lineHeight: 1.2,
   outline: 'none',
@@ -45,18 +46,18 @@ export const title = style({
   minWidth: 0,
   fontFamily: vars.font.display,
   fontWeight: 700,
-  fontSize: '34px',
+  fontSize: rem(34),
   lineHeight: 1.1,
   letterSpacing: '-0.01em',
   overflowWrap: 'anywhere',
-  '@media': { [PHONE]: { fontSize: '26px' } },
+  '@media': { [PHONE]: { fontSize: rem(26) } },
 })
 
 export const subtitle = style({
   gridColumn: 1,
   gridRow: 2,
   margin: `${vars.space.sp2} 0 0`,
-  fontSize: '14px',
+  fontSize: rem(14),
   color: vars.color.fg2,
 })
 

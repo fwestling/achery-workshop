@@ -1,16 +1,17 @@
 import { style } from '@vanilla-extract/css'
+import { fits, rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const trigger = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: vars.space.sp4,
-  height: '36px',
+  height: fits(36, 22),
   padding: '0 10px',
   border: `1px solid ${vars.color.border2}`,
   background: vars.color.surface,
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   fontWeight: 500,
   color: vars.color.fg,
   cursor: 'pointer',
@@ -26,7 +27,7 @@ export const square = style({ width: '18px', height: '18px', border: `1px solid 
 
 export const popover = style({
   zIndex: 210,
-  width: '348px',
+  width: rem(348),
   maxWidth: 'calc(100vw - 16px)',
   padding: vars.space.sp5,
   background: vars.color.surface,
@@ -37,7 +38,7 @@ export const popover = style({
   outline: 'none',
 })
 
-export const note = style({ margin: `0 ${vars.space.sp2} ${vars.space.sp4}`, fontSize: '13px', color: vars.color.fg2 })
+export const note = style({ margin: `0 ${vars.space.sp2} ${vars.space.sp4}`, fontSize: rem(13), color: vars.color.fg2 })
 
 export const options = style({ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', rowGap: vars.space.sp2 })
 
@@ -50,7 +51,7 @@ export const option = style({
   border: 'none',
   background: 'none',
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   fontWeight: 500,
   color: vars.color.fg,
   cursor: 'pointer',

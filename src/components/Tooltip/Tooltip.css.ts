@@ -1,4 +1,5 @@
 import { style, keyframes } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 const fadeIn = keyframes({
@@ -8,7 +9,7 @@ const fadeIn = keyframes({
 
 export const content = style({
   fontFamily: vars.font.body,
-  fontSize: '12px',
+  fontSize: rem(12),
   fontWeight: 500,
   lineHeight: 1.4,
   color: vars.color.bg,
@@ -16,7 +17,7 @@ export const content = style({
   border: `1px solid ${vars.color.fg}`,
   padding: '4px 8px',
   borderRadius: vars.radius.none,
-  maxWidth: '240px',
+  maxWidth: `min(${rem(240)}, calc(100vw - 16px))`,
   zIndex: 200,
   animation: `${fadeIn} ${vars.duration.fast} ${vars.ease.out}`,
   selectors: {

@@ -1,4 +1,5 @@
 import { globalStyle } from '@vanilla-extract/css'
+import { rem } from './rem'
 import { vars } from './vars.css'
 import { buttonMarker } from '../components/Button/buttonMarker.css'
 
@@ -95,13 +96,18 @@ globalStyle('[data-achery-root][data-theme]', {
 globalStyle('[data-achery-root]', {
   boxSizing: 'border-box',
   fontFamily: vars.font.body,
-  fontSize: '14px',
   lineHeight: 1.45,
   color: vars.color.fg,
   background: vars.color.bg,
   WebkitFontSmoothing: 'antialiased',
   textRendering: 'optimizeLegibility',
 })
+
+// The base text size. `AcheryProvider` marks <html> too, for what opens over the page, and the size there is what every
+// rem is worked out from: it has to stay the person's own. So <body> has the base in its place, and gives way to any size
+// an app sets on it.
+const base = '[data-achery-root]:where(:not(html)), :where(html[data-achery-root] > body)'
+globalStyle(base, { fontSize: rem(14) })
 
 globalStyle('[data-achery-root] *, [data-achery-root] *::before, [data-achery-root] *::after', {
   boxSizing: 'inherit',
@@ -150,10 +156,10 @@ globalStyle('[data-achery-root] hr', {
 // grows. Hairlines, square corners, and stamp shadows are unchanged.
 // ---------------------------------------------------------------------------
 
-globalStyle('[data-achery-root]', {
+globalStyle(base, {
   '@media': {
     '(pointer: coarse)': {
-      fontSize: '16px',
+      fontSize: rem(16),
     },
   },
 })

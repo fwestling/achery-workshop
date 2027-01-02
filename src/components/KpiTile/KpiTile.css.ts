@@ -1,4 +1,5 @@
 import { style, globalStyle } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const wrapper = style({
@@ -43,8 +44,11 @@ export const inner = style({
 export const value = style({
   fontFamily: vars.font.display,
   fontWeight: 900,
-  fontSize: '28px',
+  fontSize: rem(28),
   lineHeight: 1.1,
   letterSpacing: '-0.02em',
   color: vars.color.fg,
 })
+
+// Wraps when the tile is too narrow for it, as with large text
+export const delta = style({ selectors: { '&&': { whiteSpace: 'normal' } } })

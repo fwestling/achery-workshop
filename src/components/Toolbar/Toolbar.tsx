@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNo
 import { Glyph } from '../../glyphs/Glyph'
 import { Menu } from '../Menu/Menu'
 import type { GlyphName } from '../../types/components'
+import { textScale } from '../../theme/rem'
 import * as styles from './Toolbar.css'
 
 /** Below this toolbar width the switcher shows only the open panel plus "More". */
@@ -92,8 +93,9 @@ export function Toolbar({
     if (!el || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return
-      setNarrow(entry.contentRect.width < TOOLBAR_NARROW_WIDTH)
-      setCompact(entry.contentRect.width < TOOLBAR_COMPACT_WIDTH)
+      const width = entry.contentRect.width / textScale()
+      setNarrow(width < TOOLBAR_NARROW_WIDTH)
+      setCompact(width < TOOLBAR_COMPACT_WIDTH)
     })
     observer.observe(el)
     return () => observer.disconnect()

@@ -1,5 +1,6 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { COARSE } from '../../theme/breakpoints'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const root = style({
@@ -11,7 +12,7 @@ export const root = style({
   color: vars.color.fg,
   borderBottom: `1px solid ${vars.color.border}`,
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   lineHeight: 1.4,
 })
 

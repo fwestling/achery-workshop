@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css'
-import { BELOW_WIDE, PHONE } from '../../theme/breakpoints'
+import { BELOW_WIDE, CRAMPED, PHONE } from '../../theme/breakpoints'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const panel = style({
@@ -63,13 +64,14 @@ export const title = style({
   margin: 0,
   fontFamily: vars.font.display,
   fontWeight: 700,
-  fontSize: '16px',
+  fontSize: rem(16),
   lineHeight: 1.2,
   letterSpacing: '-0.02em',
   color: vars.color.fg,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  '@media': { [CRAMPED]: { whiteSpace: 'normal', overflowWrap: 'anywhere' } },
 })
 
 export const body = style({
@@ -77,7 +79,7 @@ export const body = style({
   minHeight: 0,
   overflow: 'auto',
   padding: vars.space.sp6,
-  fontSize: '13px',
+  fontSize: rem(13),
 })
 
 export const bodyFlush = style({

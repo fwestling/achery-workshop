@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css'
 import { eyebrowLabel } from '../../theme/typeStyles'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const page = style({
@@ -23,26 +24,27 @@ export const name = style({
   margin: `14px 0 ${vars.space.sp4}`,
   fontFamily: vars.font.display,
   fontWeight: 700,
-  fontSize: '26px',
+  fontSize: rem(26),
   lineHeight: 1.2,
 })
 
 // Broken evenly, so a short pitch doesn't leave one word on its second line
-export const pitch = style({ maxWidth: '290px', margin: 0, fontSize: '16px', lineHeight: 1.45, color: vars.color.fg2, textWrap: 'balance' })
+export const pitch = style({ maxWidth: rem(290), margin: 0, fontSize: rem(16), lineHeight: 1.45, color: vars.color.fg2, textWrap: 'balance' })
 
 export const reason = style({
-  maxWidth: '290px',
+  maxWidth: rem(290),
   margin: `${vars.space.sp7} 0 0`,
   paddingTop: '18px',
   borderTop: `1px solid ${vars.color.borderMute}`,
-  fontSize: '16px',
+  fontSize: rem(16),
   lineHeight: 1.45,
 })
 
 export const actions = style({
   display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
   gap: vars.space.sp5,
-  width: '240px',
+  width: rem(240),
   maxWidth: '100%',
   marginTop: vars.space.sp8,
   textAlign: 'left',
@@ -50,4 +52,4 @@ export const actions = style({
 
 export const cancel = style({ justifySelf: 'center' })
 
-export const note = style({ margin: 0, fontSize: '14px', color: vars.color.fg2, textAlign: 'center' })
+export const note = style({ margin: 0, fontSize: rem(14), color: vars.color.fg2, textAlign: 'center' })

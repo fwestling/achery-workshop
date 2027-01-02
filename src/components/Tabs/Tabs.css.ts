@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { CRAMPED } from '../../theme/breakpoints'
 import { vars } from '../../theme/vars.css'
 import { dialVar } from '../../theme/dial'
 import { controlLabel } from '../../theme/typeStyles'
@@ -12,6 +13,7 @@ export const tabList = style({
       overflowX: 'auto',
       scrollbarWidth: 'none',
     },
+    [CRAMPED]: { overflowX: 'auto' },
   },
 })
 

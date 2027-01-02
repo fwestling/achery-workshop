@@ -3,6 +3,7 @@ import { formatCompact, labelStep, layoutBars, seriesColors, type BarDatum } fro
 import type { ChartScale } from '../../tokens/chart'
 import { vars } from '../../theme/vars.css'
 import { hidden } from '../../internal/parts.css'
+import { rem, textScale } from '../../theme/rem'
 import * as styles from './BarChart.css'
 
 /** The web palette: the theme's chart variables, so colours follow light and dark mode. */
@@ -79,12 +80,13 @@ export const BarChart = ({
   const root = useRef<HTMLElement>(null)
   const area = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<Hover | null>(null)
-  // The plot's width, so column labels are thinned to what fits (before it's measured: a typical width)
+  // The plot's width, so column labels are thinned to what fits (before it's measured: a typical width). In px at the
+  // default text size: larger text leaves room for fewer
   const [width, setWidth] = useState(480)
   useEffect(() => {
     const el = area.current
     if (!el || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(([entry]) => { if (entry) setWidth(entry.contentRect.width) })
+    const observer = new ResizeObserver(([entry]) => { if (entry) setWidth(entry.contentRect.width / textScale()) })
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -108,12 +110,13 @@ export const BarChart = ({
     const box = root.current?.getBoundingClientRect()
     const at = e.currentTarget.getBoundingClientRect()
     if (!box) return
+    const tip = TIP_WIDTH * textScale()
     // Beside a column (at the top of the plot, flipping left near the edge) or under a row — always inside the chart
     const right = at.left - box.left + at.width / 2 + 16
     setHover(vertical
-      ? { index, left: Math.max(0, right + TIP_WIDTH > box.width ? right - 32 - TIP_WIDTH : right), top: at.top - box.top, above: false }
+      ? { index, left: Math.max(0, right + tip > box.width ? right - 32 - tip : right), top: at.top - box.top, above: false }
       // Rows in the lower half show it above, so it stays inside a card that clips
-      : { index, left: Math.max(0, Math.min(at.right - box.left - TIP_WIDTH, box.width - TIP_WIDTH)), top: index >= data.length / 2 ? at.top - box.top : at.top - box.top + at.height, above: index >= data.length / 2 })
+      : { index, left: Math.max(0, Math.min(at.right - box.left - tip, box.width - tip)), top: index >= data.length / 2 ? at.top - box.top : at.top - box.top + at.height, above: index >= data.length / 2 })
   }
   const hide = () => setHover(null)
 
@@ -153,7 +156,7 @@ export const BarChart = ({
   const tip = hover && data[hover.index] ? (() => {
     const d = data[hover.index]!
     const { total, values: drawn } = layout.bars[hover.index]!
-    const style: CSSProperties = { left: hover.left, top: hover.top + (vertical ? 0 : hover.above ? -4 : 4), width: TIP_WIDTH, ...(hover.above ? { transform: 'translateY(-100%)' } : {}) }
+    const style: CSSProperties = { left: hover.left, top: hover.top + (vertical ? 0 : hover.above ? -4 : 4), width: rem(TIP_WIDTH), ...(hover.above ? { transform: 'translateY(-100%)' } : {}) }
     return (
       <div className={styles.tooltip} style={style} aria-hidden="true">
         <span className={styles.tooltipTitle}>{d.label}</span>

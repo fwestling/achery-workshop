@@ -1,6 +1,7 @@
 import type { ReactNode, CSSProperties } from 'react'
 import { Button } from '../Button/Button'
 import { useId } from 'react'
+import { rem } from '../../theme/rem'
 import * as styles from './DetailRail.css'
 import * as panelStyles from '../SidePanel/SidePanel.css'
 
@@ -56,7 +57,7 @@ export const DetailRail = ({
   const titleId = useId()
   if (!open) return null
 
-  const railStyle: CSSProperties = { width }
+  const railStyle: CSSProperties = { width: rem(width) }
 
   return (
     <>

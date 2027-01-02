@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { fits, rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 import { dialVar } from '../../theme/dial'
 
@@ -7,7 +8,7 @@ export const eyebrow = style({
   alignItems: 'center',
   gap: vars.space.sp3,
   fontFamily: vars.font.body,
-  fontSize: '12px',
+  fontSize: rem(12),
   fontWeight: 600,
   letterSpacing: '0.06em',
   textTransform: 'uppercase',
@@ -31,7 +32,7 @@ export const count = style({
   alignItems: 'center',
   justifyContent: 'center',
   fontFamily: vars.font.mono,
-  fontSize: '12px',
+  fontSize: rem(12),
   fontWeight: 500,
   letterSpacing: 0,
   textTransform: 'none',
@@ -39,8 +40,8 @@ export const count = style({
   background: vars.color.bg2,
   border: `1px solid ${vars.color.borderMute}`,
   borderRadius: vars.radius.pill,
-  minWidth: '18px',
-  height: '16px',
+  minWidth: rem(18),
+  height: fits(16, 16),
   padding: '0 5px',
   lineHeight: 1,
 })

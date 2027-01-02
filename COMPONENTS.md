@@ -504,6 +504,13 @@ import { palette, spacing, fontFamilies, fontSizes, shadows, radius,
 
 Legibility rules (December 2026): no rendered text below 12px (`fontSizes.xs` is 12px). `typeStyles.control` (13px / 600 / 0.01em, sentence case, 14px on coarse pointers) is every button, tab, segmented-control and menu label. `typeStyles.eyebrow` (12px / 600 / 0.06em, uppercase) is the only uppercase style: eyebrows, table headers, status pills, form labels. `fgMute` is for decoration and 24px+ text only; `fg3` is the smallest text colour (4.5:1 or more on every ground).
 
+**Text size.** Text on the web follows the size a person sets in their browser. Sizes here are in px at the browser's default, 16px; the styles are in `rem`. Dialogs, menus, panels and page widths grow with the text, and the breakpoints are in `em`, so large text gets the narrower layout, as zooming does. Borders, spacing, glyphs and the initials in an `Avatar` don't change. In an app:
+
+- Write font sizes in `rem`: `font-size: 0.875rem` is 14px. One in px stays as it is while the text around it grows
+- Don't set `font-size` on `html`. Everything is worked out from it. `AcheryProvider` sets the base size (14px, 16px for touch) on its own element and on `body`
+- Write width queries in `em`, or use `useIsDesktop`, so that they change along with the library's
+- `fontSizes` and `typeStyles` are still in px, because phones read them
+
 `lightTokens` / `darkTokens` also carry the twelve `on<Accent>` tokens (`onTerracotta`, `onRust`, … `onMauve`: text on that family's fill) and `metal`. `accentColors[name].fg` / `.fgDark` are the same values. `metalColors[metal].light` / `.dark` give each metal's colour per theme.
 
 `pickableAccents` is the eleven accents to offer in a picker, in order. `accentColorNames` lists every accent that renders, adding `rust` (it reads as danger), `copper` (a metal) and `olive` (moss's old name): use it to check a stored choice, not to build a picker.
@@ -979,7 +986,7 @@ import { SidePanel } from 'achery-ui'
 | `onClose` | `() => void` | — | Close button and Escape; omit for a panel that can't close |
 | `onPrevious`, `onNext` | `() => void` | — | Step through the list it was opened from. Leave one out at the end of the list |
 | `footer` | `ReactNode` | — | A row of actions under a hairline |
-| `width` | `number` | `320` | px, from 600px up |
+| `width` | `number` | `320` | px, from 600px up. It grows with the browser's text size |
 | `side` | `'left' \| 'right'` | `'right'` | Its border is on the inner edge |
 | `flush` | `boolean` | `false` | Drop the body's 16px padding |
 
@@ -1412,7 +1419,7 @@ Keep the filters in the page's address, so that Back, reload and a shared link k
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `minWidth` | `number` | `210` | The narrowest a column gets, in px |
+| `minWidth` | `number` | `210` | The narrowest a column gets, in px. Cards grow with the browser's text size, and photos don't |
 | `photos` | `boolean` | `false` | 4px between tiles, and as many as fit on a phone too |
 
 **`PhotoTile`:** `src`, `name` and `href` are required. `name` is what screen readers say. `onSelectedChange` adds a checkbox that shows on hover, with `selected`; pass `selecting` while any tile is selected, which keeps every checkbox showing.
@@ -2459,7 +2466,7 @@ const isWide = useMediaQuery('(min-width: 1024px)')
 
 ### `useIsDesktop(breakpoint?: number): boolean`
 
-Returns true when the viewport is at least `breakpoint` px wide (default: **768** — matches `Sidebar`'s mobile overlay breakpoint).
+Returns true when the viewport is at least `breakpoint` px wide (default: **768** — matches `Sidebar`'s mobile overlay breakpoint). With larger text set in the browser it takes a wider window.
 
 Designed for the AppBar + Sidebar responsive shell pattern:
 

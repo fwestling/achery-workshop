@@ -1,6 +1,7 @@
 import { globalStyle, keyframes, style } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
 import { PHONE } from '../../theme/breakpoints'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 import { buttonMarker } from '../Button/buttonMarker.css'
 
@@ -54,9 +55,9 @@ export const contentSized = recipe({
   },
   variants: {
     size: {
-      sm: { maxWidth: '440px' },
-      md: { maxWidth: '600px' },
-      lg: { maxWidth: '760px' },
+      sm: { maxWidth: rem(440) },
+      md: { maxWidth: rem(600) },
+      lg: { maxWidth: rem(760) },
       full: {
         width: '100vw',
         height: '100dvh',
@@ -116,7 +117,7 @@ export const heading = style({
 export const title = style({
   fontFamily: vars.font.display,
   fontWeight: 700,
-  fontSize: '20px',
+  fontSize: rem(20),
   lineHeight: 1.25,
   color: vars.color.fg,
   margin: 0,
@@ -124,7 +125,7 @@ export const title = style({
 
 export const description = style({
   fontFamily: vars.font.body,
-  fontSize: '14px',
+  fontSize: rem(14),
   lineHeight: 1.45,
   color: vars.color.fg2,
   margin: `${vars.space.sp2} 0 0`,
@@ -168,9 +169,9 @@ export const body = style({
   overflow: 'auto',
   overscrollBehavior: 'contain',
   padding: '12px 20px 20px',
-  fontSize: '14px',
+  fontSize: rem(14),
   lineHeight: 1.45,
-  '@media': { [PHONE]: { padding: '12px 16px 20px', fontSize: '16px' } },
+  '@media': { [PHONE]: { padding: '12px 16px 20px', fontSize: rem(16) } },
 })
 
 export const footer = style({
@@ -186,13 +187,13 @@ export const footer = style({
 })
 
 // On a phone the buttons share the width, at touch size
-globalStyle(`${footer} .${buttonMarker}`, { '@media': { [PHONE]: { minHeight: '44px', fontSize: '14px' } } })
+globalStyle(`${footer} .${buttonMarker}`, { '@media': { [PHONE]: { minHeight: '44px', fontSize: rem(14) } } })
 globalStyle(`${footer} > .${buttonMarker}`, { '@media': { [PHONE]: { flex: '1 1 0' } } })
 
 export const question = style({ margin: 0 })
 
 /** Why it wasn't saved, beside the buttons, or above them on a phone. */
 export const error = style({
-  flex: '1 1 160px',
+  flex: `1 1 ${rem(160)}`,
   '@media': { [PHONE]: { flexBasis: '100%' } },
 })

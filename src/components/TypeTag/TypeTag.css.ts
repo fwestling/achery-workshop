@@ -1,4 +1,5 @@
 import { recipe } from '@vanilla-extract/recipes'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 
 export const tag = recipe({
@@ -6,7 +7,7 @@ export const tag = recipe({
     display: 'inline-flex',
     alignItems: 'center',
     fontFamily: vars.font.mono,
-    fontSize: '12px',
+    fontSize: rem(12),
     fontWeight: 500,
     letterSpacing: '0.06em',
     textTransform: 'uppercase',

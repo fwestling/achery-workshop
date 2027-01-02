@@ -1,5 +1,7 @@
 import { recipe } from '@vanilla-extract/recipes'
 import { style, keyframes } from '@vanilla-extract/css'
+import { CRAMPED } from '../../theme/breakpoints'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 import { buttonMarker } from './buttonMarker.css'
 import { dialVar } from '../../theme/dial'
@@ -23,6 +25,7 @@ export const button = recipe({
     gap: vars.space.sp4,
     // The control type style: 13px / 600 / 0.01em, sentence case (14px on lg and on coarse pointers)
     ...controlLabel,
+    '@media': { ...controlLabel['@media'], [CRAMPED]: { whiteSpace: 'normal', overflowWrap: 'anywhere', maxWidth: '100%' } },
     border: `1px solid ${vars.color.border}`,
     borderRadius: vars.radius.none,
     cursor: 'pointer',
@@ -168,7 +171,7 @@ export const button = recipe({
       lg: {
         minHeight: '44px',
         padding: '0 20px',
-        fontSize: '14px',
+        fontSize: rem(14),
       },
     },
     iconOnly: {
@@ -191,7 +194,7 @@ export const button = recipe({
 
 export const kbdHint = style({
   fontFamily: vars.font.mono,
-  fontSize: '12px',
+  fontSize: rem(12),
   fontWeight: 400,
   letterSpacing: 0,
   textTransform: 'none',

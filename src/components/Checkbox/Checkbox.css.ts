@@ -1,4 +1,5 @@
 import { style, styleVariants, keyframes } from '@vanilla-extract/css'
+import { rem } from '../../theme/rem'
 import { vars } from '../../theme/vars.css'
 import { dialVar } from '../../theme/dial'
 import { hitArea } from '../../theme/hitArea'
@@ -67,7 +68,7 @@ export const indicator = style({
 
 export const label = style({
   fontFamily: vars.font.body,
-  fontSize: '13px',
+  fontSize: rem(13),
   color: vars.color.fg,
   userSelect: 'none',
   lineHeight: 1.4,
