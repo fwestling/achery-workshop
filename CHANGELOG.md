@@ -11,6 +11,23 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.49.0] - 2027-01-02
+
+Three parts that several web apps had each made for themselves.
+
+### Added
+- ReorderList (web): a list's rows with a handle on each, to drag or to press for Move up, Move down, Move to top and Move to bottom. It takes the same props as the phone version
+- RadioList: one answer from a few, each on its own line, with a line of explanation or a link beside it. Its question, hint and error come from a `Field`
+- NotReady: a page or a section that is still loading, couldn't be loaded, or is about something that has gone
+- ReorderList (web and native): `onMove` is also given the ids of the whole group in their new order, for an API that saves them all at once. It needn't return a promise
+- Menu: `open` and `onOpenChange`, for a trigger that decides for itself when to open it
+
+### Fixed
+- Skeleton: `style` and `className` were ignored with more than one line. They go on each line
+- ReorderList (native): the list no longer changes under a row that is being dragged
+
+---
+
 ## [0.48.0] - 2027-01-02
 
 What Linkage found, the second web app to move to the shared parts. All web.
@@ -1227,7 +1244,8 @@ Colours now follow the Achery design system's `tokens.json`. Error colours (`dan
 - Storybook 10 with autodocs, MDX documentation pages, accent picker, dark mode toggle
 - TSDoc on all public APIs
 
-[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.48.0...HEAD
+[Unreleased]: https://github.com/fwestling/achery-workshop/compare/v0.49.0...HEAD
+[0.49.0]: https://github.com/fwestling/achery-workshop/compare/v0.48.0...v0.49.0
 [0.48.0]: https://github.com/fwestling/achery-workshop/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/fwestling/achery-workshop/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/fwestling/achery-workshop/compare/v0.45.0...v0.46.0

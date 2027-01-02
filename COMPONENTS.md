@@ -174,7 +174,7 @@ the control inside a danger border; `error` on the control itself overrides that
 
 A `Field`'s label names the control inside it and its error and hint describe it — automatic for
 `Input`, `Textarea`, `Select`, `SearchInput`, `TagInput`, `DatePicker`, `Combobox`, `SingleCombobox`, `ColourInput`,
-`GlyphPicker` and `SegmentedControl`. Put one control in each. A control given its own `id` keeps it, and the label
+`GlyphPicker`, `RadioList` and `SegmentedControl`. Put one control in each. A control given its own `id` keeps it, and the label
 points at that id. A custom control spreads `useFieldControl()`:
 
 ```tsx
@@ -583,6 +583,7 @@ import { Menu } from 'achery-ui'
 | `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Preferred open side |
 | `align` | `'start' \| 'center' \| 'end'` | `'end'` | Alignment to trigger |
 | `renderLink` | `LinkComponent` | the shell's | For items with an `href` |
+| `open`, `onOpenChange` | `boolean`, `(open) => void` | its own | For a trigger that decides for itself when to open it |
 | `className` | `string` | — | Applied to content panel |
 
 **`MenuItem`** is a `MenuAction`, or a `MenuGroup` of them: `{ group: string, items: MenuAction[] }`.
@@ -1107,6 +1108,31 @@ import { ColourInput, Field } from 'achery-ui'
 
 ---
 
+## RadioList
+
+One answer from a few, each on its own line. For answers that are too long or too many for a `SegmentedControl`, or that need a line of explanation. With more than about seven, use a `Select` or a `SingleCombobox`. Put it in a `Field` for its question, hint and error.
+
+```tsx
+<Field label="Who can see this list" error={error}>
+  <RadioList value={audience} onChange={setAudience} options={[
+    { value: 'link', label: 'Anyone with the link' },
+    { value: 'named', label: 'People I choose', detail: 'They sign in to open it.' },
+  ]} />
+</Field>
+```
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `options` | `RadioOption[]` | — | required; `{ value, label, detail?, aside?, disabled? }`. `aside` is beside the answer and isn't part of what's pressed: a link to look at it, or its price |
+| `value` | `string \| null` | — | required; `null` until something is chosen |
+| `onChange` | `(value: string) => void` | — | required |
+| `disabled` | `boolean` | `false` | |
+| `aria-label` | `string` | — | The question, outside a `Field` |
+
+They are the browser's own radio buttons, so the arrow keys move between them. The whole line can be pressed, and is 44px tall on coarse pointers.
+
+---
+
 ## SegmentedControl
 
 Inline button group where exactly one option is active. Use for mutually exclusive view modes, filter toggles, or quick status selection.
@@ -1483,6 +1509,32 @@ For rows that come from a component of your own. Screen readers announce a list 
 
 ---
 
+## ReorderList
+
+A list whose rows can be put in a different order. Show it in place of the list's own `Section`s while someone is changing the order: the same rows with a handle on each, and Done in the header.
+
+```tsx
+ordering ? (
+  <ReorderList title="Gifts" groups={[{ items: gifts }]} onMove={(_id, _to, ids) => saveOrder(ids)} onDone={() => setOrdering(false)} />
+) : (
+  <Section title="Gifts" action={{ label: 'Change order', onPress: () => setOrdering(true) }}>…</Section>
+)
+```
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `title` | `string` | — | required; the heading when there are no groups, and the list's name to screen readers |
+| `groups` | `{ title?, items: { id, title, detail? }[] }[]` | — | required; each is a section. Give a single group no title when the list has none |
+| `acrossGroups` | `boolean` | `true` | Whether a row can move into another group, which changes its group |
+| `onMove` | `(id, to: { group, index }, ids) => Promise \| void` | — | required; saves one move. `index` is its place once it has left where it was, and `ids` is that whole group in its new order |
+| `onDone` | `() => void` | — | required |
+
+Nobody has to drag: pressing a handle, or Enter on it, offers Move up, Move down, Move to top and Move to bottom. Each move is saved as it lands; if `onMove` rejects, the row goes back and a toast says so. Needs a `ToastProvider`. The phone version in `achery-ui/native` takes the same props, and is a whole screen.
+
+Keep Move up and Move down in each row's own menu too, if they are there already.
+
+---
+
 ## Section
 
 A titled block of a page: a small-caps label with a hairline running to the edge. It divides a page into subjects, in place of a bordered card for each group. With nothing but `ListRow`s put straight into it, screen readers announce a list and how many there are.
@@ -1525,6 +1577,34 @@ What a page, list or section shows when its content couldn't be loaded. It retri
 ```
 
 `onRetry` returns a promise: its button waits for it, and stays where it is. `detail` is the technical message, behind a button.
+
+---
+
+## NotReady
+
+What a page shows while it has nothing to show: its shape as it loads, why it couldn't be loaded, or that the thing it's about has gone. Return it in place of the page until the data is there. A `Table` has its own `loading` and `error`.
+
+```tsx
+if (!query.data) return <NotReady title="My lists" what="your lists" failed={query.isError} onRetry={query.refetch} />
+
+<Section title="Comments">
+  {comments ? <Comments … /> : <NotReady section what="the comments" failed={failed} onRetry={reload} />}
+</Section>
+```
+
+| Prop | Type | Notes |
+|---|---|---|
+| `what` | `string` | required; what is loading, as in "Couldn’t load your lists" |
+| `failed` | `boolean` | It couldn't be loaded. Until then it's taken to be loading |
+| `onRetry` | `() => Promise` | required. Offline it isn't called until the connection is back |
+| `detail` | `string` | The technical message, behind a button |
+| `title` | `string` | The page's title, when it's known before its data |
+| `reason` | `'offline' \| 'server'` | `server` when nothing answered or the answer was a 5xx. Left out, it says only that something went wrong. A browser that is offline says so by itself |
+| `gone` | `{ title, hint, back }` | Once you know it was deleted or isn't shared, such as on a 404. `back` takes an `href` or `onPress` |
+| `section` | `true` | For one `Section`. It takes only `what`, `failed`, `detail` and `onRetry` |
+| `renderLink` | `LinkComponent` | For `back`; the shell's otherwise |
+
+It knows nothing about how the app loads things, so each app maps its own queries onto these once. With React Query, a request that can't start offline has `fetchStatus: 'paused'` and no error, and counts as `failed`.
 
 ---
 
@@ -1925,7 +2005,7 @@ Swiping is only a shortcut: pressing and holding the row opens the sheet with al
   onMove={(id, { group, index }) => moveTask(id, group, index)} onDone={() => router.back()} />
 ```
 
-It is the whole screen, so don't put it in a `Screen`. Items are `{ id, title, detail? }`. Pressing a handle offers Move up, Move down, Move to top and Move to bottom. Each move is saved as it lands; if `onMove` rejects, the row goes back and a toast says so. `acrossGroups={false}` keeps items in their group. Needs a `ToastProvider`.
+It is the whole screen, so don't put it in a `Screen`. Items are `{ id, title, detail? }`. Pressing a handle offers Move up, Move down, Move to top and Move to bottom. Each move is saved as it lands; if `onMove` rejects, the row goes back and a toast says so. Its third argument is the ids of that whole group in their new order. `acrossGroups={false}` keeps items in their group. Needs a `ToastProvider`.
 
 Neither needs a gesture library.
 

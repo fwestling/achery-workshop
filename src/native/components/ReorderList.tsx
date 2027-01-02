@@ -9,12 +9,10 @@ import { ActionSheet } from './ActionSheet'
 import { Glyph } from './Glyph'
 import { HeaderAction } from './HeaderAction'
 import { ListGroupHeader } from './ListGroupHeader'
-import {
-  dropRange, findItem, moveItem, placeAt, stepsFor, toLines,
-  type ReorderGroup, type ReorderItem, type ReorderPlace, type ReorderStep,
-} from './reorder'
+import { placeAt, positionAt, shiftOf, stepsFor, toLines, type ReorderGroup, type ReorderItem, type ReorderStep } from './reorder'
 import { ScreenNav } from './ScreenNav'
 import { useToast } from './Toast'
+import { useReorder, type OnReorder } from './useReorder'
 
 export interface ReorderListProps {
   /** "Reorder tasks" */
@@ -23,8 +21,11 @@ export interface ReorderListProps {
   groups: ReorderGroup[]
   /** Whether moving into another group changes an item's group. Turn it off where the group isn't theirs to choose. @default true */
   acrossGroups?: boolean
-  /** Saves one move. `index` is its place in the group once it has left where it was. If it rejects, the item goes back. */
-  onMove: (id: string, to: ReorderPlace) => Promise<unknown>
+  /**
+   * Saves one move. `index` is its place in the group once it has left where it was, and `ids` is that whole group in its
+   * new order. If it rejects, the item goes back.
+   */
+  onMove: OnReorder
   onDone: () => void
   testID?: string
 }
@@ -63,38 +64,12 @@ export const ReorderList = ({ title, groups: given, acrossGroups = true, onMove,
   const insets = useSafeAreaInsets()
   const { toast } = useToast()
 
-  const [groups, setGroups] = useState(given)
-  const [saving, setSaving] = useState(0)
-  // The app's own copy wins once nothing is waiting to be saved
-  const signature = JSON.stringify(given.map((group) => [group.title, group.items.map(({ id, title: name, detail }) => [id, name, detail])]))
-  const taken = useRef(signature)
-  useEffect(() => {
-    if (saving || taken.current === signature) return
-    taken.current = signature
-    setGroups(given)
-  }, [saving, signature, given])
-
-  const queue = useRef<Promise<unknown>>(Promise.resolve())
-  const move = (item: ReorderItem, to: ReorderPlace) => {
-    const from = findItem(groups, item.id)
-    if (!from || (from.group === to.group && from.index === to.index)) return
-    const next = moveItem(groups, item.id, to)
-    setGroups(next)
-    const group = next[to.group]!
-    announce(`${item.title}, ${to.index + 1} of ${group.items.length}${from.group !== to.group && group.title ? ` in ${group.title}` : ''}`)
-    setSaving((count) => count + 1)
-    // One at a time, so they reach the server in the order they were made
-    queue.current = queue.current
-      .then(() => onMove(item.id, to))
-      .catch(() => {
-        setGroups((now) => moveItem(now, item.id, from))
-        toast({ title: `Couldn’t move “${item.title}”. It’s back where it was.`, kind: 'failed' })
-      })
-      .finally(() => setSaving((count) => count - 1))
-  }
+  const [drag, setDrag] = useState<Drag | null>(null)
+  const { groups, move } = useReorder({
+    groups: given, onMove, dragging: drag !== null, announce, onFailed: (message) => toast({ title: message, kind: 'failed' }),
+  })
 
   const lines = toLines(groups)
-  const [drag, setDrag] = useState<Drag | null>(null)
   const [handling, setHandling] = useState(false)
   const [asking, setAsking] = useState<ReorderItem | null>(null)
   // Drawing the rows afresh as one lands drops every shift at once, so nothing jumps
@@ -126,17 +101,10 @@ export const ReorderList = ({ title, groups: given, acrossGroups = true, onMove,
     if (!now || !own) return
     const by = now.dy + offset.current - now.startOffset
     dragY.setValue(by)
-    const centre = own.y + own.height / 2 + by
-    let at = now.from
-    lines.forEach((_, i) => {
+    const at = positionAt(lines, now.from, own.y + own.height / 2 + by, (i) => {
       const other = places.current.get(keyOf(i))
-      if (!other || i === now.from) return
-      const middle = other.y + other.height / 2
-      if (i < now.from && centre < middle) at -= 1
-      if (i > now.from && centre > middle) at += 1
-    })
-    const [first, last] = dropRange(lines, now.from, acrossGroups)
-    at = Math.min(last, Math.max(first, at))
+      return other && other.y + other.height / 2
+    }, acrossGroups)
     if (at !== now.at) {
       now.at = at
       setDrag((current) => current && { ...current, at })
@@ -183,14 +151,6 @@ export const ReorderList = ({ title, groups: given, acrossGroups = true, onMove,
   latest.current = { start, dragTo, drop, scrollAtEdge }
 
   const dragged = drag && places.current.get(drag.id)
-  /** The others make room for the row where it would land. */
-  const shiftOf = (i: number) => {
-    if (!drag || !dragged || i === drag.from) return 0
-    if (i < drag.from && i >= drag.at) return dragged.height
-    if (i > drag.from && i <= drag.at) return -dragged.height
-    return 0
-  }
-
   return (
     <View testID={testID} style={{ flex: 1, backgroundColor: tokens.bg, paddingLeft: insets.left, paddingRight: insets.right }}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
@@ -220,7 +180,7 @@ export const ReorderList = ({ title, groups: given, acrossGroups = true, onMove,
           return (
             <Line
               key={`${key}-${landed}`}
-              shift={shiftOf(i)}
+              shift={drag && dragged ? shiftOf(i, drag.from, drag.at, dragged.height) : 0}
               lifted={drag?.id === key ? dragY : undefined}
               onPlace={(y, height) => places.current.set(key, { y, height })}
             >

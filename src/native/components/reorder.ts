@@ -64,6 +64,28 @@ export const dropRange = (lines: ReorderLine[], from: number, acrossGroups: bool
   return [own[0] ?? from, own.at(-1) ?? from]
 }
 
+/** The position a line dragged to `centre` would land at: past each line whose middle it has crossed. */
+export const positionAt = (
+  lines: ReorderLine[], from: number, centre: number, middleOf: (i: number) => number | undefined, acrossGroups: boolean,
+): number => {
+  let at = from
+  lines.forEach((_, i) => {
+    const middle = middleOf(i)
+    if (middle === undefined || i === from) return
+    if (i < from && centre < middle) at -= 1
+    if (i > from && centre > middle) at += 1
+  })
+  const [first, last] = dropRange(lines, from, acrossGroups)
+  return Math.min(last, Math.max(first, at))
+}
+
+/** How far line `i` moves, to make room for one this tall where it would land. */
+export const shiftOf = (i: number, from: number, at: number, height: number): number => {
+  if (i < from && i >= at) return height
+  if (i > from && i <= at) return -height
+  return 0
+}
+
 export interface ReorderStep {
   label: string
   glyph: 'arrow-up' | 'arrow-down' | 'chevron-up' | 'chevron-down'
